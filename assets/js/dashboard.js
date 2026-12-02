@@ -13,6 +13,8 @@ let indexData = null;
     let catalogMissing = [];
     let searchIndexState = 'idle';
     let searchIndexPromise = null;
+    let lastFreshnessDay = null;
+    let lastManagementValues = null;
     // Cache only the current GRU document for accurate emission-month reconciliation.
     // Historical extraction snapshots are never treated as transaction movements.
     let gruDetailState = { key: '', status: 'idle', document: null, error: '' };
@@ -209,6 +211,8 @@ let indexData = null;
 
     function sortValue(report, key) {
       if (key === 'title') return report.displayTitle || report.title;
+      if (key === 'status') return reportStatus(report);
+      if (key === 'idade_dias') return reportAge(report) ?? '';
       if (key in report) return report[key];
       return report.metadata[key] || '';
     }
@@ -284,25 +288,136 @@ let indexData = null;
       financialReports = Object.fromEntries(loaded.filter(([, doc]) => doc));
     }
 
-    function reportStatus(report) {
-      const metadata = report.metadata || {};
-      if (metadata.periodicidade === 'diaria' && metadata.status === 'desatualizado') {
-        const today = new Date();
-        if (today.getDay() === 1 && Number(metadata.idade_dias) <= 2) return 'atualizado';
-      }
-      return metadata.status || '';
+    // Report dates are civil dates, not timestamps in the visitor's timezone.
+    // The generated status and age are deliberately not used as evidence of freshness.
+    function isoDay(value) {
+      if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+      const ms = Date.parse(value + 'T00:00:00Z');
+      if (!Number.isFinite(ms) || new Date(ms).toISOString().slice(0, 10) !== value) return null;
+      return ms / 86400000;
     }
 
-    function reportLimit(report) {
-      const metadata = report.metadata || {};
-      if (metadata.periodicidade === 'diaria' && new Date().getDay() === 1 && metadata.limite_dias != null) {
-        return Math.max(Number(metadata.limite_dias), 2);
+    function brasiliaDay(now = new Date()) {
+      if (!Number.isFinite(now.getTime())) return null;
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).formatToParts(now);
+      const p = Object.fromEntries(parts.map(part => [part.type, part.value]));
+      return isoDay(p.year + '-' + p.month + '-' + p.day);
+    }
+
+    function reportFreshness(report, now = new Date()) {
+      const metadata = report?.metadata || {};
+      const definition = reportDefinitions[report?.slug] || {};
+      const periodicity = definition.periodicidade || metadata.periodicidade;
+      const today = brasiliaDay(now);
+      const legacy = typeof report?.date === 'string' && report.date.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      const source = isoDay(report?.date_iso ?? (legacy ? legacy[3] + '-' + legacy[2] + '-' + legacy[1] : null));
+      const age = today !== null && source !== null && source <= today ? today - source : null;
+      const defaults = { diaria: 1, mensal: 35, anual: 370, historico: null };
+      let limit;
+      if (Object.prototype.hasOwnProperty.call(definition, 'limite_dias')) {
+        limit = definition.limite_dias;
+      } else if (Object.prototype.hasOwnProperty.call(defaults, periodicity)) {
+        // The Python-generated limit can include a temporary Monday grace period.
+        // Restore the base limit from the definition/default rather than freezing it.
+        limit = defaults[periodicity];
+        if (typeof metadata.limite_dias === 'number' && metadata.limite_dias > (periodicity === 'diaria' ? 2 : (limit ?? Infinity))) {
+          limit = metadata.limite_dias;
+        }
+      } else {
+        limit = metadata.limite_dias;
       }
-      return metadata.limite_dias;
+      if (periodicity === 'historico') limit = null;
+      if (limit !== null && (!Number.isInteger(limit) || limit < 0)) limit = undefined;
+      if (periodicity === 'diaria' && Number.isInteger(limit) && today !== null
+          && new Date(today * 86400000).getUTCDay() === 1) limit = Math.max(limit, 2);
+      const status = age === null || limit === undefined ? 'indisponivel'
+        : limit === null || age <= limit ? 'atualizado' : 'desatualizado';
+      return { age, limit: limit ?? null, status };
+    }
+
+    function reportStatus(report) { return reportFreshness(report).status; }
+    function reportAge(report) { return reportFreshness(report).age; }
+    function reportLimit(report) { return reportFreshness(report).limit; }
+
+    function renderFreshnessNotice() {
+      const notice = byId('financeFreshnessNotice');
+      const now = new Date();
+      lastFreshnessDay = brasiliaDay(now);
+      const active = reports.filter(report => report.metadata?.periodicidade !== 'historico');
+      const stale = active.filter(report => reportFreshness(report, now).status === 'desatualizado').length;
+      const unknown = active.filter(report => reportFreshness(report, now).status === 'indisponivel').length;
+      if (notice) {
+        const parts = [];
+        if (stale) parts.push(stale + ' relatório(s) fora da periodicidade esperada');
+        if (unknown) parts.push(unknown + ' relatório(s) com atualidade não verificável');
+        notice.textContent = parts.length ? parts.join(' · ') + '. Confira as datas e os avisos antes de utilizar os valores.' : '';
+        notice.hidden = !parts.length;
+      }
+      const stamp = indexData?.generated_at;
+      const validStamp = typeof stamp === 'string' && Number.isFinite(Date.parse(stamp));
+      setText('dataGenerationStatus', validStamp
+        ? 'Geração do índice financeiro: ' + new Intl.DateTimeFormat('pt-BR', {
+            timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short'
+          }).format(new Date(stamp)) + ' (Brasília). Não comprova a última execução da coleta.'
+        : 'Data de geração do índice financeiro indisponível.');
+    }
+
+    function refreshFreshnessIfDayChanged() {
+      if (!indexData || brasiliaDay() === lastFreshnessDay) return;
+      renderReportCatalog();
+      if (lastManagementValues) renderManagementAlerts(lastManagementValues);
+    }
+
+    function describeWorkflowRun(run) {
+      if (!run || typeof run !== 'object') return 'Sem execução verificável';
+      const labels = { success: 'Sucesso', failure: 'Falha', cancelled: 'Cancelada',
+        timed_out: 'Tempo excedido', skipped: 'Ignorada', action_required: 'Ação necessária',
+        neutral: 'Neutra', stale: 'Interrompida' };
+      const state = run.status === 'completed' ? (labels[run.conclusion] || 'Conclusão não reconhecida')
+        : ['queued', 'in_progress', 'waiting', 'requested', 'pending'].includes(run.status)
+          ? 'Em andamento ou aguardando' : 'Estado não reconhecido';
+      const stamp = typeof run.updated_at === 'string' && Number.isFinite(Date.parse(run.updated_at))
+        ? ' · ' + new Intl.DateTimeFormat('pt-BR', {
+            timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short'
+          }).format(new Date(run.updated_at)) + ' (Brasília)' : '';
+      return state + stamp;
+    }
+
+    async function checkWorkflowHealth() {
+      const button = byId('workflowCheckButton');
+      const result = byId('workflowCheckResult');
+      if (!button || !result || button.disabled) return;
+      button.disabled = true;
+      result.textContent = 'Consultando a última execução pública de cada automação...';
+      const workflows = [
+        ['Coleta de e-mails', 'email_processor.yml'],
+        ['Retenção', 'scheduled_retention_review.yml']
+      ];
+      try {
+        const descriptions = await Promise.all(workflows.map(async ([label, file]) => {
+          try {
+            const url = 'https://api.github.com/repos/guimig/EmailBackupHub/actions/workflows/' + file + '/runs?per_page=1';
+            const options = { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' };
+            if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') options.signal = AbortSignal.timeout(10000);
+            const response = await fetch(url, options);
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            const payload = await response.json();
+            return label + ': ' + describeWorkflowRun(payload.workflow_runs?.[0]);
+          } catch {
+            return label + ': estado não verificável (consulte o histórico de execuções)';
+          }
+        }));
+        result.textContent = descriptions.join(' | ') + '. O sucesso da automação não comprova, sozinho, atualidade ou completude dos relatórios.';
+      } finally {
+        button.disabled = false;
+      }
     }
 
     function renderReportCatalog() {
       const rows = filteredReports();
+      renderFreshnessNotice();
       byId('totalReports').textContent = reports.length;
       byId('updatedReports').textContent = reports.filter(report => reportStatus(report) === 'atualizado').length;
       byId('staleReports').textContent = reports.filter(report => reportStatus(report) === 'desatualizado').length;
@@ -335,8 +450,8 @@ let indexData = null;
           </span></div></td>
           <td>${escapeHtml(report.date)}</td>
           <td><span class="tag">${escapeHtml(report.metadata?.periodicidade)}</span></td>
-          <td class="${reportStatus(report) === 'atualizado' ? 'ok' : 'bad'}">${escapeHtml(reportStatus(report))}</td>
-          <td>${escapeHtml(report.metadata?.idade_dias)} dias${reportLimit(report) != null ? ` / limite ${escapeHtml(reportLimit(report))}` : ''}</td>
+          <td class="${reportStatus(report) === 'atualizado' ? 'ok' : 'bad'}">${escapeHtml(reportStatus(report) === 'indisponivel' ? 'indisponível' : reportStatus(report))}</td>
+          <td>${reportAge(report) === null ? '—' : escapeHtml(reportAge(report)) + ' dias'}${reportLimit(report) != null ? ` / limite ${escapeHtml(reportLimit(report))}` : ''}</td>
           <td>${qualityBadges(report)}</td>
           <td><a href="${escapeHtml(htmlPath)}">HTML</a> | <a href="${escapeHtml(jsonPath)}">JSON</a> | <a href="${escapeHtml(seriesPath)}">Série</a></td>
         </tr>`;
@@ -466,7 +581,8 @@ let indexData = null;
       }
       updateDashboardInsights({ budget, credit, rapTotal, rapPaid, rapPayable, gru, committed, liquidated, paid, provisioned, provisionOpen, rapPaidRatio, stageModel });
       updateGraphInsights({ budget, credit, rapTotal, rapPaid, rapPayable, gru, committed, liquidated, paid, provisioned, provisionOpen, stageModel });
-      renderManagementAlerts({ budget, credit, rapTotal, rapPaid, rapPayable, gru, committed, liquidated, paid, provisioned });
+      lastManagementValues = { budget, credit, rapTotal, rapPaid, rapPayable, gru, committed, liquidated, paid, provisioned };
+      renderManagementAlerts(lastManagementValues);
     }
 
     // O resumo compacto não inclui linhas detalhadas; carregar a origem para conferir os GNDs.
@@ -1355,7 +1471,7 @@ let indexData = null;
           level: periodicity === 'diaria' ? 'critical' : 'warning',
           type: periodicity === 'diaria' ? 'Relatorio diario desatualizado' : 'Relatorio mensal desatualizado',
           report,
-          message: `${friendlyTitle(report)} esta desatualizado. Data: ${report.date || 'indisponivel'}; idade: ${report.metadata?.idade_dias ?? '-'} dia(s); limite: ${reportLimit(report) ?? 'indisponivel'}.`
+          message: `${friendlyTitle(report)} esta desatualizado. Data: ${report.date || 'indisponivel'}; idade: ${reportAge(report) ?? '-'} dia(s); limite: ${reportLimit(report) ?? 'indisponivel'}.`
         })];
       });
     }
@@ -1468,7 +1584,7 @@ let indexData = null;
           report.date,
           report.metadata.periodicidade,
           reportStatus(report),
-          report.metadata.idade_dias,
+          reportAge(report),
           report.html_path,
           report.json_path
         ].map(csvCell).join(','));
@@ -1504,6 +1620,9 @@ let indexData = null;
       if (button) toggleCatalogFavorite(button.dataset.favoriteReport);
     });
     byId('status').addEventListener('change', renderReportCatalog);
+    byId('workflowCheckButton')?.addEventListener('click', checkWorkflowHealth);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshFreshnessIfDayChanged(); });
+    window.setInterval(refreshFreshnessIfDayChanged, 60000);
     byId('exportCsv').addEventListener('click', exportCsv);
     byId('themeToggle').addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
     initTheme();
