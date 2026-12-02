@@ -245,3 +245,20 @@ test('indicative committed/provisioned ratio requires audited same date and exer
   assert.equal(noExercise.ok,true);
   assert.equal(buildCommitmentProvisionRatio({...provision,metrics_meta:{provisionado:{status:'missing'}}},expense).ok,false);
 });
+
+test('exercise comparison rejects uncertain January and conflicting references while accepting explicit 013/014 of prior year', () => {
+  const { exerciseContext, compareExerciseContext, buildCommitmentProvisionRatio } = require('../assets/js/financial-chart-provenance.js');
+  const closing = {date_iso:'2027-01-03',metadata:{exercicio:2026,exercise_reference:{year:2026,status:'indicated'}}};
+  const newYear = {date_iso:'2027-01-03',metadata:{exercicio:2027,exercise_reference:{year:2027,status:'indicated'}}};
+  const uncertain = {date_iso:'2027-01-03',metadata:{exercicio:2027,exercise_reference:{year:null,status:'unconfirmed'}}};
+  assert.equal(exerciseContext(closing).year,2026);
+  assert.equal(exerciseContext(uncertain).year,null);
+  assert.equal(compareExerciseContext(closing,newYear).ok,false);
+  assert.equal(compareExerciseContext(closing,uncertain).ok,false);
+  assert.equal(compareExerciseContext(closing,closing).ok,true);
+  assert.equal(exerciseContext({date_iso:'2027-02-01',metadata:{exercise_reference:{status:'ambiguous'}}}).year,null);
+  const make=(doc,key,value)=>({...doc,quality:{ok:true},metrics:{[key]:value},metrics_meta:{[key]:{status:'ok',fallback:false}}});
+  assert.equal(buildCommitmentProvisionRatio(make(closing,'provisionado',100),make(newYear,'empenhado',50)).ok,false);
+  assert.equal(buildCommitmentProvisionRatio(make(closing,'provisionado',100),make(closing,'empenhado',50)).value,.5);
+  assert.equal(buildCommitmentProvisionRatio(make(uncertain,'provisionado',100),make(uncertain,'empenhado',50)).ok,false);
+});

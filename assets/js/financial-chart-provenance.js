@@ -177,7 +177,34 @@
 
   // A cross-report relation for orientation only; not formal budget utilization.
   // Indicative cross-report relationship, never a formal appropriation execution rate.
-  // Optional exercise metadata in compact summaries cannot invalidate audited totals.
+  // The report date is an extraction date; at a year boundary it cannot prove the exercise.
+  function exerciseContext(doc) {
+    const raw = String(doc?.date_iso || '');
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+    const date = match ? civilDate(match[3] + '/' + match[2] + '/' + match[1]) : null;
+    const reference = doc?.metadata?.exercise_reference;
+    const validYear = year => Number.isInteger(year) && year >= 2000 && year <= 2099;
+    if (reference?.status === 'ambiguous') return { year: null, provisional: true, reason: 'Exercício ambíguo.' };
+    if (reference?.status === 'indicated' && validYear(reference.year)) {
+      return { year: reference.year, provisional: false, reason: 'Exercício indicado no título ou nas competências.' };
+    }
+    const legacy = Number(doc?.metadata?.exercicio);
+    if (!reference && date && validYear(legacy) && legacy !== date.year) {
+      return { year: legacy, provisional: true, reason: 'Exercício informado em metadado legado.' };
+    }
+    if (!date || date.month === 1) {
+      return { year: null, provisional: true, reason: 'Exercício não confirmado na virada do ano ou data inválida.' };
+    }
+    return { year: date.year, provisional: true, reason: 'Ano inferido da extração, não comprovação contábil.' };
+  }
+
+  function compareExerciseContext(left, right) {
+    const a = exerciseContext(left), b = exerciseContext(right);
+    if (a.year === null || b.year === null) return { ok: false, reason: 'Exercício não confirmado ou ambíguo em uma das fontes.' };
+    if (a.year !== b.year) return { ok: false, reason: 'Os relatórios pertencem a exercícios diferentes.' };
+    return { ok: true, year: a.year, provisional: a.provisional || b.provisional };
+  }
+
   function buildCommitmentProvisionRatio(provisions, expenditure) {
     const unavailable = reason => ({ ok: false, value: null, reason });
     const reliable = (doc, key) => doc && doc.quality?.ok !== false
@@ -194,19 +221,17 @@
     }
     const dateA = String(provisions.date_iso || '');
     const dateB = String(expenditure.date_iso || '');
-    const yearA = Number(provisions.metadata?.exercicio || (/^\d{4}-/.test(dateA) ? dateA.slice(0,4) : 0));
-    const yearB = Number(expenditure.metadata?.exercicio || (/^\d{4}-/.test(dateB) ? dateB.slice(0,4) : 0));
-    if (yearA && yearB && yearA !== yearB) {
-      return unavailable('Os relatórios pertencem a exercícios diferentes.');
-    }
+    const context = compareExerciseContext(provisions, expenditure);
+    if (!context.ok) return unavailable(context.reason);
     const sameDate = Boolean(dateA && dateB && dateA === dateB);
     const value = committed / budget;
     return {
       ok: true, value, committed, provisioned: budget,
       date: sameDate ? dateA : null,
-      provisional: !sameDate || !yearA || !yearB,
+      provisional: !sameDate || context.provisional,
       aboveScale: value > 1,
       reason: (sameDate ? 'Posições coincidentes. ' : 'Datas distintas ou não informadas. ')
+        + (context.provisional ? 'Exercício não confirmado independentemente da extração. ' : '')
         + 'Comparação indicativa entre totais auditados; não equivale à taxa formal de utilização da dotação.'
         + (value > 1 ? ' O empenhado supera o provisionado; conferir escopo dos relatórios.' : '')
     };
@@ -682,7 +707,7 @@
       + adjustments;
   }
 
-  const api = { buildGruMonthly, buildGruByCode, buildNdCommitments, buildNdCommitmentView, renderNdCommitments, treemapLayout, fitTreemapLabels, buildCommitmentProvisionRatio, buildExpenseStages, locateGruColumns, parseAmount, amountCents, civilDate, renderComparison, renderIndependentBalances, renderGruMonthly, renderGruCodes };
+  const api = { exerciseContext, compareExerciseContext, buildGruMonthly, buildGruByCode, buildNdCommitments, buildNdCommitmentView, renderNdCommitments, treemapLayout, fitTreemapLabels, buildCommitmentProvisionRatio, buildExpenseStages, locateGruColumns, parseAmount, amountCents, civilDate, renderComparison, renderIndependentBalances, renderGruMonthly, renderGruCodes };
   root.EmailBackupHubFinancialCharts = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 }(typeof window !== 'undefined' ? window : globalThis));
