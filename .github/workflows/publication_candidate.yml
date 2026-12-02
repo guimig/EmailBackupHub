@@ -5,6 +5,7 @@ on:
     paths:
       - 'publication_candidate.py'
       - 'tests/test_publication_candidate.py'
+      - 'tests/candidate_browser_smoke.cjs'
       - '.github/workflows/publication_candidate.yml'
   workflow_dispatch:
 
@@ -25,6 +26,7 @@ jobs:
             /*.html
             /assets/
             /tests/test_publication_candidate.py
+            /tests/candidate_browser_smoke.cjs
             /data/index.json
             /data/dashboard-summary.json
             /data/report-definitions.json
@@ -35,13 +37,15 @@ jobs:
         with:
           python-version: '3.11'
       - name: Test disposable candidate
-        run: python -m unittest discover -s tests -p 'test_publication_candidate.py'
+        run: |
+          python -m unittest discover -s tests -p 'test_publication_candidate.py'
+          node --check tests/candidate_browser_smoke.cjs
       - name: Materialize only indexed current HTML sources
         run: |
           python publication_candidate.py --source-patterns > "$RUNNER_TEMP/current-source-patterns.txt"
           git sparse-checkout add --stdin < "$RUNNER_TEMP/current-source-patterns.txt"
       - name: Build and audit temporary candidate (never upload site contents)
-        run: python publication_candidate.py --report "$RUNNER_TEMP/candidate-result.json"
+        run: python publication_candidate.py --browser-check --report "$RUNNER_TEMP/candidate-result.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
