@@ -1539,8 +1539,7 @@ let indexData = null;
     }
 
     function comparableFinancialPositions(left, right) {
-      return Boolean(left?.date_iso && left.date_iso === right?.date_iso
-        && window.EmailBackupHubFinancialCharts?.compareExerciseContext(left, right)?.ok);
+      return Boolean(window.EmailBackupHubFinancialCharts?.confirmedComparablePositions?.(left, right));
     }
 
     function financialAlerts(values) {
@@ -1549,6 +1548,16 @@ let indexData = null;
       const provisions = financialReports['provisionamentos'];
       const creditDoc = financialReports['credito-disponivel-mes-lancamento'];
       const provisionComparison = values.provisionGaugeModel;
+      const scopeUnconfirmed = (provisionComparison?.ok && !comparableFinancialPositions(stages, provisions))
+        || (isAvailable(values.credit) && isAvailable(values.provisioned) && creditDoc && provisions
+          && !comparableFinancialPositions(creditDoc, provisions));
+      if (scopeUnconfirmed) {
+        alerts.push(makeAlert({
+          level: 'info',
+          type: 'Comparações entre relatórios ainda indicativas',
+          message: 'Data de extração e exercício indicado não estão comprovadamente alinhados para todas as comparações. Os totais individuais continuam disponíveis; os alertas de limite entre fontes exigem evidência compatível.'
+        }));
+      }
       if (provisionComparison?.ok && provisionComparison.aboveScale && comparableFinancialPositions(stages, provisions)) {
         alerts.push(makeAlert({
           level: 'critical',

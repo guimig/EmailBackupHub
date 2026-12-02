@@ -205,6 +205,27 @@
     return { ok: true, year: a.year, provisional: a.provisional || b.provisional };
   }
 
+  // Stronger than an indicative chart: management threshold alerts require
+  // a matching extraction date and explicit, internally consistent exercise evidence.
+  function confirmedComparablePositions(left, right) {
+    const confirmedYear = doc => {
+      const ref = doc?.metadata?.exercise_reference;
+      if (ref?.status !== 'indicated' || !Number.isInteger(ref.year)
+        || ref.year < 2000 || ref.year > 2099
+        || doc.metadata.exercicio !== ref.year
+        || !Array.isArray(ref.evidence_years) || ref.evidence_years.length !== 1
+        || ref.evidence_years[0] !== ref.year
+        || !['title', 'column_periods', 'title_and_column_periods'].includes(ref.source)) return null;
+      return ref.year;
+    };
+    const raw = String(left?.date_iso || '');
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+    const date = match && civilDate(match[3] + '/' + match[2] + '/' + match[1]);
+    if (!date || raw !== right?.date_iso) return false;
+    const year = confirmedYear(left);
+    return year !== null && year === confirmedYear(right);
+  }
+
   function buildCommitmentProvisionRatio(provisions, expenditure) {
     const unavailable = reason => ({ ok: false, value: null, reason });
     const reliable = (doc, key) => doc && doc.quality?.ok !== false
@@ -707,7 +728,7 @@
       + adjustments;
   }
 
-  const api = { exerciseContext, compareExerciseContext, buildGruMonthly, buildGruByCode, buildNdCommitments, buildNdCommitmentView, renderNdCommitments, treemapLayout, fitTreemapLabels, buildCommitmentProvisionRatio, buildExpenseStages, locateGruColumns, parseAmount, amountCents, civilDate, renderComparison, renderIndependentBalances, renderGruMonthly, renderGruCodes };
+  const api = { exerciseContext, compareExerciseContext, confirmedComparablePositions, buildGruMonthly, buildGruByCode, buildNdCommitments, buildNdCommitmentView, renderNdCommitments, treemapLayout, fitTreemapLabels, buildCommitmentProvisionRatio, buildExpenseStages, locateGruColumns, parseAmount, amountCents, civilDate, renderComparison, renderIndependentBalances, renderGruMonthly, renderGruCodes };
   root.EmailBackupHubFinancialCharts = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 }(typeof window !== 'undefined' ? window : globalThis));

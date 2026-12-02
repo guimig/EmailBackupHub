@@ -107,3 +107,36 @@ test('management details are collapsed by default and RAP heading explains the p
   assert.match(html,/RAP pago dividido pela soma de RAP pago e RAP a pagar/);
   assert.match(html,/não utiliza o total originalmente inscrito/);
 });
+
+test('cross-source threshold alerts are replaced by an indicative-scope notice when exercise is unconfirmed', () => {
+  const financialCharts = require('../assets/js/financial-chart-provenance.js');
+  const makeDoc = (metrics, confirmed) => ({
+    date_iso:'2026-11-28',
+    metadata:{exercicio:2026,exercise_reference:confirmed
+      ? {status:'indicated',year:2026,source:'title',evidence_years:[2026]}
+      : {status:'unconfirmed',year:null}},
+    quality:{ok:true},metrics,
+    metrics_meta:Object.fromEntries(Object.keys(metrics).map(key=>[key,{status:'ok',fallback:false}]))
+  });
+  const financialReports = {
+    'despesas-empenhadas-liquidadas-e-pagas-mes-lancamento': makeDoc({empenhado:110,liquidado:70,pago:50},false),
+    'provisionamentos':makeDoc({provisionado:100},false),
+    'credito-disponivel-mes-lancamento':makeDoc({credito_disponivel:5},true)
+  };
+  const {context} = harness('comparableFinancialPositions','alertHtml',{
+    window:{EmailBackupHubFinancialCharts:financialCharts},financialReports,
+    reportBySlug:()=>null,rapMetricIssue:()=>null
+  });
+  const values={provisionGaugeModel:{ok:true,aboveScale:true,committed:110,provisioned:100},
+    credit:{value:5},provisioned:{value:100},rapPaid:{value:1},rapPayable:{value:1},rapTotal:{value:2}};
+  let types=Array.from(context.financialAlerts(values),a=>a.type);
+  assert.ok(types.includes('Comparações entre relatórios ainda indicativas'));
+  assert.ok(!types.includes('Empenhado maior que provisionado'));
+  assert.ok(!types.includes('Credito disponivel baixo'));
+  financialReports['despesas-empenhadas-liquidadas-e-pagas-mes-lancamento']=makeDoc({empenhado:110,liquidado:70,pago:50},true);
+  financialReports['provisionamentos']=makeDoc({provisionado:100},true);
+  types=Array.from(context.financialAlerts(values),a=>a.type);
+  assert.ok(!types.includes('Comparações entre relatórios ainda indicativas'));
+  assert.ok(types.includes('Empenhado maior que provisionado'));
+  assert.ok(types.includes('Credito disponivel baixo'));
+});
