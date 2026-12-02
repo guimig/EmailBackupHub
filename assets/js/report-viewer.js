@@ -10,6 +10,7 @@ let report = null;
     const Filters = window.EmailBackupHubFilters;
     const SavedViews = window.EmailBackupHubSavedViews;
     const SchemaGuard = window.EmailBackupHubSchemaGuard || null;
+    const Exercise = window.EmailBackupHubExercise || null;
     let schemaDiagnostic = null;
     let urlStateWarnings = [];
     const Charts = window.EmailBackupHubCharts;
@@ -173,11 +174,11 @@ let report = null;
       byId('htmlLink').href = report.html_path || '#';
       byId('jsonLink').href = url;
       byId('meta').innerHTML = [
-        `Data: ${report.date || '-'}`,
+        `Data do relatório: ${report.date || '-'}`,
         `Periodicidade: ${report.metadata?.periodicidade || '-'}`,
         `Status: ${report.metadata?.status || '-'}`,
         `Idade: ${report.metadata?.idade_dias ?? '-'} dias`,
-        `Exercício: ${report.metadata?.exercicio || '-'}`,
+        Exercise?.reference(report).label || 'Exercício não confirmado',
         `Linhas: ${report.metadata?.row_count ?? 0}`
       ].map(text => `<span class="tag">${escapeHtml(text)}</span>`).join('');
       const quality = qualitySummary(report);

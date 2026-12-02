@@ -25,7 +25,8 @@ RETENTION_MAX_REMOVAL_SAMPLE = int(os.getenv("RETENTION_MAX_REMOVAL_SAMPLE", "20
 RETENTION_RECENT_DAYS = max(60, int(os.getenv("RETENTION_RECENT_DAYS", "60")))
 RETENTION_WEEKLY_UNTIL_DAYS = max(180, int(os.getenv("RETENTION_WEEKLY_UNTIL_DAYS", "180")))
 
-# Privacidade e tamanho do log publico.
+# Flags legadas de privacidade: nao autorizam divulgacao em run_logger.py.
+# Limites de tamanho do log publico permanecem ativos.
 LOG_DETAILED_EMAIL_METADATA = env_flag("LOG_DETAILED_EMAIL_METADATA", False)
 LOG_MASK_EMAIL_SENDER = env_flag("LOG_MASK_EMAIL_SENDER", True)
 LOG_MASK_EMAIL_SUBJECT = env_flag("LOG_MASK_EMAIL_SUBJECT", True)

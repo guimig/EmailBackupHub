@@ -262,3 +262,18 @@ test('exercise comparison rejects uncertain January and conflicting references w
   assert.equal(buildCommitmentProvisionRatio(make(closing,'provisionado',100),make(closing,'empenhado',50)).value,.5);
   assert.equal(buildCommitmentProvisionRatio(make(uncertain,'provisionado',100),make(uncertain,'empenhado',50)).ok,false);
 });
+
+test('management alerts require explicit coherent exercise and equal valid extraction date', () => {
+  const { confirmedComparablePositions } = require('../assets/js/financial-chart-provenance.js');
+  const ref = {status:'indicated',year:2026,source:'title',evidence_years:[2026]};
+  const doc = (date='2026-11-28',reference=ref,year=2026) =>
+    ({date_iso:date,metadata:{exercicio:year,exercise_reference:reference}});
+  assert.equal(confirmedComparablePositions(doc(),doc()),true);
+  assert.equal(confirmedComparablePositions(doc(),doc('2026-11-29')),false);
+  assert.equal(confirmedComparablePositions(doc('2026-02-30'),doc('2026-02-30')),false);
+  assert.equal(confirmedComparablePositions(doc(),doc('2026-11-28',{status:'unconfirmed',year:null})),false);
+  assert.equal(confirmedComparablePositions(doc(),doc('2026-11-28',{...ref,evidence_years:[2025]})),false);
+  assert.equal(confirmedComparablePositions(doc(),doc('2026-11-28',ref,2025)),false);
+  assert.equal(confirmedComparablePositions(doc(),doc('2026-11-28',{...ref,status:'ambiguous'})),false);
+  assert.equal(confirmedComparablePositions(doc(),{date_iso:'2026-11-28',metadata:{exercicio:2026}}),false);
+});

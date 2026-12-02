@@ -2,7 +2,6 @@ import datetime
 import hashlib
 from exercise_context import exercise_fields, series_start_date
 from privacy_redaction import mask_personal_identifiers, redact_public_value
-import json
 import math
 import os
 import re
@@ -14,6 +13,7 @@ from bs4 import BeautifulSoup
 
 from column_schema import COLUMN_SCHEMA_VERSION, build_column_schema
 from dashboard_summary import SUMMARY_VERSION, compact_report
+from publication_io import read_json, write_json, preserve_generated_at_if_unchanged, paired_publication_timestamp
 
 from config import BACKUP_FOLDER, REPO_ROOT, TIMEZONE
 from report_definitions import (
@@ -64,37 +64,6 @@ def normalize_slug(text):
     text = re.sub(r"\s+", "-", text).strip("-")
     text = re.sub(r"-+", "-", text)
     return text or "sem-titulo"
-
-
-def read_json(path, default):
-    try:
-        if path.exists():
-            return json.loads(path.read_text(encoding="utf-8"))
-    except Exception:
-        pass
-    return default
-
-
-def write_json(path, data):
-    """Write only when the exact serialized data changed (including cents and text)."""
-    serialized = json.dumps(data, ensure_ascii=False, indent=2)
-    if path.is_file() and path.read_text(encoding="utf-8") == serialized:
-        return False
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(serialized, encoding="utf-8")
-    return True
-
-
-def preserve_generated_at_if_unchanged(path, payload):
-    """Keep publication timestamps stable for identical structured content."""
-    previous = read_json(path, None)
-    if not isinstance(previous, dict) or not previous.get("generated_at"):
-        return payload
-    old_content = {key: value for key, value in previous.items() if key != "generated_at"}
-    new_content = {key: value for key, value in payload.items() if key != "generated_at"}
-    if old_content == new_content:
-        return {**payload, "generated_at": previous["generated_at"]}
-    return payload
 
 
 def retention_plan_content(payload):
@@ -1026,18 +995,10 @@ def generate_data_files():
     }
     # Dashboard summary must share the exact version with the index. A no-op
     # rebuild keeps both old timestamps; a real content change advances both.
-    old_index = read_json(index_path, {})
-    old_summary = read_json(DASHBOARD_SUMMARY_PATH, {})
-    stable_index = preserve_generated_at_if_unchanged(index_path, index_payload)
-    stable_summary = preserve_generated_at_if_unchanged(DASHBOARD_SUMMARY_PATH, summary_payload)
-    if (isinstance(old_index, dict) and isinstance(old_summary, dict)
-            and stable_index.get("generated_at") == old_index.get("generated_at")
-            and stable_summary.get("generated_at") == old_summary.get("generated_at")
-            and old_index.get("generated_at") == old_summary.get("generated_at")
-            and stable_index == old_index and stable_summary == old_summary):
-        published_at = old_index["generated_at"]
-    else:
-        published_at = now.isoformat()
+    published_at = paired_publication_timestamp(
+        read_json(index_path, {}), read_json(DASHBOARD_SUMMARY_PATH, {}),
+        index_payload, summary_payload, now.isoformat(),
+    )
     index_payload["generated_at"] = published_at
     summary_payload["generated_at"] = published_at
     write_json(index_path, index_payload)

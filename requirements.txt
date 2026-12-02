@@ -1,4 +1,13 @@
-python-dotenv
-pytz
-gitpython
-bs4
+# Reproducible baseline: resolved identically in CI 46927011014 and collection 46924856235 (2026-12-02, CPython 3.11.18).
+# Refresh deliberately in a tested PR; this is not a vulnerability assessment.
+# Direct dependencies (retain bs4 compatibility package).
+python-dotenv==1.2.4
+pytz==2026.6
+gitpython==3.2.1
+bs4==0.0.2
+# Transitive dependencies observed in both successful runs.
+beautifulsoup4==4.15.0
+gitdb==4.0.12
+smmap==5.0.3
+soupsieve==4.1.4
+typing-extensions==4.16.0
