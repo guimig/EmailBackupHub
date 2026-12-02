@@ -1,5 +1,6 @@
 import datetime
 import hashlib
+from exercise_context import exercise_fields, series_start_date
 from privacy_redaction import mask_personal_identifiers, redact_public_value
 import json
 import math
@@ -46,7 +47,7 @@ REPORT_DEFINITIONS_PATH = DATA_DIR / "report-definitions.json"
 DASHBOARD_SUMMARY_PATH = DATA_DIR / "dashboard-summary.json"
 SCHEMA_VERSION = "1.6"
 PARSER_VERSION = "2026-11-23.1"
-SERIES_MIN_DATE = datetime.date(2026, 1, 1)
+SERIES_MIN_DATE = series_start_date(os.getenv("SERIES_START_DATE"))
 
 INFO_QUALITY_CODES = {
     "date_from_filename",
@@ -553,6 +554,7 @@ def full_report_document(file_path, source_map, now):
         "metadata": metadata_for(slug, title, report_date, content_hash, source_path, source_map, now, len(rows), len(columns)),
         "quality": quality_result(issues),
     }
+    doc["metadata"].update(exercise_fields(title, report_date, columns))
     return annotate_metrics(doc)
 
 
@@ -629,6 +631,7 @@ def refresh_document_metadata(doc, source_map, now):
         len(doc.get("rows") or []),
         len(doc.get("columns") or []),
     )
+    metadata.update(exercise_fields(title, report_date, doc.get("columns") or []))
     if last_source_update:
         metadata["ultima_atualizacao"] = last_source_update
     doc["metadata"] = metadata
@@ -882,6 +885,8 @@ def series_item(doc):
         "hash_conteudo": doc["metadata"]["hash_conteudo"],
         "totals": doc.get("totals") or [],
     }
+    item.update(exercise_fields(doc.get("title") or doc.get("category"),
+                                datetime.date.fromisoformat(doc["date_iso"]), doc.get("columns") or []))
     item["metrics"] = metrics
     if meta:
         item["metrics_meta"] = meta
@@ -890,17 +895,19 @@ def series_item(doc):
     return item
 
 
-def build_series(slug, snapshots):
+def build_series(slug, snapshots, start_date=None):
+    start_date = start_date if start_date is not None else SERIES_MIN_DATE
     ordered = sorted(snapshots, key=lambda item: item["date_iso"])
     filtered = [
         doc
         for doc in ordered
-        if datetime.date.fromisoformat(doc["date_iso"]) >= SERIES_MIN_DATE
+        if datetime.date.fromisoformat(doc["date_iso"]) >= start_date
     ]
     return {
         "schema_version": SCHEMA_VERSION,
         "slug": slug,
-        "series_min_date": SERIES_MIN_DATE.isoformat(),
+        "series_min_date": start_date.isoformat(),
+        "series_date_basis": "report_extraction",
         "omitted_before_min_date": len(ordered) - len(filtered),
         "series": [series_item(doc) for doc in filtered],
     }

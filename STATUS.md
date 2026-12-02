@@ -23,8 +23,24 @@
 - Limitações: não detecta todos os dados pessoais, números sem contexto ou identificadores divididos em tags; fontes e snapshots legados permanecem expostos até remediação controlada. Necessário preservar fonte oficial em ambiente autorizado, auditar, planejar migração e verificar referências, hashes, valores e histórico Git. Não interpretar o inventário como garantia de ausência de exposição.
 - Pendente: CI, inventário real da árvore, merge, remediação do legado e verificação de prevenção na coleta real.
 
-## Próximas etapas
-1. E01: confirmar processamento real e conciliação dos relatórios recuperados.
-2. E02: verificar a consulta operacional no site publicado.
-3. E04: homologar e medir inventário de privacidade; priorizar remediação legada. E03: integridade; E11: transição de exercício; E05/E06/E07: retenção e publicação; E08/E09/E10/E12: evolução e integração.
-4. Retenção: PR automático bloqueado por configuração de Actions; branch maintenance/retention-review-46763541399 não integrada. Não autorizar exclusão automática nem alterar configuração sem revisão específica.
+
+## E03 — Integridade financeira (primeiro incremento integrado)
+- PR #82, merge bd88080382104cc9f0827b97ff22dd37aef8fe93; CI 46904764874: 147 Python e 130 JavaScript aprovados.
+- Auditoria independente em centavos, sem inferir coluna monetária nem converter ausência em zero. Amostra: 6 relatórios, 11 métricas conciliadas; 343 chaves únicas equivalentes entre execução e saldos; comparações apenas com cobertura, datas e exercício compatíveis.
+- Avisos diagnósticos; não bloqueia recebimento por divergência contábil. Validar resultados da nova coleta e ampliar cobertura.
+
+## E05 — Retenção e inventário (em homologação)
+- PR #83, head 8e9e19b0606395a390785c34b651672cf4ed0fd6; testes unitários aprovados (46905213809); revisão completa 46905214066 em execução no último exame.
+- Rotina agendada somente leitura, manifestos limitados a 5.000 JSON e 500 HTML; inventário por bytes e categoria. Preparação manual exige confirmação de backup e revisão, SHA fixo, validação de hashes e elegibilidade; nenhum merge automático.
+- Não houve exclusão, mudança de permissões ou reescrita de histórico. Branch anterior maintenance/retention-review-46763541399 não integrada. Verificar nova revisão e inventário antes de qualquer preparação manual.
+
+## E11 — Transição de exercício (primeiro incremento integrado)
+- PR #84, merge 0c45f5901f928831e23c3b1eb959e79b076697b6; CI 46905761646: 152 Python e 131 JavaScript aprovados; diagnóstico de parser 46905761448 aprovado.
+- Referência de exercício preservada com evidência no título/cabeçalhos de períodos, inclusive 000/013/014. Ambiguidade explícita; ano da extração não comprova exercício. Bloqueio de comparações incompatíveis e de janeiro sem referência; alerta pago/liquidado na mesma origem.
+- SERIES_START_DATE configurável, mínimo 2024-01-01; padrão 2026-01-01 mantido para compatibilidade. Não houve expansão automática da carga histórica nem implementação de seletor histórico completo.
+
+## Próximas etapas e bloqueios
+1. E04: PR #81; testes e diagnóstico do head original aprovados (46904300788 e 46904300792); inventário 46904301237 ainda em execução no último exame. Compatibilização com E11 em novo head, exige revalidação. Inventariar o legado sem divulgar valores; remediação depende de preservação autorizada e rastreabilidade, sem exclusões/regravação em massa.
+2. E01: verificar processamento real de e-mails no commit atual e conciliar os resultados; não reexecutar run antigo. E02: verificar publicação Pages e consulta operacional real.
+3. E05: verificar revisão e tamanho real; não preparar exclusões sem backup independente verificado. E06/E07: projeto de publicação mínima e desempenho condicionado ao inventário, proteção de dados e estabilidade da coleta.
+4. E08/E09/E10/E12: evolução técnica e gerencial, integração ao Observatório e documentação final após os controles fundamentais.

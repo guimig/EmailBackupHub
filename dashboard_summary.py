@@ -13,7 +13,7 @@ SUMMARY_VERSION = "1"
 
 def compact_series(series_document: dict[str, Any] | None) -> dict[str, Any]:
     items = (series_document or {}).get("series") or []
-    allowed = ("date", "date_iso", "hash_conteudo", "metrics", "metrics_meta", "metrics_quality")
+    allowed = ("date", "date_iso", "hash_conteudo", "metrics", "metrics_meta", "metrics_quality", "exercicio", "exercise_reference")
     return {
         "series": [
             {key: item[key] for key in allowed if key in item}
@@ -31,6 +31,9 @@ def compact_report(document: dict[str, Any], series_document: dict[str, Any] | N
     compact = {key: document[key] for key in allowed if key in document}
     metadata = document.get("metadata") or {}
     compact["metadata"] = {"hash_conteudo": metadata.get("hash_conteudo")}
+    for key in ("exercicio", "exercise_reference"):
+        if key in metadata:
+            compact["metadata"][key] = metadata[key]
     compact["row_types"] = [
         item for item in (document.get("row_types") or [])
         if isinstance(item, dict) and item.get("type") == "total"
