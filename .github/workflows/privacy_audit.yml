@@ -1,0 +1,31 @@
+name: Audit Public Artifact Privacy
+
+on:
+  pull_request:
+    paths:
+      - 'privacy_audit.py'
+      - 'privacy_redaction.py'
+      - 'tests/test_privacy_redaction.py'
+      - '.github/workflows/privacy_audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Inventory current public tree without printing identifiers
+        run: python privacy_audit.py --output "$RUNNER_TEMP/privacy-audit.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: privacy-audit
+          path: ${{ runner.temp }}/privacy-audit.json
+          retention-days: 7

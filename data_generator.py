@@ -1,5 +1,6 @@
 import datetime
 import hashlib
+from privacy_redaction import mask_personal_identifiers, redact_public_value
 import json
 import math
 import os
@@ -141,7 +142,7 @@ def record_source_uid(file_path, source_uid):
     if not source_uid:
         return
     source_map = read_json(SOURCE_MAP_PATH, {})
-    source_map[rel_path(file_path)] = str(source_uid)
+    source_map[rel_path(file_path)] = "[omitido]"
     write_json(SOURCE_MAP_PATH, source_map)
 
 
@@ -513,7 +514,7 @@ def metadata_for(slug, title, report_date, content_hash, source_path, source_map
         "idade_dias": age_days,
         "periodicidade": periodicity,
         "exercicio": extract_exercicio(title, report_date),
-        "fonte_email_uid": source_map.get(source_path),
+        "fonte_email_uid": None,
         "hash_conteudo": content_hash,
         "row_count": row_count,
         "column_count": column_count,
@@ -523,7 +524,7 @@ def metadata_for(slug, title, report_date, content_hash, source_path, source_map
 
 def full_report_document(file_path, source_map, now):
     content = Path(file_path).read_text(encoding="utf-8", errors="replace")
-    soup = BeautifulSoup(content, "html.parser")
+    soup = BeautifulSoup(mask_personal_identifiers(content), "html.parser")
     slug = normalize_slug(Path(file_path).parent.name)
     title = apply_report_overrides(slug, extract_title(soup, file_path))
     report_date, date_issue = extract_date(content, file_path)
@@ -962,6 +963,7 @@ def generate_data_files():
         # snapshot, even when it is also the latest source for this slug.
         latest_report_doc = dict(latest_doc)
         refresh_document_metadata(latest_report_doc, source_map, now)
+        latest_report_doc = redact_public_value(latest_report_doc)
         report_json_path = REPORTS_DIR / f"{slug}.json"
         write_json(report_json_path, latest_report_doc)
         json_files.append(rel_path(report_json_path))
@@ -995,7 +997,7 @@ def generate_data_files():
             json_files.append(rel_path(snapshot_path))
             retention_summary["snapshots_written"] += 1
         series_path = SERIES_DIR / f"{slug}.json"
-        series_document = build_series(slug, snapshots)
+        series_document = redact_public_value(build_series(slug, snapshots))
         write_json(series_path, series_document)
         summary_reports[slug] = compact_report(latest_report_doc, series_document)
         json_files.append(rel_path(series_path))

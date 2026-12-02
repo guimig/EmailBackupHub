@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 from bs4 import BeautifulSoup, Comment
 
 from config import BACKUP_FOLDER, TIMEZONE
+from privacy_redaction import mask_personal_identifiers
 from data_generator import generate_data_files, record_source_uid
 from html_generator import update_root_index
 from git_utils import commit_changes
@@ -176,7 +177,7 @@ def decode_email_part(part):
 
 
 def plain_text_to_html(text):
-    return f"<pre>{html.escape(text or '')}</pre>"
+    return f"<pre>{html.escape(mask_personal_identifiers(text or ''))}</pre>"
 
 
 def sanitize_email_html(content):
@@ -206,7 +207,7 @@ def sanitize_email_html(content):
                 else:
                     del tag.attrs[attr]
 
-    return str(soup)
+    return mask_personal_identifiers(str(soup))
 
 
 def is_safe_url(value):
