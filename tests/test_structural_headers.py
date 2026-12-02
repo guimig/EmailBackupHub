@@ -1,5 +1,6 @@
 """Regressions for Tesouro Gerencial HTML exports with merged headers and sparse numbers."""
 import unittest
+from decimal import Decimal
 from pathlib import Path
 
 from bs4 import BeautifulSoup
@@ -42,18 +43,84 @@ class StructuralHeaderTests(unittest.TestCase):
 
     def test_multiline_headers_keep_hierarchy_without_stealing_rows(self):
         fixtures = [
-            ("credito-disponivel-mes-lancamento.html", 2, "Grupo Despesa", 11),
-            ("limite-de-saque-conta-contabil.html", 3, "UG Executora Nome", 9),
-            ("saldos-de-contas-de-contratos.html", 2, "Mês Lançamento / Entidade CCor", 29)
+            ("credito-disponivel-mes-lancamento.html", 2, "Grupo Despesa"),
+            ("limite-de-saque-conta-contabil.html", 3, "UG Executora Nome"),
+            ("saldos-de-contas-de-contratos.html", 2, "Mês Lançamento / Entidade CCor")
         ]
-        for filename, expected_depth, first_column, minimum_rows in fixtures:
+        for filename, expected_depth, first_column in fixtures:
             with self.subTest(filename=filename):
                 depth, columns, rows, totals, _, issues = parsed(filename)
                 self.assertEqual(depth, expected_depth)
                 self.assertEqual(columns[0], first_column)
-                self.assertGreaterEqual(len(rows), minimum_rows)
+                # Operational reports legitimately gain and lose detail records.
+                # Assert conservation of input grid rows, not an old row count.
+                soup = BeautifulSoup((ROOT / filename).read_text(encoding="utf-8"), "html.parser")
+                grid, _ = pick_table(soup, include_header_depth=True)
+                self.assertEqual(len(rows) + len(totals), len(grid) - expected_depth)
+                self.assertTrue(rows or totals)
                 self.assertTrue(all(set(row) == set(columns) for row in rows))
                 self.assertNotIn("columns_generated", issues)
+
+    def test_fixed_multiline_fixture_preserves_sparse_details_and_total(self):
+        # Fixed synthetic input: never changes when a new report arrives by email.
+        html = """<table>
+        <tr><td rowspan="2" style="background-color:#abc">Grupo Despesa</td>
+            <td colspan="2" style="background-color:#abc">Natureza Despesa</td>
+            <td style="background-color:#abc">Saldo - R$</td></tr>
+        <tr><td style="background-color:#abc">Código</td>
+            <td style="background-color:#abc">Nome</td>
+            <td style="background-color:#abc">NOV/2026</td></tr>
+        <tr><td rowspan="2">CUSTEIO</td><td rowspan="2">339030</td>
+            <td rowspan="2">MATERIAL</td><td>10,01</td></tr>
+        <tr><td>20,02</td></tr>
+        <tr><td>INVESTIMENTO</td><td>449052</td><td>EQUIPAMENTO</td><td>0,03</td></tr>
+        <tr><td>Total</td><td colspan="2"></td><td>30,06</td></tr>
+        </table>"""
+        grid, depth = pick_table(BeautifulSoup(html, "html.parser"), include_header_depth=True)
+        columns, rows, totals, _, issues = normalize_table(grid, depth)
+        self.assertEqual(depth, 2)
+        self.assertEqual(columns[0], "Grupo Despesa")
+        self.assertEqual(len(rows), 3)
+        self.assertEqual([row[columns[-1]] for row in rows], ["10,01", "20,02", "0,03"])
+        self.assertEqual(rows[0][columns[1]], rows[1][columns[1]])
+        self.assertEqual(len(totals), 1)
+        self.assertAlmostEqual(totals[0]["values"][columns[-1]], 30.06, places=2)
+        self.assertNotIn("columns_generated", issues)
+
+    def test_live_credit_details_match_raw_source_and_grand_total(self):
+        # Independent physical HTML rows: do not use the parser's expanded grid
+        # as the expected number or monetary values in this reconciliation.
+        soup = BeautifulSoup((ROOT / "credito-disponivel-mes-lancamento.html").read_text(encoding="utf-8"), "html.parser")
+        candidates = []
+        for table in soup.find_all("table"):
+            physical = [tr for tr in table.find_all("tr") if tr.find_parent("table") is table]
+            if not physical:
+                continue
+            first_cells = physical[0].find_all(["td", "th"], recursive=False)
+            if first_cells and first_cells[0].get_text(" ", strip=True) == "Grupo Despesa":
+                candidates.append(physical)
+        self.assertEqual(len(candidates), 1, "Expected a unique source detail table")
+
+        def decimal_brl(value):
+            return Decimal(value.strip().replace(".", "").replace(",", "."))
+
+        raw_details = []
+        raw_totals = []
+        for tr in candidates[0][2:]:
+            cells = [cell.get_text(" ", strip=True) for cell in tr.find_all(["td", "th"], recursive=False)]
+            if not any(cells):
+                continue
+            amount = decimal_brl(cells[-1])
+            if any(cell.casefold() in {"total", "total geral", "subtotal", "sub total"} for cell in cells[:-1]):
+                raw_totals.append(amount)
+            else:
+                raw_details.append(amount)
+        _, columns, rows, totals, _, _ = parsed("credito-disponivel-mes-lancamento.html")
+        self.assertEqual([decimal_brl(row[columns[-1]]) for row in rows], raw_details)
+        self.assertEqual(len(totals), len(raw_totals))
+        self.assertTrue(raw_totals, "Missing source grand total")
+        self.assertEqual(sum(raw_details), raw_totals[-1])
+        self.assertEqual(Decimal(str(totals[-1]["values"][columns[-1]])), raw_totals[-1])
 
     def test_audited_metrics_survive_header_reconstruction(self):
         import json
