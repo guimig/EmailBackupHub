@@ -39,6 +39,11 @@ DANGEROUS_STYLE_PATTERNS = ("expression", "javascript:", "url(", "behavior:", "-
 
 def process_emails(commit=True, return_details=False):
     emails = fetch_unread_emails()
+    identities = {item.get("mailbox_uidvalidity") for item in emails}
+    if emails and (len(identities) != 1 or type(next(iter(identities))) is not int
+                   or not 1 <= next(iter(identities)) <= 4294967295):
+        raise RuntimeError("Identidade da caixa IMAP nao verificada.")
+    mailbox_uidvalidity = next(iter(identities)) if identities else None
     print(f"Numero de e-mails encontrados: {len(emails)}")
 
     processed_uids = []
@@ -71,13 +76,14 @@ def process_emails(commit=True, return_details=False):
         update_root_index()
         generate_data_files()
         commit_changes()
-        acknowledgement = mark_emails_as_seen(processed_uids)
+        acknowledgement = mark_emails_as_seen(processed_uids, mailbox_uidvalidity)
         if acknowledgement["failed"]:
             raise RuntimeError("Confirmacao IMAP incompleta apos publicacao.")
     result = {
         "emails_found": len(emails),
         "emails": email_details,
         "processed_uids": processed_uids,
+        "mailbox_uidvalidity": mailbox_uidvalidity,
     }
     return result if return_details else processed_uids
 

@@ -17,6 +17,7 @@ class FetchUnreadEmailsTests(unittest.TestCase):
         connection.start()
         self.addCleanup(connection.stop)
         self.mail.select.return_value = ("OK", [])
+        self.mail.response.return_value = ("UIDVALIDITY", [b"555"])
 
     def test_empty_inbox_is_a_successful_search(self):
         self.mail.uid.return_value = ("OK", [b""])
@@ -32,7 +33,7 @@ class FetchUnreadEmailsTests(unittest.TestCase):
 
     def test_fetch_leaves_reports_unread_and_checks_full_body(self):
         self.mail.uid.side_effect = [("OK", [b"42"]), ("OK", [(b"header", b"body"), b")"])]
-        self.assertEqual(imap_client.fetch_unread_emails(), [{"uid": "42", "raw": b"body"}])
+        self.assertEqual(imap_client.fetch_unread_emails(), [{"uid": "42", "mailbox_uidvalidity": 555, "raw": b"body"}])
         self.mail.uid.assert_called_with("fetch", b"42", "(BODY.PEEK[])")
 
     def test_failed_fetch_preserves_other_messages_and_their_unread_order(self):
@@ -44,16 +45,18 @@ class FetchUnreadEmailsTests(unittest.TestCase):
         self.assertEqual(result["emails_found"], 2)
         self.assertEqual(result["emails"][0]["status"], "failed")
         self.assertEqual(result["processed_uids"], ["43"])
+        self.assertEqual(result["mailbox_uidvalidity"], 555)
 
 
 class AcknowledgementAndPrivacyTests(unittest.TestCase):
     def test_acknowledgement_is_counted_without_printing_uids(self):
         mail = MagicMock()
         mail.select.return_value = ("OK", [])
-        mail.uid.side_effect = [("OK", []), ("NO", [])]
+        mail.response.return_value = ("UIDVALIDITY", [b"555"])
+        mail.uid.side_effect = [("OK", []), ("OK", [b"1 (UID 123456 FLAGS (\\Seen))"]), ("NO", [])]
         log = io.StringIO()
         with patch.object(imap_client, "connect_imap", return_value=mail), redirect_stdout(log):
-            result = imap_client.mark_emails_as_seen(["123456", "987654", "123456"])
+            result = imap_client.mark_emails_as_seen(["123456", "987654", "123456"], 555)
         self.assertEqual(result, {"requested":2,"confirmed":1,"failed":1})
         self.assertNotIn("123456", log.getvalue())
         self.assertNotIn("987654", log.getvalue())
@@ -63,9 +66,54 @@ class AcknowledgementAndPrivacyTests(unittest.TestCase):
         mail = MagicMock()
         mail.select.return_value = ("NO", [])
         with patch.object(imap_client, "connect_imap", return_value=mail):
-            result = imap_client.mark_emails_as_seen(["123456"])
+            result = imap_client.mark_emails_as_seen(["123456"], 555)
         self.assertEqual(result, {"requested":1,"confirmed":0,"failed":1})
         mail.uid.assert_not_called()
+
+    def test_changed_or_missing_uidvalidity_prevents_store(self):
+        for response in (("UIDVALIDITY", [b"556"]), ("UIDVALIDITY", [None]), ("UIDVALIDITY", [b"0"])):
+            with self.subTest(response=response):
+                mail = MagicMock()
+                mail.select.return_value = ("OK", [])
+                mail.response.return_value = response
+                with patch.object(imap_client, "connect_imap", return_value=mail):
+                    result = imap_client.mark_emails_as_seen(["123456"], 555)
+                self.assertEqual(result, {"requested":1,"confirmed":0,"failed":1})
+                mail.uid.assert_not_called()
+
+    def test_missing_expected_identity_does_not_connect(self):
+        with patch.object(imap_client, "connect_imap") as connect:
+            self.assertEqual(imap_client.mark_emails_as_seen(["1"]), {"requested":1,"confirmed":0,"failed":1})
+            connect.assert_not_called()
+
+    def test_store_ok_without_exact_uid_seen_is_not_confirmation(self):
+        for replies in ([None], [b"1 (UID 123457 FLAGS (\\Seen))"],
+                        [b"1 (UID 123456 FLAGS (\\Answered))"]):
+            with self.subTest(replies=replies):
+                mail = MagicMock()
+                mail.select.return_value = ("OK", [])
+                mail.response.return_value = ("UIDVALIDITY", [b"555"])
+                mail.uid.side_effect = [("OK", []), ("OK", replies)]
+                with patch.object(imap_client, "connect_imap", return_value=mail):
+                    result = imap_client.mark_emails_as_seen(["123456"], 555)
+                self.assertEqual(result, {"requested":1,"confirmed":0,"failed":1})
+
+    def test_fetch_fails_closed_without_mailbox_identity(self):
+        mail = MagicMock()
+        mail.select.return_value = ("OK", [])
+        mail.response.return_value = ("UIDVALIDITY", [None])
+        with patch.object(imap_client, "connect_imap", return_value=mail):
+            with self.assertRaises(RuntimeError):
+                imap_client.fetch_unread_emails()
+        mail.uid.assert_not_called()
+
+    def test_mixed_identity_rejected_before_message_processing(self):
+        messages = [{"uid":"1","mailbox_uidvalidity":555}, {"uid":"2","mailbox_uidvalidity":556}]
+        with patch.object(email_processor, "fetch_unread_emails", return_value=messages), \
+                patch.object(email_processor, "process_message") as process:
+            with self.assertRaises(RuntimeError):
+                email_processor.process_emails(commit=False, return_details=True)
+            process.assert_not_called()
 
     def message(self, subject):
         msg = EmailMessage()

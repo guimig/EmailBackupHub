@@ -57,7 +57,7 @@ if __name__ == "__main__":
             ensure_current_main()
             print("Nenhuma alteracao nos artefatos; commit e log publico dispensados.")
         stage = "acknowledgement"
-        acknowledgement = mark_emails_as_seen(processed_uids)
+        acknowledgement = mark_emails_as_seen(processed_uids, email_result.get("mailbox_uidvalidity"))
         failed_messages = sum(item.get("status") == "failed" for item in email_result["emails"])
         print(json.dumps({
             "scope": "collection_result",
