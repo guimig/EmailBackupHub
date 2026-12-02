@@ -581,7 +581,7 @@ let indexData = null;
       }
       updateDashboardInsights({ budget, credit, rapTotal, rapPaid, rapPayable, gru, committed, liquidated, paid, provisioned, provisionOpen, rapPaidRatio, stageModel });
       updateGraphInsights({ budget, credit, rapTotal, rapPaid, rapPayable, gru, committed, liquidated, paid, provisioned, provisionOpen, stageModel });
-      lastManagementValues = { budget, credit, rapTotal, rapPaid, rapPayable, gru, committed, liquidated, paid, provisioned };
+      lastManagementValues = { budget, credit, rapTotal, rapPaid, rapPayable, gru, committed, liquidated, paid, provisioned, provisionGaugeModel };
       renderManagementAlerts(lastManagementValues);
     }
 
@@ -1335,8 +1335,7 @@ let indexData = null;
       const stageReport = financialReports['despesas-empenhadas-liquidadas-e-pagas-mes-lancamento'];
       const samePosition = stageReport?.date_iso && doc?.date_iso
         && stageReport.date_iso === doc.date_iso
-        && (!stageReport.metadata?.exercicio || !doc.metadata?.exercicio
-          || stageReport.metadata.exercicio === doc.metadata.exercicio);
+        && renderer.compareExerciseContext(stageReport, doc).ok;
       const committedMeta = stageReport?.metrics_meta?.empenhado;
       const auditedCommitment = samePosition && stageReport.quality?.ok !== false
         && committedMeta?.status === 'ok' && committedMeta?.fallback !== true
@@ -1507,22 +1506,33 @@ let indexData = null;
       }));
     }
 
+    function comparableFinancialPositions(left, right) {
+      return Boolean(left?.date_iso && left.date_iso === right?.date_iso
+        && window.EmailBackupHubFinancialCharts?.compareExerciseContext(left, right)?.ok);
+    }
+
     function financialAlerts(values) {
       const alerts = [];
-      if (isAvailable(values.committed) && isAvailable(values.provisioned) && valueOf(values.committed) > valueOf(values.provisioned)) {
+      const stages = financialReports['despesas-empenhadas-liquidadas-e-pagas-mes-lancamento'];
+      const provisions = financialReports['provisionamentos'];
+      const creditDoc = financialReports['credito-disponivel-mes-lancamento'];
+      const provisionComparison = values.provisionGaugeModel;
+      if (provisionComparison?.ok && provisionComparison.aboveScale && comparableFinancialPositions(stages, provisions)) {
         alerts.push(makeAlert({
           level: 'critical',
           type: 'Empenhado maior que provisionado',
           report: reportBySlug('provisionamentos') || reportBySlug('despesas-empenhadas-liquidadas-e-pagas-mes-lancamento'),
-          message: `Empenhado (${formatMoney(values.committed)}) supera provisionado (${formatMoney(values.provisioned)}). ${auditSources([values.committed, values.provisioned])}`
+          message: `Empenhado (${formatMoney(provisionComparison.committed)}) supera provisionado (${formatMoney(provisionComparison.provisioned)}). Comparação indicativa; conferir escopo e fonte dos dois relatórios.`
         }));
       }
-      if (isAvailable(values.paid) && isAvailable(values.liquidated) && valueOf(values.paid) > valueOf(values.liquidated)) {
+      const auditedStage = key => Number.isFinite(stages?.metrics?.[key]) && stages?.quality?.ok !== false
+        && stages?.metrics_meta?.[key]?.status === 'ok' && stages.metrics_meta[key].fallback !== true;
+      if (auditedStage('pago') && auditedStage('liquidado') && stages.metrics.pago > stages.metrics.liquidado + 0.01) {
         alerts.push(makeAlert({
           level: 'warning',
           type: 'Pago maior que liquidado',
           report: reportBySlug('saldos-de-empenhos-do-exercicio-conta-contabil') || reportBySlug('despesas-empenhadas-liquidadas-e-pagas-mes-lancamento'),
-          message: `Pago (${formatMoney(values.paid)}) supera liquidado (${formatMoney(values.liquidated)}). ${auditSources([values.paid, values.liquidated])}`
+          message: `Pago (${formatMoney(stages.metrics.pago)}) supera liquidado (${formatMoney(stages.metrics.liquidado)}) no mesmo relatório auditado de despesas.`
         }));
       }
       if (isAvailable(values.rapPayable) && isAvailable(values.rapTotal) && valueOf(values.rapTotal) > 0) {
@@ -1545,7 +1555,7 @@ let indexData = null;
           message: `Nao foi possivel validar os totais de Restos a Pagar. ${rapIssue}`
         }));
       }
-      if (isAvailable(values.credit) && isAvailable(values.provisioned) && valueOf(values.provisioned) > 0) {
+      if (comparableFinancialPositions(creditDoc, provisions) && isAvailable(values.credit) && isAvailable(values.provisioned) && valueOf(values.provisioned) > 0) {
         const ratioValue = valueOf(values.credit) / valueOf(values.provisioned);
         if (ratioValue < 0.1) {
           alerts.push(makeAlert({
