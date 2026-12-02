@@ -51,7 +51,7 @@ function fixture() {
   vm.runInContext(source.slice(0, cut) + `
     globalThis.expose = {
       loadData, renderReportCatalog, handleSearchInput, latestFinancialDate, applyTheme,
-      csvCell, reportFreshness, sortValue, describeWorkflowRun, checkWorkflowHealth, renderFreshnessNotice,
+      csvCell, reportFreshness, sortValue, describeWorkflowRun, checkWorkflowHealth, renderFreshnessNotice, cachedReportSearchText, filteredReports,
       setDefinitions: definitions => { reportDefinitions = definitions; },
       setFinance: docs => { financialReports = docs; },
       setFinanceFunctions: (load, render) => { loadFinancialReports = load; renderFinancialSummary = render; },
@@ -231,4 +231,25 @@ test('consulta de saúde é voluntária, independente dos dados e não mascara f
   assert.equal(el('workflowCheckButton').disabled,false);
   assert.match(api.describeWorkflowRun({status:'queued'}),/aguardando/);
   assert.equal(api.describeWorkflowRun(null),'Sem execução verificável');
+});
+
+test('search normalizes once per report version and releases the original detail text', async () => {
+  const {api,el,context} = fixture();
+  const report = {...fakeReport('a','Ação'),displayTitle:'Ação',searchText:''};
+  api.getReports().push(report);
+  el('search').value = 'acao';
+  api.renderReportCatalog();
+  assert.match(el('rows').innerHTML,/Ação/);
+  context.fetch = async () => ({ok:true,json:async()=>({documents:[{slug:'a',text:'Emissão ÚNICA'}]})});
+  el('search').value = 'emissao unica';
+  api.handleSearchInput();
+  await api.getSearchPromise();
+  assert.match(el('rows').innerHTML,/Ação/);
+  assert.equal(report.searchText,'');
+  const cached = report.normalizedSearchText;
+  assert.match(cached,/emissao unica/);
+  el('search').value = 'unica';
+  api.handleSearchInput();
+  assert.equal(report.normalizedSearchText,cached);
+  assert.match(el('rows').innerHTML,/Ação/);
 });
