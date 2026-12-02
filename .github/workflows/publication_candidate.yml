@@ -1,0 +1,51 @@
+name: Assess Disposable Operational Pages Candidate
+
+on:
+  pull_request:
+    paths:
+      - 'publication_candidate.py'
+      - 'tests/test_publication_candidate.py'
+      - '.github/workflows/publication_candidate.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*.py
+            /*.html
+            /assets/
+            /tests/test_publication_candidate.py
+            /data/index.json
+            /data/dashboard-summary.json
+            /data/report-definitions.json
+            /data/search-index.json
+            /data/reports/
+            /data/series/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test disposable candidate
+        run: python -m unittest discover -s tests -p 'test_publication_candidate.py'
+      - name: Materialize only indexed current HTML sources
+        run: |
+          python publication_candidate.py --source-patterns > "$RUNNER_TEMP/current-source-patterns.txt"
+          git sparse-checkout add --stdin < "$RUNNER_TEMP/current-source-patterns.txt"
+      - name: Build and audit temporary candidate (never upload site contents)
+        run: python publication_candidate.py --report "$RUNNER_TEMP/candidate-result.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-result-counts-only
+          path: ${{ runner.temp }}/candidate-result.json
+          if-no-files-found: warn
+          retention-days: 7
