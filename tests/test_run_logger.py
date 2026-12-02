@@ -1,3 +1,4 @@
+import json
 import unittest
 
 import run_logger
@@ -64,6 +65,29 @@ class RunLoggerPrivacyTests(unittest.TestCase):
         self.assertEqual(result["emails"][0]["subject"], "[mascarado]")
         self.assertEqual(result["emails"][0]["sender"], "[mascarado]")
         self.assertEqual(result["generated_artifacts"]["json_files"][-1], {"truncated": 5})
+
+
+    def test_old_exception_and_validation_text_not_republished(self):
+        raw = "529.982.247-25 report@example.org"
+        result = run_logger.sanitize_run_record({
+            "emails":[{"uid":"1234","subject":raw,"sender":raw,"reason":raw,"status":"failed"}],
+            "errors":[{"stage":"fetch","message":raw}],
+            "generated_artifacts":{"validation":{"errors_count":1,"errors":[raw]},
+                                   "retention":{"errors":[raw]}}
+        })
+        serialized = json.dumps(result)
+        self.assertNotIn(raw, serialized)
+        self.assertNotIn("report@example.org", serialized)
+        self.assertNotIn("529.982.247-25", serialized)
+        self.assertNotIn("1234", serialized)
+        self.assertEqual(result["emails"][0]["reason"], "falha_detalhe_restrito")
+        self.assertEqual(result["errors"][0]["message"], "Error")
+        self.assertEqual(result["generated_artifacts"]["validation"]["errors_count"],1)
+
+    def test_new_error_keeps_only_class_and_stage(self):
+        state=run_logger.start_run()
+        run_logger.add_run_error(state,"fetch",ValueError("secret text"))
+        self.assertEqual(state["errors"],[{"stage":"fetch","message":"ValueError"}])
 
 
 if __name__ == "__main__":

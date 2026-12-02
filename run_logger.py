@@ -1,12 +1,11 @@
 import datetime
 import json
+import re
 import time
 from pathlib import Path
+from privacy_redaction import redact_public_value
 
 from config import (
-    LOG_DETAILED_EMAIL_METADATA,
-    LOG_MASK_EMAIL_SENDER,
-    LOG_MASK_EMAIL_SUBJECT,
     LOG_MAX_EMAIL_ENTRIES,
     LOG_MAX_LIST_ITEMS,
     REPO_ROOT,
@@ -28,24 +27,49 @@ def mask_text(value, keep=0):
     return f"{text[:keep]}..." if len(text) > keep else text
 
 
+PUBLIC_REASONS = {
+    "nao_houve_retorno", "fetch_or_decode_failed", "report_storage_failed",
+    "subject_identifier_requires_review", "body_identifier_requires_review",
+    "falha_detalhe_restrito",
+}
+PUBLIC_STAGES = {"main", "fetch", "generation", "validation", "publication", "acknowledgement"}
+
+
+def safe_reason(value):
+    if value in (None, ""):
+        return None
+    return value if isinstance(value, str) and value in PUBLIC_REASONS else "falha_detalhe_restrito"
+
+
+def safe_error_entry(item):
+    if not isinstance(item, dict):
+        return {"stage": "main", "message": "Error"}
+    stage = item.get("stage")
+    message = item.get("message")
+    # Exception classes are useful for diagnostics; arbitrary exception text
+    # can contain mailbox identities, paths, report text or credentials.
+    if not isinstance(message, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,79}", message):
+        message = "Error"
+    return {"stage": stage if stage in PUBLIC_STAGES else "main", "message": message}
+
+
 def safe_email_entry(item):
+    if not isinstance(item, dict):
+        return {}
+    if "truncated" in item:
+        return {"truncated": int(item["truncated"])}
     entry = {
         "slug": item.get("slug"),
         "status": item.get("status"),
-        "reason": item.get("reason"),
+        "reason": safe_reason(item.get("reason")),
         "html_path": item.get("html_path"),
         "email_date": item.get("email_date"),
+        # The repository is public. Legacy config flags cannot opt out.
+        "uid": "[omitido]" if item.get("uid") else None,
+        "subject": mask_text(item.get("subject")),
+        "sender": mask_text(item.get("sender")),
     }
-    if LOG_DETAILED_EMAIL_METADATA:
-        entry["uid"] = item.get("uid")
-        entry["subject"] = item.get("subject")
-        entry["sender"] = item.get("sender")
-    else:
-        entry["uid"] = "[omitido]" if item.get("uid") else None
-        entry["subject"] = mask_text(item.get("subject")) if LOG_MASK_EMAIL_SUBJECT else item.get("subject")
-        entry["sender"] = mask_text(item.get("sender")) if LOG_MASK_EMAIL_SENDER else item.get("sender")
-    return {key: value for key, value in entry.items() if value not in (None, "", [])}
-
+    return redact_public_value({key: value for key, value in entry.items() if value not in (None, "", [])})
 
 def trim_list(value, limit=LOG_MAX_LIST_ITEMS):
     if not isinstance(value, list):
@@ -61,21 +85,22 @@ def compact_generated_artifacts(artifacts):
     for key, value in dict(artifacts or {}).items():
         if key in {"json_files", "html_reports"}:
             result[key] = trim_list(value)
-        elif key == "retention":
-            retention = dict(value or {})
-            for sample_key in ("deleted_sample", "protected_sample", "errors"):
-                if sample_key in retention:
-                    retention[sample_key] = trim_list(retention[sample_key])
-            result[key] = retention
-        elif key == "retention_cleanup":
-            cleanup = dict(value or {})
-            for sample_key in ("deleted_sample", "protected_sample", "errors"):
-                if sample_key in cleanup:
-                    cleanup[sample_key] = trim_list(cleanup[sample_key])
-            result[key] = cleanup
+        elif key in {"retention", "retention_cleanup"}:
+            compact = dict(value or {})
+            for sample_key in ("deleted_sample", "protected_sample"):
+                if sample_key in compact:
+                    compact[sample_key] = trim_list(compact[sample_key])
+            errors = compact.pop("errors", None)
+            if isinstance(errors, list):
+                compact["errors_count"] = max(int(compact.get("errors_count") or 0), len(errors))
+            result[key] = compact
+        elif key == "validation":
+            result[key] = {name: value[name] for name in ("errors_count", "warnings_count", "checked_json")
+                           if isinstance(value, dict) and name in value}
+            result[key]["details_omitted"] = True
         else:
             result[key] = value
-    return result
+    return redact_public_value(result)
 
 
 def sanitize_run_record(run):
@@ -86,7 +111,8 @@ def sanitize_run_record(run):
     if len(run.get("emails") or []) > LOG_MAX_EMAIL_ENTRIES:
         result["emails"].append({"truncated": len(run.get("emails") or []) - LOG_MAX_EMAIL_ENTRIES})
     result["generated_artifacts"] = compact_generated_artifacts(run.get("generated_artifacts") or {})
-    return result
+    result["errors"] = [safe_error_entry(item) for item in (run.get("errors") or [])[:LOG_MAX_LIST_ITEMS]]
+    return redact_public_value(result)
 
 
 def start_run():
@@ -100,8 +126,8 @@ def start_run():
 def add_run_error(run_state, stage, error):
     run_state.setdefault("errors", []).append(
         {
-            "stage": str(stage),
-            "message": str(error),
+            "stage": stage if stage in PUBLIC_STAGES else "main",
+            "message": type(error).__name__,
         }
     )
 
@@ -111,7 +137,7 @@ def finish_run(run_state, email_result=None, generated_artifacts=None, status=No
     started_at = run_state.get("started_at", finished_at)
     email_result = email_result or {}
     emails = email_result.get("emails", [])
-    errors = list(run_state.get("errors", []))
+    errors = [safe_error_entry(item) for item in run_state.get("errors", [])]
     failed_emails = [item for item in emails if item.get("status") == "failed"]
     skipped_no_return = [
         item
@@ -203,5 +229,5 @@ def write_run_log_safely(last_run):
     try:
         return write_run_log(last_run)
     except Exception as error:
-        print(f"Erro ao registrar log de execucao: {error}")
+        print("Falha ao registrar log de execucao: " + type(error).__name__)
         return None

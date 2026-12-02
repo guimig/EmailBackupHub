@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 from bs4 import BeautifulSoup, Comment
 
 from config import BACKUP_FOLDER, TIMEZONE
-from privacy_redaction import mask_personal_identifiers
+from privacy_redaction import identifier_counts, mask_personal_identifiers
 from data_generator import generate_data_files, record_source_uid
 from html_generator import update_root_index
 from git_utils import commit_changes
@@ -59,9 +59,9 @@ def process_emails(commit=True, return_details=False):
                 "email_date": None,
                 "html_path": None,
                 "status": "failed",
-                "reason": str(error),
+                "reason": "fetch_or_decode_failed",
             }
-            print(f"Erro ao obter ou decodificar e-mail {uid}: {error}")
+            print("Falha na leitura ou decodificacao de um e-mail.")
 
         email_details.append(detail)
         if uid is not None and detail.get("status") in {"processed", "skipped"}:
@@ -71,7 +71,9 @@ def process_emails(commit=True, return_details=False):
         update_root_index()
         generate_data_files()
         commit_changes()
-        mark_emails_as_seen(processed_uids)
+        acknowledgement = mark_emails_as_seen(processed_uids)
+        if acknowledgement["failed"]:
+            raise RuntimeError("Confirmacao IMAP incompleta apos publicacao.")
     result = {
         "emails_found": len(emails),
         "emails": email_details,
@@ -85,7 +87,6 @@ def process_message(msg, source_uid=None, return_detail=False):
     sender = msg.get("from", "")
     date_str = msg.get("date")
     date = parsedate_to_datetime(date_str) if date_str else datetime.datetime.now(TIMEZONE)
-    body = get_email_body(msg)
     normalized_title = normalize_title(subject)
     detail = {
         "uid": str(source_uid) if source_uid is not None else None,
@@ -98,8 +99,21 @@ def process_message(msg, source_uid=None, return_detail=False):
         "reason": None,
     }
 
+    # Never derive a public filename from a subject containing recognized IDs.
+    if any(identifier_counts(str(subject)).values()):
+        detail.update(subject=None, sender=None, slug=None, status="failed",
+                      reason="subject_identifier_requires_review")
+        print("Relatorio retido para revisao do assunto; mensagem permanece nao lida.")
+        return detail if return_detail else False
+
+    body = get_email_body(msg)
+    if any(identifier_counts(html.unescape(body)).values()):
+        detail.update(status="failed", reason="body_identifier_requires_review")
+        print("Relatorio retido para revisao de identificadores; mensagem permanece nao lida.")
+        return detail if return_detail else False
+
     if should_skip_email(subject, body):
-        print(f"Ignorando e-mail marcado como 'nao houve retorno': {subject}")
+        print("Ignorando e-mail marcado como nao houve retorno.")
         detail["status"] = "skipped"
         detail["reason"] = "nao_houve_retorno"
         return detail if return_detail else True
@@ -127,9 +141,9 @@ def process_message(msg, source_uid=None, return_detail=False):
         detail["status"] = "processed"
         return detail if return_detail else True
     except Exception as e:
-        print(f"Erro ao processar a mensagem: {e}")
+        print("Falha ao armazenar um relatorio.")
         detail["status"] = "failed"
-        detail["reason"] = str(e)
+        detail["reason"] = "report_storage_failed"
         return detail if return_detail else False
 
 

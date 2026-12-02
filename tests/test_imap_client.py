@@ -1,4 +1,9 @@
+import io
+import tempfile
 import unittest
+from contextlib import redirect_stdout
+from email.message import EmailMessage
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import email_processor
@@ -39,3 +44,52 @@ class FetchUnreadEmailsTests(unittest.TestCase):
         self.assertEqual(result["emails_found"], 2)
         self.assertEqual(result["emails"][0]["status"], "failed")
         self.assertEqual(result["processed_uids"], ["43"])
+
+
+class AcknowledgementAndPrivacyTests(unittest.TestCase):
+    def test_acknowledgement_is_counted_without_printing_uids(self):
+        mail = MagicMock()
+        mail.select.return_value = ("OK", [])
+        mail.uid.side_effect = [("OK", []), ("NO", [])]
+        log = io.StringIO()
+        with patch.object(imap_client, "connect_imap", return_value=mail), redirect_stdout(log):
+            result = imap_client.mark_emails_as_seen(["123456", "987654", "123456"])
+        self.assertEqual(result, {"requested":2,"confirmed":1,"failed":1})
+        self.assertNotIn("123456", log.getvalue())
+        self.assertNotIn("987654", log.getvalue())
+        mail.logout.assert_called_once()
+
+    def test_acknowledgement_does_not_store_if_mailbox_unavailable(self):
+        mail = MagicMock()
+        mail.select.return_value = ("NO", [])
+        with patch.object(imap_client, "connect_imap", return_value=mail):
+            result = imap_client.mark_emails_as_seen(["123456"])
+        self.assertEqual(result, {"requested":1,"confirmed":0,"failed":1})
+        mail.uid.assert_not_called()
+
+    def message(self, subject):
+        msg = EmailMessage()
+        msg["Subject"] = subject
+        msg["Date"] = "Mon, 23 Nov 2026 10:00:00 -0300"
+        msg["From"] = "report@example.org"
+        msg.set_content("Saldo: 1,00")
+        return msg
+
+    def test_recognized_identifier_in_subject_never_creates_public_path(self):
+        cpf = "529.982.247-25"
+        with tempfile.TemporaryDirectory() as temp:
+            with patch.object(email_processor, "BACKUP_FOLDER", temp):
+                result = email_processor.process_message(self.message("CPF "+cpf), "1", return_detail=True)
+            self.assertEqual(result["status"], "failed")
+            self.assertEqual(result["reason"], "subject_identifier_requires_review")
+            self.assertIsNone(result["slug"])
+            self.assertEqual(list(Path(temp).iterdir()), [])
+
+    def test_residual_known_identifier_after_body_processing_is_not_stored(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with patch.object(email_processor, "BACKUP_FOLDER", temp), \
+                    patch.object(email_processor, "get_email_body", return_value="<td>CPF &#53;29.982.247-25</td>"):
+                result = email_processor.process_message(self.message("Relatorio teste"), "1", return_detail=True)
+            self.assertEqual(result["status"], "failed")
+            self.assertEqual(result["reason"], "body_identifier_requires_review")
+            self.assertEqual(list(Path(temp).iterdir()), [])

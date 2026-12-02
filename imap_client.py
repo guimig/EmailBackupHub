@@ -51,22 +51,36 @@ def fetch_unread_emails():
 
 
 def mark_emails_as_seen(email_uids):
-    if not email_uids:
-        return
+    # Acknowledgement happens only after publication. Return counts, never UIDs.
+    uids = list(dict.fromkeys(str(uid) for uid in (email_uids or [])))
+    result = {"requested": len(uids), "confirmed": 0, "failed": 0}
+    if not uids:
+        return result
 
     mail = None
     try:
         mail = connect_imap()
-        mail.select("inbox")
-        for email_uid in email_uids:
-            status, _ = mail.uid("store", str(email_uid), "+FLAGS", "(\\Seen)")
-            if status != "OK":
-                print(f"Erro ao marcar e-mail como lido: UID {email_uid}")
-    except Exception as e:
-        print(f"Erro ao marcar e-mails como lidos: {e}")
+        status, _ = mail.select("inbox")
+        if status != "OK":
+            raise RuntimeError("IMAP acknowledgement mailbox unavailable")
+        for uid in uids:
+            if not uid.isascii() or not uid.isdigit():
+                continue
+            try:
+                status, _ = mail.uid("store", uid, "+FLAGS", "(\\Seen)")
+                if status == "OK":
+                    result["confirmed"] += 1
+            except (OSError, imaplib.IMAP4.error):
+                # A later independent acknowledgement can still succeed.
+                continue
+    except Exception:
+        # Connection or mailbox failure leaves unconfirmed messages unread.
+        pass
     finally:
         if mail:
             try:
                 mail.logout()
             except Exception:
                 pass
+    result["failed"] = result["requested"] - result["confirmed"]
+    return result

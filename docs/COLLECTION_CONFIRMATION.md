@@ -1,0 +1,9 @@
+# E01c/E04b — Confirmação da coleta e minimização de logs públicos
+
+Após o rebuild recuperado (46919756147), o índice regenerado não contém UIDs, mas o relatório mais recente continua em 28/11/2026. A reconstrução não substitui coleta IMAP. A execução horária não tinha novo run verificável desde a falha anterior no momento do diagnóstico.
+
+- Logs de coleta publicamente visíveis deixam de registrar UIDs, assuntos, remetentes e textos arbitrários de exceções. Flags legadas de log detalhado não autorizam exposição no repositório público. Campos conhecidos de diagnóstico são contagens, códigos, etapas e classes de erro. Erros históricos de logs republicados passam pela minimização.
+- Assuntos com identificador reconhecido não geram caminhos públicos; corpo que ainda contém identificador reconhecido após tratamento não é persistido. Mensagens ficam não lidas para revisão. Isso não constitui detector de todos os dados pessoais.
+- Confirmação IMAP devolve contagens solicitadas, confirmadas e falhas. Falha de caixa ou de confirmação não é tratada como sucesso. Após push/no-op verificado, publica-se apenas resultado agregado no log de Actions; falhas parciais resultam em job não aprovado, sem desfazer dados já publicados. O log versionado é anterior à confirmação IMAP e informa esse limite.
+- A rotina horária e o dispatch manual continuam. Acrescentado um gatilho de implantação somente quando o arquivo do workflow de coleta mudar na main, para validar uma versão recém-implantada. Commits de dados não disparam novas coletas. A execução utiliza os mesmos secrets e a mesma segregação de concorrência/ack; não altera credenciais.
+- Testes simulam falha parcial, caixa indisponível, assunto/corpo não publicável e minimização de logs. A aprovação real da coleta será verificada pelo run e pelas datas dos relatórios, não pelo mero sucesso de testes.
