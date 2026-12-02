@@ -204,15 +204,15 @@
   </header>
   <main>
     <section class="summary">
-      <div class="metric"><strong id="totalReports">0</strong><span>relatórios</span></div>
-      <div class="metric"><strong id="updatedReports">0</strong><span>atualizados</span></div>
-      <div class="metric"><strong id="staleReports">0</strong><span>desatualizados</span></div>
+      <div class="metric"><strong id="totalReports">0</strong><span>relatórios</span><div><span id="historicalReports"></span></div></div>
+      <div class="metric"><strong id="updatedReports">0</strong><span id="recurringReports">atualizados de 0 recorrentes</span></div>
+      <div class="metric"><strong id="staleReports">0</strong><span>fora da periodicidade</span><div><span id="unknownFreshnessReports"></span></div></div>
       <div class="metric"><strong id="qualityIssues">0</strong><span>com problema de parsing</span></div>
     </section>
     <section class="toolbar" id="catalogo" aria-label="Localizar relatórios">
       <input id="search" type="search" placeholder="Pesquisar por título, data, termo, coluna ou conteúdo indexado">
       <select id="periodicity"><option value="">Todas periodicidades</option></select>
-      <select id="status"><option value="">Todos status</option><option value="atualizado">Atualizado</option><option value="desatualizado">Desatualizado</option><option value="indisponivel">Atualidade indisponível</option></select>
+      <select id="status"><option value="">Todos status</option><option value="atualizado">Atualizado</option><option value="desatualizado">Desatualizado</option><option value="historico">Histórico (sem prazo)</option><option value="indisponivel">Atualidade indisponível</option></select>
       <select id="exerciseScope" aria-label="Exercício indicado na fonte" title="Filtra apenas o catálogo, não os indicadores financeiros">
         <option value="">Todos exercícios</option>
       </select>
