@@ -1,0 +1,42 @@
+name: Assess Pages Publication Profiles
+
+on:
+  pull_request:
+    paths:
+      - 'publication_plan.py'
+      - 'tests/test_publication_plan.py'
+      - '.github/workflows/publication_plan.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  assess:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            publication_plan.py
+            tests/test_publication_plan.py
+            index.html
+            dashboard.html
+            relatorios.html
+            report-viewer.html
+            data/index.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate read-only planner
+        run: python -m unittest discover -s tests -p 'test_publication_plan.py'
+      - name: Estimate profiles from Git tree and current catalog
+        run: python publication_plan.py --output "$RUNNER_TEMP/publication-plan.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: publication-plan
+          path: ${{ runner.temp }}/publication-plan.json
+          if-no-files-found: warn
+          retention-days: 14
