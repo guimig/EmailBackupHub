@@ -56,6 +56,38 @@ class ExerciseSeriesTests(unittest.TestCase):
         self.assertEqual(result["errors"]["invalid_point"], 2)
         self.assertEqual(result["errors"]["latest_scope_not_in_series"], 1)
 
+    def test_2027_rollover_keeps_previous_closure_and_new_opening_separate(self):
+        unknown = ref(None, extracted=2027, status="unconfirmed")
+        ambiguous = ref(None, extracted=2027, status="ambiguous", evidence=[2026, 2027])
+        points = [("2026-12-31", ref(2026)), ("2027-01-02", ref(2026, extracted=2027)),
+                  ("2027-01-03", unknown), ("2027-01-04", ambiguous),
+                  ("2027-01-05", ref(2027, extracted=2027))]
+        self.write(points, ref(2027, extracted=2027), latest="2027-01-05")
+        result = audit(self.root)
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["scope_counts"], {"2026": 2, "2027": 1, "unconfirmed": 1, "ambiguous": 1})
+        report = result["reports"]["test-report"]
+        self.assertEqual(report["groups"]["2026"]["last_extraction"], "2027-01-02")
+        self.assertEqual(report["groups"]["2027"]["first_extraction"], "2027-01-05")
+        self.assertFalse(report["recurring_prior_exercise"])
+
+    def test_2027_same_day_distinct_positions_are_not_collapsed(self):
+        previous = ref(2026, extracted=2027)
+        current = ref(2027, extracted=2027)
+        self.write([("2027-01-04", previous), ("2027-01-04", current)],
+                   current, latest="2027-01-04")
+        result = audit(self.root)
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["published"], 2)
+        self.assertEqual(result["scope_counts"], {"2026": 1, "2027": 1})
+
+    def test_2027_extraction_year_and_catalog_scope_must_agree(self):
+        self.write([("2027-01-04", ref(2026))], ref(2027, extracted=2027), latest="2027-01-04")
+        result = audit(self.root)
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["errors"]["invalid_point"], 1)
+        self.assertEqual(result["errors"]["latest_scope_not_in_series"], 1)
+
     def test_unsafe_series_path_and_count_mismatch(self):
         self.write([("2026-12-02", ref(2026))], ref(2026))
         path = self.root / "data/index.json"
