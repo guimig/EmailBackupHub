@@ -200,7 +200,7 @@ let indexData = null;
     }
 
     function populateFilters() {
-      const values = [...new Set(reports.map(report => report.metadata.periodicidade).filter(Boolean))].sort();
+      const values = [...new Set(reports.map(reportPeriodicity).filter(Boolean))].sort();
       byId('periodicity').insertAdjacentHTML('beforeend', values.map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join(''));
       const exercise = byId('exerciseScope');
       if (exercise && Exercise) {
@@ -218,7 +218,7 @@ let indexData = null;
       const scoped = Catalog ? Catalog.filterByScope(reports, scope, catalogState) : reports;
       return scoped.filter(report => {
         const matchesTerm = !term || cachedReportSearchText(report).includes(term);
-        const matchesPeriodicity = !periodicity || report.metadata.periodicidade === periodicity;
+        const matchesPeriodicity = !periodicity || reportPeriodicity(report) === periodicity;
         const matchesStatus = !status || reportStatus(report) === status;
         const matchesExercise = !exercise || (Exercise && Exercise.matches(report, exercise));
         return matchesTerm && matchesPeriodicity && matchesStatus && matchesExercise;
@@ -232,6 +232,7 @@ let indexData = null;
     function sortValue(report, key) {
       if (key === 'title') return report.displayTitle || report.title;
       if (key === 'status') return reportStatus(report);
+      if (key === 'periodicidade') return reportPeriodicity(report) || '';
       if (key === 'idade_dias') return reportAge(report) ?? '';
       if (key in report) return report[key];
       return report.metadata[key] || '';
@@ -332,10 +333,14 @@ let indexData = null;
       return isoDay(p.year + '-' + p.month + '-' + p.day);
     }
 
+    function reportPeriodicity(report) {
+      return reportDefinitions[report?.slug]?.periodicidade || report?.metadata?.periodicidade;
+    }
+
     function reportFreshness(report, now = new Date()) {
       const metadata = report?.metadata || {};
       const definition = reportDefinitions[report?.slug] || {};
-      const periodicity = definition.periodicidade || metadata.periodicidade;
+      const periodicity = reportPeriodicity(report);
       const today = brasiliaDay(now);
       const legacy = typeof report?.date === 'string' && report.date.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
       const source = isoDay(report?.date_iso ?? (legacy ? legacy[3] + '-' + legacy[2] + '-' + legacy[1] : null));
@@ -358,26 +363,52 @@ let indexData = null;
       if (limit !== null && (!Number.isInteger(limit) || limit < 0)) limit = undefined;
       if (periodicity === 'diaria' && Number.isInteger(limit) && today !== null
           && new Date(today * 86400000).getUTCDay() === 1) limit = Math.max(limit, 2);
-      const status = age === null || limit === undefined ? 'indisponivel'
-        : limit === null || age <= limit ? 'atualizado' : 'desatualizado';
-      return { age, limit: limit ?? null, status };
+      const historical = periodicity === 'historico';
+      const recurring = !historical && (Object.prototype.hasOwnProperty.call(defaults, periodicity)
+        || (typeof periodicity === 'string' && Boolean(periodicity.trim()) && Number.isInteger(limit)));
+      const status = age === null ? 'indisponivel'
+        : historical ? 'historico'
+          : !recurring || !Number.isInteger(limit) ? 'indisponivel'
+            : age <= limit ? 'atualizado' : 'desatualizado';
+      return { age, limit: limit ?? null, status, historical, recurring };
     }
 
     function reportStatus(report) { return reportFreshness(report).status; }
     function reportAge(report) { return reportFreshness(report).age; }
     function reportLimit(report) { return reportFreshness(report).limit; }
 
+    function summarizeFreshness(items, now = new Date()) {
+      const counts = { total: items.length, historical: 0, historicalUnknown: 0, recurring: 0,
+        updated: 0, stale: 0, unknown: 0, unclassified: 0 };
+      for (const report of items) {
+        const freshness = reportFreshness(report, now);
+        if (freshness.historical) {
+          counts.historical++;
+          if (freshness.status === 'indisponivel') counts.historicalUnknown++;
+        } else if (freshness.recurring) {
+          counts.recurring++;
+          if (freshness.status === 'atualizado') counts.updated++;
+          else if (freshness.status === 'desatualizado') counts.stale++;
+          else counts.unknown++;
+        } else {
+          counts.unclassified++;
+        }
+      }
+      return counts;
+    }
+
     function renderFreshnessNotice() {
       const notice = byId('financeFreshnessNotice');
       const now = new Date();
       lastFreshnessDay = brasiliaDay(now);
-      const active = reports.filter(report => report.metadata?.periodicidade !== 'historico');
-      const stale = active.filter(report => reportFreshness(report, now).status === 'desatualizado').length;
-      const unknown = active.filter(report => reportFreshness(report, now).status === 'indisponivel').length;
+      const counts = summarizeFreshness(reports, now);
+      const { stale, unknown, unclassified, historicalUnknown } = counts;
       if (notice) {
         const parts = [];
         if (stale) parts.push(stale + ' relatório(s) fora da periodicidade esperada');
-        if (unknown) parts.push(unknown + ' relatório(s) com atualidade não verificável');
+        if (unknown) parts.push(unknown + ' relatório(s) recorrente(s) com atualidade não verificável');
+        if (unclassified) parts.push(unclassified + ' relatório(s) sem periodicidade verificável');
+        if (historicalUnknown) parts.push(historicalUnknown + ' relatório(s) histórico(s) com data não verificável');
         notice.textContent = parts.length ? parts.join(' · ') + '. Confira as datas e os avisos antes de utilizar os valores.' : '';
         notice.hidden = !parts.length;
       }
@@ -388,6 +419,7 @@ let indexData = null;
             timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short'
           }).format(new Date(stamp)) + ' (Brasília). Não comprova a última execução da coleta.'
         : 'Data de geração do índice financeiro indisponível.');
+      return counts;
     }
 
     function refreshFreshnessIfDayChanged() {
@@ -443,10 +475,13 @@ let indexData = null;
 
     function renderReportCatalog() {
       const rows = filteredReports();
-      renderFreshnessNotice();
-      byId('totalReports').textContent = reports.length;
-      byId('updatedReports').textContent = reports.filter(report => reportStatus(report) === 'atualizado').length;
-      byId('staleReports').textContent = reports.filter(report => reportStatus(report) === 'desatualizado').length;
+      const counts = renderFreshnessNotice();
+      byId('totalReports').textContent = counts.total;
+      byId('updatedReports').textContent = counts.updated;
+      byId('staleReports').textContent = counts.stale;
+      setText('historicalReports', counts.historical + ' históricos' + (counts.unclassified ? ' · ' + counts.unclassified + ' sem periodicidade verificável' : ''));
+      setText('recurringReports', 'atualizados de ' + counts.recurring + ' recorrentes');
+      setText('unknownFreshnessReports', counts.unknown ? counts.unknown + ' recorrente(s) com atualidade não verificável' : '');
       byId('qualityIssues').textContent = reports.filter(report => !qualitySummary(report).ok).length;
       const searching = Boolean(byId('search').value.trim());
       const searchNotice = searching && searchIndexState === 'loading'
@@ -475,8 +510,8 @@ let indexData = null;
             <a href="report-viewer.html?report=${encodeURIComponent(jsonPath)}">${escapeHtml(report.displayTitle)}</a>${newLabel}
           </span></div></td>
           <td>${escapeHtml(report.date)}<small class="catalog-exercise">${escapeHtml(Exercise?.reference(report).label || 'Exercício não confirmado')}</small></td>
-          <td><span class="tag">${escapeHtml(report.metadata?.periodicidade)}</span></td>
-          <td class="${reportStatus(report) === 'atualizado' ? 'ok' : 'bad'}">${escapeHtml(reportStatus(report) === 'indisponivel' ? 'indisponível' : reportStatus(report))}</td>
+          <td><span class="tag">${escapeHtml(reportPeriodicity(report) || 'não informada')}</span></td>
+          <td class="${reportStatus(report) === 'atualizado' ? 'ok' : reportStatus(report) === 'historico' ? '' : 'bad'}">${escapeHtml(({ historico: 'histórico (sem prazo)', indisponivel: 'indisponível' })[reportStatus(report)] || reportStatus(report))}</td>
           <td>${reportAge(report) === null ? '—' : escapeHtml(reportAge(report)) + ' dias'}${reportLimit(report) != null ? ` / limite ${escapeHtml(reportLimit(report))}` : ''}</td>
           <td>${qualityBadges(report)}</td>
           <td><a href="${escapeHtml(htmlPath)}">HTML</a> | <a href="${escapeHtml(jsonPath)}">JSON</a> | <a href="${escapeHtml(seriesPath)}">Série</a></td>
@@ -1504,7 +1539,7 @@ let indexData = null;
     function statusAlerts() {
       return reports.flatMap(report => {
         const status = reportStatus(report);
-        const periodicity = report.metadata?.periodicidade;
+        const periodicity = reportPeriodicity(report);
         if (status !== 'desatualizado' || !['diaria', 'mensal'].includes(periodicity)) return [];
         return [makeAlert({
           level: periodicity === 'diaria' ? 'critical' : 'warning',
@@ -1641,7 +1676,7 @@ let indexData = null;
         lines.push([
           report.displayTitle,
           report.date,
-          report.metadata.periodicidade,
+          reportPeriodicity(report),
           reportStatus(report),
           reportAge(report),
           report.html_path,
