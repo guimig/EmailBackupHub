@@ -18,11 +18,11 @@ const report = {
   series_path: 'data/series/' + slug + '.json'
 };
 
-function fixture(fetch) {
+function fixture(fetch, catalogEntry = report) {
   const context = vm.createContext({ fetch, console: { warn() {} } });
   const code = [
     "let indexData = { generated_at: '2026-11-17T10:00:00-03:00' };",
-    'let reports = [' + JSON.stringify(report) + '];',
+    'let reports = [' + JSON.stringify(catalogEntry) + '];',
     'let financialReports = {};',
     source.slice(start, end),
     'globalThis.api = { load: loadFinancialReports, get: () => financialReports };'
@@ -75,4 +75,30 @@ test('missing summary does not break legacy deployment', async () => {
   await api.load();
   assert.equal(api.get()[slug].slug, slug);
   assert.equal(calls[0], 'data/dashboard-summary.json');
+});
+
+test('same summary timestamp does not allow a report with another source hash', async () => {
+  const calls=[];
+  const current = {...report,date_iso:'2026-11-28',metadata:{hash_conteudo:'expected'}};
+  const api=fixture(async url=>{
+    calls.push(url);
+    if(url==='data/dashboard-summary.json')return {ok:true,json:async()=>({summary_version:'1',generated_at:'2026-11-17T10:00:00-03:00',reports:{[slug]:{slug,date_iso:current.date_iso,metadata:{hash_conteudo:'other'}}}})};
+    if(url===report.json_path)return {ok:true,json:async()=>({slug,date_iso:current.date_iso,metadata:{hash_conteudo:'expected'},metrics:{rap_pago:321}})};
+    return {ok:true,json:async()=>({series:[]})};
+  },current);
+  await api.load();
+  assert.ok(calls.includes(report.json_path));
+  assert.equal(api.get()[slug].metrics.rap_pago,321);
+});
+
+test('failed HTTP or mismatched source version is not used as financial report', async () => {
+  const current={...report,date_iso:'2026-11-28',metadata:{hash_conteudo:'current'}};
+  for(const response of [
+    {ok:false,status:404,json:async()=>({slug,date_iso:current.date_iso,metadata:{hash_conteudo:'current'}})},
+    {ok:true,json:async()=>({slug,date_iso:'2026-11-27',metadata:{hash_conteudo:'old'}})}
+  ]){
+    const api=fixture(async url=>url===report.json_path?response:{ok:false,status:404},current);
+    await api.load();
+    assert.equal(api.get()[slug],undefined);
+  }
 });

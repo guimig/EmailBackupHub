@@ -1,15 +1,20 @@
 'use strict';
 (function () {
   let attempts = 0;
-  function verify() {
+  async function waitFor(predicate, label) {
+    for(let attempt=0;attempt<70;attempt++){
+      if(predicate())return;
+      await new Promise(resolve=>setTimeout(resolve,50));
+    }
+    throw new Error('Detalhamento não carregado: '+label);
+  }
+  async function verify() {
     try {
       const el = id => document.getElementById(id);
       const expense = el('expenseTrendChart');
       const gru = el('gruCodesChart');
       const nd = el('ndCommitmentsChart');
-      if (!expense?.querySelector('.financial-comparison') ||
-          !gru?.querySelector('.gru-treemap') ||
-          !nd?.querySelector('.nd-treemap')) {
+      if (!expense?.querySelector('.financial-comparison')) {
         if (attempts++ < 70) return setTimeout(verify, 100);
         document.documentElement.dataset.dashboardQa = encodeURIComponent(JSON.stringify({
           loaded: false, expense: expense?.textContent.slice(0, 80),
@@ -19,6 +24,10 @@
       }
 
       const qa = {};
+      const countDetail = slug => (window.__dashboardFetchCalls || []).filter(url =>
+        new URL(url, location.href).pathname.endsWith('/data/reports/'+slug+'.json')).length;
+      const detailSlugs = ['provisionamentos','saldos-de-empenhos-do-exercicio-conta-contabil','recolhimento-proprio-gru'];
+      qa.overviewDoesNotFetchHiddenDetails = detailSlugs.every(slug => countDetail(slug) === 0);
       const chartGrid = el('dashboardCharts');
       const cards = [...chartGrid.querySelectorAll(':scope > .chart-card')];
       const card = name => chartGrid.querySelector('.chart-card--' + name);
@@ -113,6 +122,8 @@
         && gauges[1].getAttribute('aria-pressed') === 'true'
         && gauges[0].getAttribute('aria-pressed') === 'false';
       click('Provision');
+      await waitFor(()=>el('provisionCompositionChart')?.querySelector('.provision-donut'),'provisionamentos');
+      qa.provisionLoadsOnlyOnDemand = countDetail('provisionamentos') === 1 && countDetail(detailSlugs[1]) === 0 && countDetail(detailSlugs[2]) === 0;
       const provisionsCard = card('provisions');
       const actionsCard = card('actions');
       qa.provisionOnly = visible().join(',') === 'provisions,actions'
@@ -135,7 +146,10 @@
       if (actionButton) actionButton.click();
       qa.actionSelectable = !!actionButton && actionButton.getAttribute('aria-pressed') === 'true'
         && !el('provisionActionsDetail').hidden && el('provisionActionsDetail').textContent.includes('90.000');
-      click('Execution'); fit();
+      click('Execution');
+      await waitFor(()=>nd.querySelector('.nd-treemap'),'naturezas');
+      qa.executionLoadsOnlyOnDemand = countDetail(detailSlugs[1]) === 1 && countDetail(detailSlugs[2]) === 0;
+      fit();
       qa.executionOnly = visible().join(',') === 'nd'
         && el('dashboardTabExecution').getAttribute('aria-selected') === 'true'
         && chartGrid.getAttribute('aria-labelledby') === 'dashboardTabExecution';
@@ -174,6 +188,8 @@
         bubbles:true, key:'ArrowRight'
       }));
       qa.keyboardSwitchesTabs = el('dashboardTabRevenue').getAttribute('aria-selected') === 'true';
+      await waitFor(()=>gru.querySelector('.gru-treemap'),'arrecadacao');
+      qa.revenueLoadsOnlyOnDemand = countDetail(detailSlugs[2]) === 1;
 
       fit();
       qa.revenueOnly = visible().join(',') === 'gru';
@@ -195,6 +211,8 @@
       el('gruViewCodesButton').click();
       qa.gruBackToCodeView = !gru.hidden && el('gruTreeChart').hidden;
 
+      click('Provision'); click('Execution'); click('Revenue');
+      qa.revisitedTabsDoNotRepeatFetch = detailSlugs.every(slug=>countDetail(slug)===1);
       click('Overview');
       qa.switchRestoresOverview = visible().join(',') === 'stages,expense,rap';
       qa.noHorizontalOverflow = document.documentElement.scrollWidth <= window.innerWidth + 4;

@@ -160,8 +160,9 @@ const server=http.createServer((req,res)=>{
   res.writeHead(404).end('Not found');return;
  }
  let contents=fs.readFileSync(file);
- if(pathname==='/dashboard.html') contents=Buffer.from(contents.toString('utf8').replace('</body>',
-  '<script src="/tests/dashboard_smoke_browser.js"></script></body>'));
+ if(pathname==='/dashboard.html') contents=Buffer.from(contents.toString('utf8')
+  .replace('<head>', '<head><script>(function(){window.__dashboardFetchCalls=[];const original=window.fetch.bind(window);window.fetch=(url,...args)=>{window.__dashboardFetchCalls.push(typeof url==="string"?url:url.url);return original(url,...args);};}());</script>')
+  .replace('</body>','<script src="/tests/dashboard_smoke_browser.js"></script></body>'));
  const mime=file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html';
  res.writeHead(200,{'Content-Type':mime+'; charset=utf-8'}).end(contents);
 });
@@ -176,7 +177,7 @@ async function launch(chrome,url,label,size){
  const screenshot=path.join(out,label+'.png');
  const args=['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage',
   '--disable-background-networking','--disable-extensions','--hide-scrollbars',
-  '--user-data-dir='+profile,'--window-size='+size,'--virtual-time-budget=7000',
+  '--user-data-dir='+profile,'--window-size='+size,'--virtual-time-budget=12000',
   '--screenshot='+screenshot,'--dump-dom',url];
  const result=await new Promise((resolve,reject)=>{
   const child=spawn(chrome,args,{stdio:['ignore','pipe','pipe']});

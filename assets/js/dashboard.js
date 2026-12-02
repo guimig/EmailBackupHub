@@ -1,5 +1,4 @@
 let indexData = null;
-    let searchData = null;
     let reports = [];
     let financialReports = {};
     let gruActiveView = 'codes';
@@ -15,6 +14,7 @@ let indexData = null;
     let searchIndexPromise = null;
     let lastFreshnessDay = null;
     let lastManagementValues = null;
+    const renderedDetailViews = new Set();
     // Cache only the current GRU document for accurate emission-month reconciliation.
     // Historical extraction snapshots are never treated as transaction movements.
     let gruDetailState = { key: '', status: 'idle', document: null, error: '' };
@@ -104,6 +104,16 @@ let indexData = null;
       });
     }
 
+    // Normalize the complete metadata/content haystack once per version.
+    // The full index is several MB; do not normalize it on every keystroke
+    // or retain both the original and normalized full-text strings.
+    function cachedReportSearchText(report) {
+      if (typeof report.normalizedSearchText !== 'string') {
+        report.normalizedSearchText = normalize(`${report.displayTitle} ${report.title} ${report.date} ${report.html_path} ${report.searchText || ''}`);
+      }
+      return report.normalizedSearchText;
+    }
+
     function ensureSearchIndex() {
       if (searchIndexState !== 'idle') return searchIndexPromise;
       searchIndexState = 'loading';
@@ -113,9 +123,11 @@ let indexData = null;
           return response.json();
         })
         .then(data => {
-          searchData = data;
-          const textBySlug = Object.fromEntries((searchData.documents || []).map(item => [item.slug, item.text || '']));
-          reports.forEach(report => { report.searchText = textBySlug[report.slug] || ''; });
+          const textBySlug = new Map((data.documents || []).map(item => [item.slug, item.text || '']));
+          reports.forEach(report => {
+            report.normalizedSearchText = normalize(`${report.displayTitle} ${report.title} ${report.date} ${report.html_path} ${textBySlug.get(report.slug) || ''}`);
+            report.searchText = '';
+          });
           searchIndexState = 'ready';
           renderReportCatalog();
         })
@@ -198,7 +210,7 @@ let indexData = null;
       const scope = byId('catalogScope')?.value || 'all';
       const scoped = Catalog ? Catalog.filterByScope(reports, scope, catalogState) : reports;
       return scoped.filter(report => {
-        const matchesTerm = !term || normalize(`${report.displayTitle} ${report.title} ${report.date} ${report.html_path} ${report.searchText}`).includes(term);
+        const matchesTerm = !term || cachedReportSearchText(report).includes(term);
         const matchesPeriodicity = !periodicity || report.metadata.periodicidade === periodicity;
         const matchesStatus = !status || reportStatus(report) === status;
         return matchesTerm && matchesPeriodicity && matchesStatus;
@@ -255,6 +267,10 @@ let indexData = null;
         'provisionamentos'
       ];
       const targets = reports.filter(report => slugs.includes(report.slug));
+      const matchesIndex = (report, doc) => Boolean(doc && typeof doc === 'object'
+        && doc.slug === report.slug
+        && (!report.date_iso || doc.date_iso === report.date_iso)
+        && (!report.metadata?.hash_conteudo || doc.metadata?.hash_conteudo === report.metadata.hash_conteudo));
       // O resumo e opcional, com versao e horario consistentes com o indice.
       // Checkouts antigos continuam consumindo os JSONs completos sem modificacoes.
       try {
@@ -264,7 +280,7 @@ let indexData = null;
           const entries = summary?.reports;
           if (summary?.generated_at === indexData?.generated_at
             && summary?.summary_version === '1'
-            && entries && targets.every(report => entries[report.slug]?.slug === report.slug)) {
+            && entries && targets.every(report => matchesIndex(report, entries[report.slug]))) {
             financialReports = Object.fromEntries(targets.map(report => [report.slug, entries[report.slug]]));
             return;
           }
@@ -278,7 +294,9 @@ let indexData = null;
             fetch(report.json_path),
             report.series_path ? fetch(report.series_path).catch(() => null) : null
           ]);
+          if (!reportResponse.ok) return [report.slug, null];
           const doc = await reportResponse.json();
+          if (!matchesIndex(report, doc)) return [report.slug, null];
           if (seriesResponse?.ok) doc.series_data = await seriesResponse.json();
           return [report.slug, doc];
         } catch {
@@ -562,10 +580,7 @@ let indexData = null;
 
       renderStageInterpretation(stageModel);
       renderExpenseComparison('expenseTrendChart', { committed, liquidated, paid }, stageModel);
-      renderProvisionComposition();
       renderRapHistory('rapStackChart', { rapPaid, rapPayable });
-      renderGruMonthlyView('gruTreeChart', 'gruLegend', gru);
-      renderNdCommitmentsView();
       renderHalfGauge('committedGauge', stageModel.ok ? stageModel.rates.liquidatedOfCommitted : null);
       renderHalfGauge('liquidatedGauge', stageModel.ok ? stageModel.rates.paidOfLiquidated : null);
       renderHalfGauge('openGauge', stageModel.ok && stageModel.liquidated > 0
@@ -583,6 +598,8 @@ let indexData = null;
       updateGraphInsights({ budget, credit, rapTotal, rapPaid, rapPayable, gru, committed, liquidated, paid, provisioned, provisionOpen, stageModel });
       lastManagementValues = { budget, credit, rapTotal, rapPaid, rapPayable, gru, committed, liquidated, paid, provisioned, provisionGaugeModel };
       renderManagementAlerts(lastManagementValues);
+      renderedDetailViews.clear();
+      renderActiveDetailView();
     }
 
     // O resumo compacto não inclui linhas detalhadas; carregar a origem para conferir os GNDs.
@@ -632,6 +649,7 @@ let indexData = null;
           console.warn('Não foi possível conferir os provisionamentos:', error);
         }
       }
+      if (provisionDetailState.status === 'loading') return;
       if (provisionDetailState.status !== 'ready') {
         showUnavailable('Falha ao carregar o relatório detalhado para conciliação.');
         return;
@@ -1159,6 +1177,19 @@ let indexData = null;
         if (root && root.getClientRects().length) fit(root);
       }
     }
+    function renderActiveDetailView() {
+      if (!lastManagementValues || selectedDashboardView === 'overview'
+        || renderedDetailViews.has(selectedDashboardView)) return;
+      // Preserve drill-down/selection when switching back to an already
+      // rendered tab. A new financial summary or theme marks views dirty.
+      renderedDetailViews.add(selectedDashboardView);
+      if (selectedDashboardView === 'provision') renderProvisionComposition();
+      else if (selectedDashboardView === 'execution') renderNdCommitmentsView();
+      else if (selectedDashboardView === 'revenue') {
+        renderGruMonthlyView('gruTreeChart', 'gruLegend', lastManagementValues.gru);
+      }
+    }
+
     function setDashboardView(view, focus = false) {
       if (!DASHBOARD_VIEWS.includes(view)) return;
       selectedDashboardView = view;
@@ -1176,6 +1207,7 @@ let indexData = null;
       }
       if (active) panel.setAttribute('aria-labelledby', active.id);
       if (focus && active) active.focus();
+      renderActiveDetailView();
       requestAnimationFrame(fitVisibleTreemaps);
     }
 
