@@ -1,0 +1,15 @@
+# E06b — Piloto descartável de publicação operacional
+
+A medição independente da revisão 7ed5653604488b900c2aea9e3257e71d6deaf376, por árvores Git e referências do catálogo, encontrou:
+- Perfil operacional: 110 arquivos, 286.296.085 bytes, 22 relatórios, nenhuma referência operacional ausente.
+- Preservação do catálogo histórico: 3.772 arquivos, 5.343.800.967 bytes; 3.662 destinos históricos ficariam fora do perfil operacional.
+- Catálogo + snapshots: 216.599 arquivos, 7.443.044.613 bytes (usando os 212.827 snapshots do E05). Não equivale ao artefato comprimido do Pages.
+- A implantação legada de 02/12/2026 (46906288877) falhou por timeout após build e upload de 218.776.367 bytes comprimidos.
+
+O piloto gera **somente em diretório temporário descartável** uma versão operacional, sem incluir o acervo histórico individual, mapas de UIDs, cache, logs, código Python ou arquivos experimentais. Preserva caminhos dos relatórios atuais, HTMLs da raiz, JSONs e séries; catálogo alternativo deixa explícito que versões históricas individuais não estão incluídas; o índice não anuncia API de snapshots. O catálogo original permanece intacto.
+
+- Valida correspondência de índice, resumo, busca, relatórios e hash original da fonte.
+- Aplica mascaramento conhecido a HTML/JSON, mantém métricas, valores numéricos, contagens, cabeçalhos e hash original para vincular versões; registra também hash do HTML mascarado. Não afirma identidade byte a byte com a fonte.
+- Varre o piloto com auditoria de identificadores reconhecíveis e verifica orçamento de tamanho. Falha se houver identificador conhecido residual ou origem inconsistente.
+- A CI materializa apenas os HTMLs atuais apontados no índice. Não faz deploy, não publica artefato de dados, não altera o Pages, não exclui histórico. Artefato contém exclusivamente contagens e estados.
+- O piloto não é aprovação de privacidade, segurança de HTML externo, compatibilidade histórica ou alteração de fonte de Pages. O acervo e o histórico Git continuam públicos. Remediação em ambiente autorizado e decisão sobre preservação/URLs históricas são requisitos independentes. Próximos passos: verificar piloto real e teste de navegação/CSV com fontes mascaradas; planejar armazenamento restrito e migração de Pages somente com autorização explícita.
