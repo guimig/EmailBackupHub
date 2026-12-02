@@ -3279,15 +3279,22 @@
   ],
   "metadata": {
     "ultima_atualizacao": "2026-11-23T10:52:26.938572-03:00",
-    "idade_dias": 28,
+    "idade_dias": 32,
     "periodicidade": "diaria",
     "exercicio": 2026,
-    "fonte_email_uid": "7320",
+    "fonte_email_uid": null,
     "hash_conteudo": "262d772755a917e6ad453d0e78f45adf098f1450b46265aa15c24653516d9e4e",
     "row_count": 79,
     "column_count": 11,
     "status": "desatualizado",
-    "limite_dias": 1
+    "limite_dias": 1,
+    "exercise_reference": {
+      "year": null,
+      "status": "unconfirmed",
+      "source": "report_date_only",
+      "evidence_years": [],
+      "report_date_year": 2026
+    }
   },
   "quality": {
     "ok": true,

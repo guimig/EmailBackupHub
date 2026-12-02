@@ -9881,15 +9881,22 @@
   ],
   "metadata": {
     "ultima_atualizacao": "2026-11-28T08:06:46.285123-03:00",
-    "idade_dias": 0,
+    "idade_dias": 4,
     "periodicidade": "diaria",
     "exercicio": 2026,
-    "fonte_email_uid": "7529",
+    "fonte_email_uid": null,
     "hash_conteudo": "fbcf50276481ea2484773d5ba72bdab12f3c55b8573744347d77d44662aa6e6b",
     "row_count": 343,
     "column_count": 10,
-    "status": "atualizado",
-    "limite_dias": 1
+    "status": "desatualizado",
+    "limite_dias": 1,
+    "exercise_reference": {
+      "year": null,
+      "status": "unconfirmed",
+      "source": "report_date_only",
+      "evidence_years": [],
+      "report_date_year": 2026
+    }
   },
   "quality": {
     "ok": true,

@@ -2,6 +2,7 @@
   "schema_version": "1.6",
   "slug": "2025-acompanhamento-das-liquidacoes-e-pagamentos-por-natureza-de-despesa",
   "series_min_date": "2026-01-01",
+  "series_date_basis": "report_extraction",
   "omitted_before_min_date": 0,
   "series": [
     {
@@ -470,6 +471,16 @@
           }
         }
       ],
+      "exercicio": 2025,
+      "exercise_reference": {
+        "year": 2025,
+        "status": "indicated",
+        "source": "title",
+        "evidence_years": [
+          2025
+        ],
+        "report_date_year": 2026
+      },
       "metrics": {}
     }
   ]

@@ -9160,15 +9160,22 @@
   ],
   "metadata": {
     "ultima_atualizacao": "2026-11-28T08:06:46.285123-03:00",
-    "idade_dias": 0,
+    "idade_dias": 4,
     "periodicidade": "diaria",
     "exercicio": 2026,
-    "fonte_email_uid": "7528",
+    "fonte_email_uid": null,
     "hash_conteudo": "753ce28bd0f62ab9bd9094ccbbcd2eec5f8708bef93ff4f7ff14f653c9ea9cb0",
     "row_count": 343,
     "column_count": 9,
-    "status": "atualizado",
-    "limite_dias": 1
+    "status": "desatualizado",
+    "limite_dias": 1,
+    "exercise_reference": {
+      "year": null,
+      "status": "unconfirmed",
+      "source": "report_date_only",
+      "evidence_years": [],
+      "report_date_year": 2026
+    }
   },
   "quality": {
     "ok": true,
