@@ -9,6 +9,9 @@ from report_definitions import report_title
 EXCLUDED_ROOT_HTML = {"index.html", "dashboard.html", "report-viewer.html", "relatorios.html"}
 
 
+from privacy_redaction import mask_personal_identifiers
+
+
 def normalize_slug(text):
     text = unicodedata.normalize("NFD", text or "")
     text = "".join(ch for ch in text if not unicodedata.combining(ch))
@@ -70,7 +73,7 @@ def create_latest_summary_html():
         """
 
         with open(output_path, "w", encoding="utf-8") as output:
-            output.write(content + footer)
+            output.write(mask_personal_identifiers(content) + footer)
 
 
 def get_report_metadata(file_path):
