@@ -20,7 +20,8 @@ def make_doc(slug, columns, values, metrics):
            "Natureza Despesa Detalhada": "339030"}
     row.update(dict(zip(columns, values)))
     total = {col: money_cents(value) / 100 for col, value in zip(columns, values)}
-    return {"slug": slug, "date_iso": "2026-11-28", "metadata": {"exercicio": 2026},
+    return {"slug": slug, "date_iso": "2026-11-28", "metadata": {"exercicio": 2026, "exercise_reference": {
+                "status": "indicated", "year": 2026, "source": "title", "evidence_years": [2026]}},
             "columns": columns, "rows": [row], "totals": [{"label": "Total", "values": total}],
             "metrics": metrics,
             "metrics_meta": {key: {"status": "ok", "source": "totals", "fallback": False} for key in metrics}}
@@ -91,6 +92,31 @@ class FinancialAuditTests(unittest.TestCase):
         self.assertEqual(result["status"], "divergente")
         self.assertEqual(result["comparisons"][-1]["difference_cents"], 1)
         self.assertEqual(json.dumps(b), before)
+
+    def test_extraction_year_only_never_establishes_cross_report_exercise(self):
+        e = make_doc(EXPENSE, EXP_COLS, ["100,00", "70,00", "50,00"],
+                     {"empenhado": 100, "liquidado": 70, "pago": 50})
+        b = make_doc(BALANCE, BAL_COLS, ["30,00", "20,00", "50,00"],
+                     {"saldo_a_liquidar": 30, "liquidado_a_pagar": 20, "pago": 50})
+        for status, reference in (
+            ("unconfirmed", None),
+            ("unconfirmed", {"status": "unconfirmed", "year": None}),
+            ("ambiguous", {"status": "ambiguous", "year": None, "evidence_years": [2025, 2026]}),
+            ("inconsistent", {"status": "indicated", "year": 2026, "source": "title", "evidence_years": [2025]}),
+            ("inconsistent", {"status": "indicated", "year": 2025, "source": "title", "evidence_years": [2025]}),
+        ):
+            with self.subTest(status=status, reference=reference):
+                b["metadata"]["exercise_reference"] = reference
+                result = compare_expense_balances(e, b)
+                self.assertEqual(result["status"], "indisponivel")
+                self.assertEqual(result["coverage_count"], 1)
+                self.assertEqual(result["comparisons"], [])
+                self.assertEqual(result["exercise_evidence"]["balance"]["status"], status)
+                self.assertEqual(audit_report(b)["metrics"]["pago"]["status"], "conciliado")
+        b["metadata"] = {"exercicio": 2025, "exercise_reference": {
+            "status": "indicated", "year": 2025, "source": "title", "evidence_years": [2025]}}
+        self.assertEqual(compare_expense_balances(e, b)["status"], "indisponivel")
+
 
     def test_read_only_repository_inventory_missing_reports(self):
         with tempfile.TemporaryDirectory() as tmp:
