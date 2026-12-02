@@ -306,8 +306,8 @@ test('B2: catálogo mostra históricos em estado próprio e não no contador de 
   assert.equal(el('totalReports').textContent,2);
   assert.equal(el('updatedReports').textContent,0);
   assert.equal(el('staleReports').textContent,1);
-  assert.equal(el('historicalReports').textContent,'1 históricos');
-  assert.equal(el('recurringReports').textContent,'atualizados de 1 recorrentes');
+  assert.equal(el('historicalReports').textContent,'Históricos: 1');
+  assert.equal(el('recurringReports').textContent,'atualizados de 1 recorrente');
   assert.match(el('rows').innerHTML,/histórico \(sem prazo\)/);
   el('status').value='atualizado';
   api.renderReportCatalog();
