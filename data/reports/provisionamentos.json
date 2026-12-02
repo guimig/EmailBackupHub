@@ -3,9 +3,9 @@
   "parser_version": "2026-11-23.1",
   "slug": "provisionamentos",
   "title": "Provisionamentos",
-  "date": "28/11/2026",
-  "date_iso": "2026-11-28",
-  "html_path": "emails/provisionamentos/provisionamentos_28-11-2026.html",
+  "date": "02/12/2026",
+  "date_iso": "2026-12-02",
+  "html_path": "emails/provisionamentos/provisionamentos_02-12-2026.html",
   "category": "Provisionamentos",
   "columns": [
     "Ação Governo",
@@ -95,6 +95,17 @@
       "Doc - Observação": "PROVISAO INVESTIMENTO - FUNCIONAMENTO PARA ATENDER DESPESAS DISCRICIONARIAS RELATIVOS AOS PEDIDOS DE ALTERACAO ORCAMENTARIA DA 1ª JANELA DESCONTADO OS ADIANTAMENTOS.",
       "Transação - Mês": "JUN/2026",
       "Saldo - Moeda Origem (Item Informação)": "100.000,00"
+    },
+    {
+      "Ação Governo": "FUNCIONAMENTO DAS INSTITUICOES DA REDE FEDERAL DE EDUCACAO P",
+      "Grupo Despesa": "4",
+      "Grupo Despesa (2)": "INVESTIMENTOS",
+      "PI": "-8",
+      "PI (2)": "SEM INFORMACAO",
+      "NC": "158125264222026NC000570",
+      "Doc - Observação": "PROVISAO INVESTIMENTO - FUNCIONAMENTO PARA ATENDER DESPESAS COM AQUISICAO DE EQUIPAMENTO POR MEIO DE FUNDACAO DE APOIO.",
+      "Transação - Mês": "DEZ/2026",
+      "Saldo - Moeda Origem (Item Informação)": "200.000,00"
     },
     {
       "Ação Governo": "FUNCIONAMENTO DAS INSTITUICOES DA REDE FEDERAL DE EDUCACAO P",
@@ -328,6 +339,17 @@
       "Saldo - Moeda Origem (Item Informação)": "(5.160,23)"
     },
     {
+      "Ação Governo": "FOMENTO AO DESENVOLVIMENTO E MODERNIZACAO DOS SISTEMAS DE EN",
+      "Grupo Despesa": "3",
+      "Grupo Despesa (2)": "OUTRAS DESPESAS CORRENTES",
+      "PI": "LPP08P1502N",
+      "PI (2)": "CAPACITACAO EPT - FOMENTO AO DESENVOLVIMENTO",
+      "NC": "158125264222026NC000563",
+      "Doc - Observação": "PROVISIONAMENTO CUSTEIO - FOMENTO AO DESENVOLVIMENTO E MODERNIZACAO PARA ATENDER DESPESAS COM O TED 17507 FOMENTO A PRODUCAO AGROECOLOGICA DO IFC CAMPUS ARAQUARI.",
+      "Transação - Mês": "NOV/2026",
+      "Saldo - Moeda Origem (Item Informação)": "200.000,00"
+    },
+    {
       "Ação Governo": "ASSISTENCIA PARA ATENDIMENTO A PESSOAS COM DEFICIENCIA",
       "Grupo Despesa": "3",
       "Grupo Despesa (2)": "OUTRAS DESPESAS CORRENTES",
@@ -502,6 +524,17 @@
       "Doc - Observação": "PROVISAO ASSISTENCIA - AUXILIO FINANCEIRO CONFORME VALORES INDICADOS NO MEMORANDO 139/2026 - PROPESSOAS/REI.",
       "Transação - Mês": "NOV/2026",
       "Saldo - Moeda Origem (Item Informação)": "11.700,00"
+    },
+    {
+      "Ação Governo": "ASSISTENCIA AOS ESTUDANTES DA REDE FEDERAL DE EDUCACAO PROFI",
+      "Grupo Despesa": "3",
+      "Grupo Despesa (2)": "OUTRAS DESPESAS CORRENTES",
+      "PI": "-8",
+      "PI (2)": "SEM INFORMACAO",
+      "NC": "158125264222026NC000567",
+      "Doc - Observação": "PROVISAO ASSISTENCIA - AUXILIO FINANCEIRO PARA ATENDER DESPESAS COM A LISTA DE ESPERA DOS EDITAIS PAE NO MONTANTE DE 100% DOS VALORES INDICADOS NO MEMORANDO 4/2026 - CGPPES/REI.",
+      "Transação - Mês": "DEZ/2026",
+      "Saldo - Moeda Origem (Item Informação)": "8.000,00"
     },
     {
       "Ação Governo": "ASSISTENCIA AOS ESTUDANTES DA REDE FEDERAL DE EDUCACAO PROFI",
@@ -718,7 +751,7 @@
     {
       "label": "FUNCIONAMENTO DAS INSTITUICOES DA REDE FEDERAL DE EDUCACAO P",
       "values": {
-        "Saldo - Moeda Origem (Item Informação)": 4495409.89
+        "Saldo - Moeda Origem (Item Informação)": 4695409.89
       },
       "raw": {
         "Ação Governo": "FUNCIONAMENTO DAS INSTITUICOES DA REDE FEDERAL DE EDUCACAO P",
@@ -729,7 +762,7 @@
         "NC": "",
         "Doc - Observação": "",
         "Transação - Mês": "",
-        "Saldo - Moeda Origem (Item Informação)": "4.495.409,89"
+        "Saldo - Moeda Origem (Item Informação)": "4.695.409,89"
       }
     },
     {
@@ -747,6 +780,23 @@
         "Doc - Observação": "",
         "Transação - Mês": "",
         "Saldo - Moeda Origem (Item Informação)": "78.839,77"
+      }
+    },
+    {
+      "label": "FOMENTO AO DESENVOLVIMENTO E MODERNIZACAO DOS SISTEMAS DE EN",
+      "values": {
+        "Saldo - Moeda Origem (Item Informação)": 200000.0
+      },
+      "raw": {
+        "Ação Governo": "FOMENTO AO DESENVOLVIMENTO E MODERNIZACAO DOS SISTEMAS DE EN",
+        "Grupo Despesa": "Total",
+        "Grupo Despesa (2)": "Total",
+        "PI": "",
+        "PI (2)": "",
+        "NC": "",
+        "Doc - Observação": "",
+        "Transação - Mês": "",
+        "Saldo - Moeda Origem (Item Informação)": "200.000,00"
       }
     },
     {
@@ -786,7 +836,7 @@
     {
       "label": "ASSISTENCIA AOS ESTUDANTES DA REDE FEDERAL DE EDUCACAO PROFI",
       "values": {
-        "Saldo - Moeda Origem (Item Informação)": 816912.77
+        "Saldo - Moeda Origem (Item Informação)": 824912.77
       },
       "raw": {
         "Ação Governo": "ASSISTENCIA AOS ESTUDANTES DA REDE FEDERAL DE EDUCACAO PROFI",
@@ -797,7 +847,7 @@
         "NC": "",
         "Doc - Observação": "",
         "Transação - Mês": "",
-        "Saldo - Moeda Origem (Item Informação)": "816.912,77"
+        "Saldo - Moeda Origem (Item Informação)": "824.912,77"
       }
     },
     {
@@ -820,7 +870,7 @@
     {
       "label": "Total",
       "values": {
-        "Saldo - Moeda Origem (Item Informação)": 7409598.09
+        "Saldo - Moeda Origem (Item Informação)": 7817598.09
       },
       "raw": {
         "Ação Governo": "Total",
@@ -831,7 +881,7 @@
         "NC": "",
         "Doc - Observação": "",
         "Transação - Mês": "",
-        "Saldo - Moeda Origem (Item Informação)": "7.409.598,09"
+        "Saldo - Moeda Origem (Item Informação)": "7.817.598,09"
       }
     }
   ],
@@ -960,6 +1010,20 @@
         "Doc - Observação": "PROVISAO INVESTIMENTO - FUNCIONAMENTO PARA ATENDER DESPESAS DISCRICIONARIAS RELATIVOS AOS PEDIDOS DE ALTERACAO ORCAMENTARIA DA 1ª JANELA DESCONTADO OS ADIANTAMENTOS.",
         "Transação - Mês": "JUN/2026",
         "Saldo - Moeda Origem (Item Informação)": "100.000,00"
+      }
+    },
+    {
+      "type": "data",
+      "raw": {
+        "Ação Governo": "FUNCIONAMENTO DAS INSTITUICOES DA REDE FEDERAL DE EDUCACAO P",
+        "Grupo Despesa": "4",
+        "Grupo Despesa (2)": "INVESTIMENTOS",
+        "PI": "-8",
+        "PI (2)": "SEM INFORMACAO",
+        "NC": "158125264222026NC000570",
+        "Doc - Observação": "PROVISAO INVESTIMENTO - FUNCIONAMENTO PARA ATENDER DESPESAS COM AQUISICAO DE EQUIPAMENTO POR MEIO DE FUNDACAO DE APOIO.",
+        "Transação - Mês": "DEZ/2026",
+        "Saldo - Moeda Origem (Item Informação)": "200.000,00"
       }
     },
     {
@@ -1225,7 +1289,7 @@
         "NC": "",
         "Doc - Observação": "",
         "Transação - Mês": "",
-        "Saldo - Moeda Origem (Item Informação)": "4.495.409,89"
+        "Saldo - Moeda Origem (Item Informação)": "4.695.409,89"
       }
     },
     {
@@ -1282,6 +1346,34 @@
         "Doc - Observação": "",
         "Transação - Mês": "",
         "Saldo - Moeda Origem (Item Informação)": "78.839,77"
+      }
+    },
+    {
+      "type": "data",
+      "raw": {
+        "Ação Governo": "FOMENTO AO DESENVOLVIMENTO E MODERNIZACAO DOS SISTEMAS DE EN",
+        "Grupo Despesa": "3",
+        "Grupo Despesa (2)": "OUTRAS DESPESAS CORRENTES",
+        "PI": "LPP08P1502N",
+        "PI (2)": "CAPACITACAO EPT - FOMENTO AO DESENVOLVIMENTO",
+        "NC": "158125264222026NC000563",
+        "Doc - Observação": "PROVISIONAMENTO CUSTEIO - FOMENTO AO DESENVOLVIMENTO E MODERNIZACAO PARA ATENDER DESPESAS COM O TED 17507 FOMENTO A PRODUCAO AGROECOLOGICA DO IFC CAMPUS ARAQUARI.",
+        "Transação - Mês": "NOV/2026",
+        "Saldo - Moeda Origem (Item Informação)": "200.000,00"
+      }
+    },
+    {
+      "type": "total",
+      "raw": {
+        "Ação Governo": "FOMENTO AO DESENVOLVIMENTO E MODERNIZACAO DOS SISTEMAS DE EN",
+        "Grupo Despesa": "Total",
+        "Grupo Despesa (2)": "Total",
+        "PI": "",
+        "PI (2)": "",
+        "NC": "",
+        "Doc - Observação": "",
+        "Transação - Mês": "",
+        "Saldo - Moeda Origem (Item Informação)": "200.000,00"
       }
     },
     {
@@ -1542,6 +1634,20 @@
         "Ação Governo": "ASSISTENCIA AOS ESTUDANTES DA REDE FEDERAL DE EDUCACAO PROFI",
         "Grupo Despesa": "3",
         "Grupo Despesa (2)": "OUTRAS DESPESAS CORRENTES",
+        "PI": "-8",
+        "PI (2)": "SEM INFORMACAO",
+        "NC": "158125264222026NC000567",
+        "Doc - Observação": "PROVISAO ASSISTENCIA - AUXILIO FINANCEIRO PARA ATENDER DESPESAS COM A LISTA DE ESPERA DOS EDITAIS PAE NO MONTANTE DE 100% DOS VALORES INDICADOS NO MEMORANDO 4/2026 - CGPPES/REI.",
+        "Transação - Mês": "DEZ/2026",
+        "Saldo - Moeda Origem (Item Informação)": "8.000,00"
+      }
+    },
+    {
+      "type": "data",
+      "raw": {
+        "Ação Governo": "ASSISTENCIA AOS ESTUDANTES DA REDE FEDERAL DE EDUCACAO PROFI",
+        "Grupo Despesa": "3",
+        "Grupo Despesa (2)": "OUTRAS DESPESAS CORRENTES",
         "PI": "L2994P2300N",
         "PI (2)": "ASSISTENCIA ESTUDANTIL - PAE",
         "NC": "158125264222026NC000127",
@@ -1715,7 +1821,7 @@
         "NC": "",
         "Doc - Observação": "",
         "Transação - Mês": "",
-        "Saldo - Moeda Origem (Item Informação)": "816.912,77"
+        "Saldo - Moeda Origem (Item Informação)": "824.912,77"
       }
     },
     {
@@ -1799,20 +1905,20 @@
         "NC": "",
         "Doc - Observação": "",
         "Transação - Mês": "",
-        "Saldo - Moeda Origem (Item Informação)": "7.409.598,09"
+        "Saldo - Moeda Origem (Item Informação)": "7.817.598,09"
       }
     }
   ],
   "metadata": {
-    "ultima_atualizacao": "2026-11-28T08:06:46.285123-03:00",
-    "idade_dias": 4,
+    "ultima_atualizacao": "2026-12-02T13:29:55.921959-03:00",
+    "idade_dias": 0,
     "periodicidade": "diaria",
     "exercicio": 2026,
     "fonte_email_uid": null,
-    "hash_conteudo": "960f5320253795a8514826123416c2077bd2eff52ead099392de463015b748da",
-    "row_count": 60,
+    "hash_conteudo": "374c8b22efd965b697f4051ec3dfa379885091b944d9f503eb98ea798ea4a408",
+    "row_count": 63,
     "column_count": 9,
-    "status": "desatualizado",
+    "status": "atualizado",
     "limite_dias": 1,
     "exercise_reference": {
       "year": null,
@@ -1831,7 +1937,7 @@
     ]
   },
   "metrics": {
-    "provisionado": 7409598.09
+    "provisionado": 7817598.09
   },
   "metrics_meta": {
     "provisionado": {
@@ -1848,10 +1954,10 @@
       "filter_kind": "multi_select",
       "confidence": "medium",
       "inferred_from": "values_cardinality",
-      "sampled_rows": 60,
-      "nonempty_samples": 60,
+      "sampled_rows": 63,
+      "nonempty_samples": 63,
       "missing_samples": 0,
-      "distinct_samples": 8,
+      "distinct_samples": 9,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -1861,8 +1967,8 @@
       "filter_kind": "numeric_range",
       "confidence": "medium",
       "inferred_from": "values",
-      "sampled_rows": 60,
-      "nonempty_samples": 60,
+      "sampled_rows": 63,
+      "nonempty_samples": 63,
       "missing_samples": 0,
       "distinct_samples": 2,
       "valid_ratio": 1.0,
@@ -1874,8 +1980,8 @@
       "filter_kind": "multi_select",
       "confidence": "medium",
       "inferred_from": "values_cardinality",
-      "sampled_rows": 60,
-      "nonempty_samples": 60,
+      "sampled_rows": 63,
+      "nonempty_samples": 63,
       "missing_samples": 0,
       "distinct_samples": 2,
       "valid_ratio": 1.0,
@@ -1887,10 +1993,10 @@
       "filter_kind": "multi_select",
       "confidence": "medium",
       "inferred_from": "values_cardinality",
-      "sampled_rows": 60,
-      "nonempty_samples": 60,
+      "sampled_rows": 63,
+      "nonempty_samples": 63,
       "missing_samples": 0,
-      "distinct_samples": 11,
+      "distinct_samples": 12,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -1900,10 +2006,10 @@
       "filter_kind": "multi_select",
       "confidence": "medium",
       "inferred_from": "values_cardinality",
-      "sampled_rows": 60,
-      "nonempty_samples": 60,
+      "sampled_rows": 63,
+      "nonempty_samples": 63,
       "missing_samples": 0,
-      "distinct_samples": 11,
+      "distinct_samples": 12,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -1913,10 +2019,10 @@
       "filter_kind": "text",
       "confidence": "low",
       "inferred_from": "conservative_fallback",
-      "sampled_rows": 60,
-      "nonempty_samples": 60,
+      "sampled_rows": 63,
+      "nonempty_samples": 63,
       "missing_samples": 0,
-      "distinct_samples": 57,
+      "distinct_samples": 60,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -1926,10 +2032,10 @@
       "filter_kind": "text",
       "confidence": "low",
       "inferred_from": "conservative_fallback",
-      "sampled_rows": 60,
-      "nonempty_samples": 60,
+      "sampled_rows": 63,
+      "nonempty_samples": 63,
       "missing_samples": 0,
-      "distinct_samples": 56,
+      "distinct_samples": 59,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -1939,10 +2045,10 @@
       "filter_kind": "period",
       "confidence": "high",
       "inferred_from": "header_and_values",
-      "sampled_rows": 60,
-      "nonempty_samples": 60,
+      "sampled_rows": 63,
+      "nonempty_samples": 63,
       "missing_samples": 0,
-      "distinct_samples": 11,
+      "distinct_samples": 12,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -1952,10 +2058,10 @@
       "filter_kind": "numeric_range",
       "confidence": "high",
       "inferred_from": "header_and_values",
-      "sampled_rows": 60,
-      "nonempty_samples": 60,
+      "sampled_rows": 63,
+      "nonempty_samples": 63,
       "missing_samples": 0,
-      "distinct_samples": 54,
+      "distinct_samples": 56,
       "valid_ratio": 1.0,
       "aggregation": "none"
     }
