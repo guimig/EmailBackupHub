@@ -6,28 +6,44 @@ on:
     paths:
       - 'verified_html_cleanup.py'
       - 'verified_snapshot_cleanup.py'
+      - 'storage_inventory.py'
+      - 'tests/test_storage_inventory.py'
       - 'tests/test_verified_html_cleanup.py'
+      - 'tests/test_verified_snapshot_cleanup.py'
       - '.github/workflows/scheduled_retention_review.yml'
   schedule:
     - cron: '23 4 * * *'
   workflow_dispatch:
+    inputs:
+      prepare_review_branch:
+        description: 'Prepare isolated review branch (never merge)'
+        type: boolean
+        default: false
+      backup_verified:
+        description: 'Confirm independently verified backup and retention review'
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: historical-retention-review
   cancel-in-progress: false
 
 jobs:
-  retention:
+  audit:
     runs-on: ubuntu-22.04
     timeout-minutes: 90
+    outputs:
+      base_sha: ${{ steps.base.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'main' }}
+          persist-credentials: false
+      - id: base
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -36,32 +52,78 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_*snapshot*.py'
           python -m unittest discover -s tests -p 'test_*html_cleanup.py'
-      - name: Prepare read-only manifests
+          python -m unittest discover -s tests -p 'test_storage_inventory.py'
+      - name: Prepare read-only manifests and size inventory
         run: |
           python verified_snapshot_cleanup.py --limit 5000 --manifest json-retention-manifest.json
           python verified_html_cleanup.py --limit 500 --manifest html-retention-manifest.json
+          python storage_inventory.py --output storage-inventory.json
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          print("## Read-only retention review")
+          for label, file in (("JSON", "json-retention-manifest.json"), ("HTML", "html-retention-manifest.json")):
+              selected=json.load(open(file))["selected"]
+              print(f"- {label}: {len(selected)} candidates; {sum(item['bytes'] for item in selected):,} bytes")
+          inventory=json.load(open("storage-inventory.json"))
+          print(f"- Tracked checkout: {inventory['files']:,} files; {inventory['bytes']:,} bytes (not Git history or Pages artifact)")
+          print("- Scheduled runs only generate artifacts. No files are deleted and no branch is created.")
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: historical-retention-${{ github.run_id }}
           path: |
             json-retention-manifest.json
             html-retention-manifest.json
+            storage-inventory.json
           retention-days: 30
-      - name: Delete selected files on isolated branch only
-        if: github.event_name != 'pull_request'
+      - name: Check manual preparation confirmation
+        if: github.event_name == 'workflow_dispatch' && inputs.prepare_review_branch && !inputs.backup_verified
+        run: |
+          echo "::warning::Review branch NOT prepared: independent backup and retention review must be confirmed."
+          echo "Review branch not prepared: backup confirmation missing." >> "$GITHUB_STEP_SUMMARY"
+
+  prepare-review:
+    needs: audit
+    if: github.event_name == 'workflow_dispatch' && inputs.prepare_review_branch && inputs.backup_verified
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.audit.outputs.base_sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: historical-retention-${{ github.run_id }}
+          path: review-manifests
+      - name: Prepare and verify isolated review branch
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.run_id }}
+          BASE_SHA: ${{ needs.audit.outputs.base_sha }}
         run: |
           set -euo pipefail
+          assert_main() {
+            test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE_SHA" || {
+              echo "::error::main changed after audit; rerun the review against the new revision."
+              exit 1
+            }
+          }
+          assert_main
           count="$(python - <<'PY'
           import json
-          print(sum(len(json.load(open(f))['selected']) for f in ('json-retention-manifest.json','html-retention-manifest.json')))
+          print(sum(len(json.load(open('review-manifests/'+f))['selected']) for f in ('json-retention-manifest.json','html-retention-manifest.json')))
           PY
           )"
           if [ "$count" -eq 0 ]; then
-            echo "No verified candidates; nothing to do"
+            echo "No verified candidates; nothing to do" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           branch="maintenance/retention-review-${RUN_ID}"
@@ -73,7 +135,7 @@ jobs:
           from pathlib import Path
           expected=set()
           for stem in ('json', 'html'):
-              before=json.loads(Path(f'{stem}-retention-manifest.json').read_text())['selected']
+              before=json.loads(Path(f'review-manifests/{stem}-retention-manifest.json').read_text())['selected']
               after=json.loads(Path(f'{stem}-applied-manifest.json').read_text())['selected']
               assert before==after, f'{stem} manifest changed'
               expected.update(x['path'] for x in before)
@@ -88,8 +150,11 @@ jobs:
           git add -- data/snapshots emails
           test -z "$(git diff --cached --name-only --diff-filter=ACMR)"
           git commit -m "Prune verified historical HTML and empty JSON run ${RUN_ID}"
+          assert_main
           git push origin "$branch"
-          if ! gh pr create --base main --head "$branch" --title "Review automated HTML/JSON retention cleanup ${RUN_ID}" --body "Automated candidate selection, SHA-256 manifest and isolated deletions. Requires manual review and merge. See workflow run ${RUN_ID}."; then
-            echo "::error::Failed to open review PR for $branch. Cleanup was NOT published to main. Check the repository setting 'Allow GitHub Actions to create and approve pull requests'."
-            exit 1
+          if gh pr create --base main --head "$branch" --title "Review HTML/JSON retention cleanup ${RUN_ID}" --body "Manually initiated after independent backup confirmation; SHA-256 manifests checked. Requires manual review and merge. See workflow run ${RUN_ID}."; then
+            echo "Isolated review PR created; no cleanup was merged to main." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Review branch created, but Actions cannot open the PR. No cleanup merged to main."
+            echo "Manual PR required: https://github.com/${{ github.repository }}/compare/main...${branch}?expand=1" >> "$GITHUB_STEP_SUMMARY"
           fi

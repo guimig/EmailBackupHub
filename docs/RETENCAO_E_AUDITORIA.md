@@ -41,3 +41,14 @@ O inventario de snapshots informa quantidade, tamanho, caminhos ativos, referenc
 ## Reversao
 
 As alteracoes estao isoladas na branch `audit/retention-snapshot-safety-20261117`. Nao executar exclusao automatica em producao. Em caso de regressao, nao incorporar a branch ou reverter os commits de codigo; os dados de producao permanecem intocados.
+
+
+## E05 — Encaminhamento seguro das revisões (02/12/2026)
+
+A execução de 01/12/2026 preparou 5.000 JSONs vazios e 500 HTMLs em uma branch, mas não conseguiu abrir PR por configuração do GitHub. A main permaneceu intacta. O fluxo revisado mantém os limites 5.000/500, gera manifestos e inventário de armazenamento a cada execução programada, mas **não cria branches nem exclui arquivos automaticamente**.
+
+A criação de branch de revisão exige execução manual, `prepare_review_branch=true` e `backup_verified=true`. O checkout da revisão é fixado no SHA auditado; se main mudar antes da preparação ou envio, a revisão é interrompida. Os manifestos e hashes devem coincidir integralmente. A permissão de escrita existe apenas no job manual. A abertura de PR é tentada; se a política da conta não permitir, o resumo fornece o link de comparação. Nunca há merge automático.
+
+`python storage_inventory.py --output storage-inventory.json` mede o checkout rastreado por grupo e bytes, não o tamanho do histórico Git nem do artefato Pages.
+
+Pendências: homologar este fluxo; verificar backup independente e as branches antigas de revisão; conferir referências e dados antes de incorporar qualquer exclusão. Não apagar branches antigas, mudar permissões globais ou reescrever histórico sem decisão específica.
