@@ -14,24 +14,20 @@ permissions:
 jobs:
   assess:
     runs-on: ubuntu-22.04
+    timeout-minutes: 35
     steps:
+      # Full checkout: sparse checkout implies a blobless clone, and
+      # requesting sizes for 216k absent blobs can hang the inventory.
       - uses: actions/checkout@v4
         with:
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            publication_plan.py
-            tests/test_publication_plan.py
-            index.html
-            dashboard.html
-            relatorios.html
-            report-viewer.html
-            data/index.json
+          persist-credentials: false
+          fetch-depth: 1
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Validate read-only planner
         run: python -m unittest discover -s tests -p 'test_publication_plan.py'
-      - name: Estimate profiles from Git tree and current catalog
+      - name: Estimate profiles from tracked checkout and current catalog
         run: python publication_plan.py --output "$RUNNER_TEMP/publication-plan.json"
       - uses: actions/upload-artifact@v4
         if: always()

@@ -56,18 +56,29 @@ def links(html):
 
 
 def read_tree(root):
-    """Read sizes from the fixed Git commit, even in a sparse checkout."""
-    raw = subprocess.check_output(["git", "ls-tree", "-rlz", "HEAD"], cwd=root)
+    """Measure the complete tracked working tree without lazy blob fetches.
+
+    Sparse/partial checkouts are rejected: asking git ls-tree -l for blob
+    sizes in a blobless clone can fetch individual objects over the network.
+    """
+    root = Path(root).resolve()
+    raw = subprocess.check_output(["git", "ls-files", "-z"], cwd=root)
     files = {}
+    missing = 0
     for record in raw.split(b"\x00"):
         if not record:
             continue
-        meta, name = record.split(b"\t", 1)
-        mode, kind, _, size = meta.decode("ascii").split()
-        if mode in ("100644", "100755") and kind == "blob":
-            files[name.decode("utf-8")] = int(size)
+        name = record.decode("utf-8")
+        path = root / name
+        if path.is_symlink():
+            continue
+        if not path.is_file():
+            missing += 1
+            continue
+        files[name] = path.stat().st_size
+    if missing:
+        raise RuntimeError(f"Incomplete checkout: {missing} tracked paths are absent. Use a full checkout.")
     return files
-
 
 def estimate(index, files, entry_contents):
     if not isinstance(index, dict) or not isinstance(index.get("reports"), list):
@@ -122,7 +133,7 @@ def estimate(index, files, entry_contents):
         }
 
     return {
-        "scope": "tracked_git_commit_size_not_actual_pages_artifact",
+        "scope": "tracked_worktree_size_not_actual_pages_artifact",
         "deployment_authorized": False,
         "catalog_reports": len(index["reports"]),
         "tracked_regular_files": len(files),
@@ -138,7 +149,7 @@ def estimate(index, files, entry_contents):
         },
         "limitations": [
             "No files copied, deployed, deleted, redacted or changed.",
-            "Counts and uncompressed sizes are not a Pages build or a network measurement.",
+            "Counts and uncompressed sizes refer to the tracked checkout, not a Pages build or network measurement.",
             "Operational profile omits historical direct URLs and may break existing catalog links.",
             "Dynamic references beyond the index and entry pages need validation.",
             "Public repository and Git history remain public regardless of a Pages subset.",

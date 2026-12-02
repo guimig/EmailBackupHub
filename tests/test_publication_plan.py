@@ -1,5 +1,8 @@
+import tempfile
 import unittest
-from publication_plan import ENTRY_PAGES, REQUIRED_DATA, estimate, local_path, links
+from pathlib import Path
+from unittest.mock import patch
+from publication_plan import ENTRY_PAGES, REQUIRED_DATA, estimate, local_path, links, read_tree
 
 
 class PublicationPlanTests(unittest.TestCase):
@@ -56,6 +59,18 @@ class PublicationPlanTests(unittest.TestCase):
         index, files, pages = self.sample()
         index["reports"][0]["viewer_path"] = "report-viewer.html?report=data/reports/b.json"
         self.assertEqual(estimate(index, files, pages)["invalid_catalog_references"], 1)
+
+    def test_full_checkout_inventory_does_not_ask_git_for_blob_sizes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "one.html").write_bytes(b"123")
+            (root / "two.json").write_bytes(b"12")
+            with patch("publication_plan.subprocess.check_output", return_value=b"one.html\x00two.json\x00") as command:
+                self.assertEqual(read_tree(root), {"one.html": 3, "two.json": 2})
+                command.assert_called_once_with(["git", "ls-files", "-z"], cwd=root)
+            with patch("publication_plan.subprocess.check_output", return_value=b"missing.html\x00"):
+                with self.assertRaisesRegex(RuntimeError, "Incomplete checkout"):
+                    read_tree(root)
 
     def test_missing_entry_page_aborts(self):
         index, files, pages = self.sample()

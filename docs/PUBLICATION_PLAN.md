@@ -12,7 +12,7 @@ A publicação precisa ter orçamento próprio e não deve depender da transfer�
 2. Compatibilidade do catálogo: perfil operacional acrescido dos destinos locais efetivamente referenciados nas páginas de entrada, inclusive o catálogo histórico.
 3. Compatibilidade de snapshots: perfil anterior acrescido dos snapshots JSON; o índice anuncia API histórica, embora o painel use séries consolidadas.
 
-O script estima quantidade e bytes dos perfis usando tamanhos do commit Git, sem copiar fontes. Conta referências faltantes e vínculos que seriam perdidos; não imprime conteúdo financeiro, CPFs, UIDs ou nomes dos arquivos de origem. O orçamento de 1 GB é uma meta conservadora de projeto, não uma certificação das quotas vigentes nem prova de que um artefato pode ser publicado. Nenhum perfil é autorizado para deployment.
+O script estima quantidade e bytes dos perfis usando tamanhos dos arquivos rastreados no checkout completo, sem copiar fontes. Conta referências faltantes e vínculos que seriam perdidos; não imprime conteúdo financeiro, CPFs, UIDs ou nomes dos arquivos de origem. O orçamento de 1 GB é uma meta conservadora de projeto, não uma certificação das quotas vigentes nem prova de que um artefato pode ser publicado. Nenhum perfil é autorizado para deployment.
 
 ## Condições para a futura migração
 
@@ -21,7 +21,10 @@ O script estima quantidade e bytes dos perfis usando tamanhos do commit Git, sem
 - Homologar links, rotas, carregamento JSON, relatórios atuais, séries, CSV, renderização móvel e privacidade num ambiente isolado; verificar tamanho real do artefato e rollback.
 - Só depois introduzir workflow de Pages com artefato explícito e sem credenciais no front-end. Não alterar configuração Pages nem apagar arquivo nesta fase.
 
-Execução: `python publication_plan.py --output publication-plan.json` a partir do checkout da revisão. A revisão CI usa sparse checkout, Git tree de HEAD e não possui escrita.
+Execução: `python publication_plan.py --output publication-plan.json` a partir do checkout da revisão. A revisão CI usa checkout completo e `git ls-files -z` + `stat`, sem consultar o tamanho de blobs ausentes em clone parcial. Não possui escrita.
 
 ## Continuidade
 PR E06 prepara somente o diagnóstico; após medir os perfis e resolver E04/E01, projetar catálogo de consulta histórica que explicite disponibilidade das fontes e política de URLs. E07 avaliar carga inicial, busca e paginação sem comprometer os totais.
+
+### Correção de homologação
+A primeira avaliação (46906690143) permaneceu sem conclusão na etapa de estimativa após os testes específicos. A inspeção identificou o uso de `git ls-tree -rlz` em checkout esparso/possivelmente blobless, que pode demandar objetos ausentes. A nova versão usa o inventário local comprovado pelo E05, rejeita checkout incompleto e tem limite de execução explícito. Não se presume que a causa de todo atraso tenha sido demonstrada por log.
