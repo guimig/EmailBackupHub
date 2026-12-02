@@ -12,6 +12,7 @@ import html
 import json
 import re
 import shutil
+import subprocess
 import tempfile
 from pathlib import Path
 from urllib.parse import quote
@@ -283,11 +284,27 @@ def prepare_candidate(root, destination):
     return result
 
 
+def browser_audit(site):
+    script = Path(__file__).resolve().parent / "tests" / "candidate_browser_smoke.cjs"
+    try:
+        run = subprocess.run(["node", str(script), str(site)], capture_output=True, text=True, timeout=240)
+        result = json.loads(run.stdout)
+        if not isinstance(result, dict) or not isinstance(result.get("runs"), list):
+            raise ValueError("Invalid browser result")
+        # Only fixed harness check names, booleans and counts; never output DOM
+        # dumps, stderr, browser console or CSV content.
+        result["passed"] = run.returncode == 0 and result.get("passed") is True
+        return result
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return {"passed": False, "checks": 0, "runs": [], "error": "browser_result_unavailable"}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent)
     parser.add_argument("--source-patterns", action="store_true")
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--browser-check", action="store_true")
     args = parser.parse_args()
     if args.source_patterns:
         print("\n".join(source_patterns(args.root)))
@@ -295,7 +312,11 @@ def main():
     # The stage is always discarded. The only exported artifact is a counts-only report.
     try:
         with tempfile.TemporaryDirectory(prefix="emailbackuphub-candidate-") as temp:
-            result = prepare_candidate(args.root, Path(temp) / "site")
+            site = Path(temp) / "site"
+            result = prepare_candidate(args.root, site)
+            if args.browser_check and result["technical_gate_passed"]:
+                result["browser"] = browser_audit(site)
+                result["technical_gate_passed"] = result["browser"]["passed"]
     except (OSError, ValueError, TypeError, KeyError) as error:
         # Avoid printing filenames or content from the source documents.
         print(json.dumps({"scope": "candidate_not_deployed", "technical_gate_passed": False,
