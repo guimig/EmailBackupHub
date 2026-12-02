@@ -2,7 +2,7 @@ import sys
 
 from data_generator import cleanup_retention_candidates, generate_data_files
 from email_processor import process_emails
-from git_utils import commit_changes
+from git_utils import RETRY_EXIT_CODE, RemoteMainAdvanced, commit_changes, ensure_current_main
 from html_generator import create_latest_summary_html, update_root_index
 from imap_client import mark_emails_as_seen
 from run_logger import add_run_error, finish_run, start_run, write_run_log_safely
@@ -50,9 +50,15 @@ if __name__ == "__main__":
         if changed:
             commit_changes()
         else:
+            ensure_current_main()
             print("Nenhuma alteracao nos artefatos; commit e log publico dispensados.")
         mark_emails_as_seen(processed_uids)
 
+    except RemoteMainAdvanced:
+        # A local generation conflict never acknowledges an e-mail or publishes
+        # an error record built against the superseded revision.
+        print("main avancou; a coleta deve ser repetida a partir da nova revisao.")
+        sys.exit(RETRY_EXIT_CODE)
     except Exception as e:
         add_run_error(run_state, "main", e)
         write_run_log_safely(finish_run(run_state, email_result, generated_artifacts, status="error"))
