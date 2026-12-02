@@ -25,6 +25,7 @@
           <span class="panel-badge" id="financePanelDate">Atualizando</span>
         </div>
       </div>
+      <p id="financeFreshnessNotice" class="finance-freshness-notice" role="status" hidden></p>
       <div class="dashboard-kpis">
         <div class="kpi-card">
           <a class="kpi-card-main" id="budgetCardLink">
@@ -188,6 +189,14 @@
         </summary>
         <div class="management-alerts-body">
           <p class="management-alerts-description">Acompanhamento de atualização, qualidade das fontes e indicadores que exigem conferência pela gestão dos relatórios.</p>
+          <div class="operation-health">
+            <p id="dataGenerationStatus">Data de geração do índice financeiro indisponível.</p>
+            <p id="workflowCheckResult" role="status" aria-live="polite">Estado das automações ainda não consultado.</p>
+            <div class="operation-health-actions">
+              <button id="workflowCheckButton" type="button">Verificar automações</button>
+              <a href="https://github.com/guimig/EmailBackupHub/actions" target="_blank" rel="noopener noreferrer">Histórico de execuções ↗</a>
+            </div>
+          </div>
           <div id="managementAlerts" class="alerts-list"><p class="alert-empty">Carregando avisos gerenciais...</p></div>
         </div>
       </details>
@@ -203,7 +212,7 @@
     <section class="toolbar" id="catalogo" aria-label="Localizar relatórios">
       <input id="search" type="search" placeholder="Pesquisar por título, data, termo, coluna ou conteúdo indexado">
       <select id="periodicity"><option value="">Todas periodicidades</option></select>
-      <select id="status"><option value="">Todos status</option><option value="atualizado">Atualizado</option><option value="desatualizado">Desatualizado</option></select>
+      <select id="status"><option value="">Todos status</option><option value="atualizado">Atualizado</option><option value="desatualizado">Desatualizado</option><option value="indisponivel">Atualidade indisponível</option></select>
       <select id="catalogScope" aria-label="Mostrar relatórios">
         <option value="all">Todos os relatórios</option>
         <option value="favorites">Somente favoritos</option>

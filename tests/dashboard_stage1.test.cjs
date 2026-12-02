@@ -51,7 +51,9 @@ function fixture() {
   vm.runInContext(source.slice(0, cut) + `
     globalThis.expose = {
       loadData, renderReportCatalog, handleSearchInput, latestFinancialDate, applyTheme,
-      csvCell, setFinance: docs => { financialReports = docs; },
+      csvCell, reportFreshness, sortValue, describeWorkflowRun, checkWorkflowHealth, renderFreshnessNotice,
+      setDefinitions: definitions => { reportDefinitions = definitions; },
+      setFinance: docs => { financialReports = docs; },
       setFinanceFunctions: (load, render) => { loadFinancialReports = load; renderFinancialSummary = render; },
       getSearchStatus: () => searchIndexState,
       getSearchPromise: () => searchIndexPromise,
@@ -150,4 +152,83 @@ test('a pagina legada e pipeline nao sao alterados por esta suite', () => {
   for (const file of ['relatorios.html', 'main.py', 'email_processor.py', 'html_generator.py', 'data_generator.py']) {
     assert.ok(fs.existsSync(path.join(ROOT, file)), file);
   }
+});
+
+test('atualidade utiliza a data civil de Brasília e ignora status e idade congelados', () => {
+  const { api } = fixture();
+  const report = {...fakeReport('a', 'A'), date_iso:'2026-11-28'};
+  const at = new Date('2026-12-02T02:59:59Z'); // 01/12 in Brasília
+  const before = api.reportFreshness(report, at);
+  assert.equal(before.age, 3);
+  assert.equal(before.status, 'desatualizado');
+  const after = api.reportFreshness(report, new Date('2026-12-02T03:00:00Z'));
+  assert.equal(after.age, 4);
+  assert.equal(after.limit, 1);
+});
+
+test('tolerância de segunda-feira não permanece congelada nos dias seguintes', () => {
+  const {api} = fixture();
+  const report = {...fakeReport('a', 'A'), date_iso:'2026-11-28',
+    metadata:{periodicidade:'diaria',status:'atualizado',idade_dias:2,limite_dias:2}};
+  const monday = api.reportFreshness(report, new Date('2026-11-30T12:00:00Z'));
+  assert.equal(monday.limit, 2);
+  assert.equal(monday.status, 'atualizado');
+  const tuesday = api.reportFreshness(report, new Date('2026-12-01T12:00:00Z'));
+  assert.equal(tuesday.limit, 1);
+  assert.equal(tuesday.status, 'desatualizado');
+});
+
+test('relatórios mensais, históricos, limites configurados e datas inválidas são distintos', () => {
+  const {api} = fixture();
+  const now = new Date('2026-12-02T12:00:00Z');
+  const monthly = {...fakeReport('m','M','mensal'),date_iso:'2026-11-01'};
+  assert.equal(api.reportFreshness(monthly, now).status, 'atualizado');
+  assert.equal(api.reportFreshness({...monthly,date_iso:'2026-10-01'},now).status,'desatualizado');
+  const historical = {...fakeReport('h','H','historico'), date_iso:'2024-01-01'};
+  assert.equal(api.reportFreshness(historical,now).status,'atualizado');
+  assert.equal(api.reportFreshness(historical,now).limit,null);
+  for (const date_iso of ['2026-02-30','2026-12-03','invalid','']) {
+    const result = api.reportFreshness({...monthly,date_iso},now);
+    assert.equal(result.status,'indisponivel');
+    assert.equal(result.age,null);
+  }
+  assert.equal(api.reportFreshness({...monthly,date_iso:undefined,date:'01/11/2026'},now).age,31);
+  api.setDefinitions({m:{periodicidade:'mensal',limite_dias:20}});
+  assert.equal(api.reportFreshness(monthly,now).status,'desatualizado');
+});
+
+test('catálogo, filtro e ordenação não utilizam a classificação congelada', () => {
+  const {api,el} = fixture();
+  const old = {...fakeReport('old','Antigo'), date_iso:'2020-01-01', displayTitle:'Antigo', searchText:''};
+  api.getReports().push(old);
+  api.renderReportCatalog();
+  assert.equal(el('staleReports').textContent,1);
+  assert.equal(el('updatedReports').textContent,0);
+  assert.equal(api.sortValue(old,'status'),'desatualizado');
+  assert.ok(api.sortValue(old,'idade_dias') > 0);
+  assert.match(el('financeFreshnessNotice').textContent,/fora da periodicidade/);
+  el('status').value='atualizado';
+  api.renderReportCatalog();
+  assert.doesNotMatch(el('rows').innerHTML,/Antigo/);
+  el('status').value='desatualizado';
+  api.renderReportCatalog();
+  assert.match(el('rows').innerHTML,/Antigo/);
+});
+
+test('consulta de saúde é voluntária, independente dos dados e não mascara falha de rede', async () => {
+  const {api,el,requests,context} = fixture();
+  assert.equal(requests.length,0);
+  const urls=[];
+  context.fetch=async url=>{
+    urls.push(url);
+    if (url.includes('email_processor.yml')) return {ok:true,json:async()=>({workflow_runs:[{status:'completed',conclusion:'failure',updated_at:'2026-12-02T12:00:00Z'}]})};
+    return {ok:false,status:403};
+  };
+  await api.checkWorkflowHealth();
+  assert.equal(urls.length,2);
+  assert.match(el('workflowCheckResult').textContent,/Coleta de e-mails: Falha/);
+  assert.match(el('workflowCheckResult').textContent,/Retenção: estado não verificável/);
+  assert.equal(el('workflowCheckButton').disabled,false);
+  assert.match(api.describeWorkflowRun({status:'queued'}),/aguardando/);
+  assert.equal(api.describeWorkflowRun(null),'Sem execução verificável');
 });

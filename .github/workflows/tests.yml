@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - '**.py'
+      - 'assets/**'
+      - 'dashboard.html'
+      - 'report-viewer.html'
       - 'requirements.txt'
       - 'tests/**'
       - '.github/workflows/email_processor.yml'
@@ -14,6 +17,9 @@ on:
       - main
     paths:
       - '**.py'
+      - 'assets/**'
+      - 'dashboard.html'
+      - 'report-viewer.html'
       - 'requirements.txt'
       - 'tests/**'
       - '.github/workflows/email_processor.yml'

@@ -2096,3 +2096,28 @@ th, td { padding: var(--dash-space-3); }
 @media (prefers-reduced-motion: reduce) {
   .provision-action-row, .provision-action-fill { transition: none; }
 }
+
+/* E02: freshness remains visible even when the operational details are closed. */
+.finance-freshness-notice {
+  color: var(--warn);
+  font-weight: 600;
+  font-size: .86rem;
+  line-height: 1.45;
+  border-left: 3px solid var(--warn);
+  padding: 8px 12px;
+  margin: 0 0 14px;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+}
+.finance-freshness-notice[hidden] { display: none; }
+.operation-health {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: .82rem;
+  line-height: 1.45;
+}
+.operation-health p { margin: 0 0 8px; overflow-wrap: anywhere; }
+.operation-health-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.operation-health-actions button { padding: 6px 10px; font-size: .82rem; }
