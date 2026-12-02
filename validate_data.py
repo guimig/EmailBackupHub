@@ -385,6 +385,21 @@ def print_result(validation: Validation) -> None:
         print("\nOK: nenhum erro critico encontrado.")
 
 
+def validate_financial_reconciliation(validation: Validation) -> None:
+    from financial_audit import audit_repository
+
+    result = audit_repository(DATA_DIR / "reports")
+    for report in result["reports"]:
+        for metric, item in report["metrics"].items():
+            if item["status"] != "conciliado":
+                validation.warn(f"Conciliacao financeira {item['status']}: {report['slug']} / {metric}: {item['reason']}")
+    comparison = result["cross_report"]
+    if comparison["status"] == "divergente":
+        validation.warn("Conciliacao financeira divergente entre despesa e saldos; conferir escopo e valores.")
+    elif comparison["status"] == "indisponivel":
+        validation.warn(f"Conciliacao entre despesa e saldos indisponivel: {comparison['reason']}")
+
+
 def validate_repository(strict: bool = False) -> Validation:
     validation = Validation()
     validate_static_files(validation)
@@ -392,6 +407,7 @@ def validate_repository(strict: bool = False) -> Validation:
         validate_index(validation)
         validate_all_jsons(validation)
         validate_run_log_security(validation)
+        validate_financial_reconciliation(validation)
     return validation
 
 
