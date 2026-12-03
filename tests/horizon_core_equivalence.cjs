@@ -14,10 +14,10 @@ function main(){
  if(cut<0)throw Error('harness_missing');
  const ctx=vm.createContext({window:{},EmailBackupHub:{reportDefinition:()=>({})}});
  vm.runInContext(source.slice(0,cut)+`
- globalThis.api={set:docs=>{financialReports=docs;},metricValue,latestSeriesMetric,rapMetricIssue,totalValue,gruBreakdown};
+ globalThis.api={set:docs=>{financialReports=docs;},metricValue,latestSeriesMetric,rapMetricIssue,rapHistoryQuality,totalValue,gruBreakdown};
  `,ctx);
  const api=ctx.api;
- let checks=0,diagnostics=0;
+ let checks=0;
  const both=fn=>{api.set(before.reports);const a=fn(before.reports);
    api.set(after.reports);const b=fn(after.reports);return [a,b];};
  const strict=fn=>{const [a,b]=both(fn);if(!same(a,b))throw Error('current_value_changed');checks++;};
@@ -29,22 +29,18 @@ function main(){
    for(const key of [...Object.keys(p.metrics||{}),...Object.keys(p.metrics_meta||{})])metrics.add(key);
   for(const metric of metrics){
    strict(docs=>api.latestSeriesMetric(docs[slug],metric));
-   const [a,b]=both(()=>api.metricValue(slug,metric));
-   if(a.value!==b.value || (a.value!==null && !same(a,b)))throw Error('metric_changed');
-   if(!same(a,b)){
-    if(slug!=='restos-a-pagar-rap'||a.value!==null||b.value!==null)throw Error('unexpected_diagnostic_change');
-    diagnostics++;
-   }
-   checks++;
-   if(slug==='restos-a-pagar-rap'){
-    const [oldIssue,newIssue]=both(()=>api.rapMetricIssue(metric));
-    if(!same(oldIssue,newIssue))diagnostics++;
-    checks++;
-   }
+   strict(()=>api.metricValue(slug,metric));
+   if(slug==='restos-a-pagar-rap')strict(()=>api.rapMetricIssue(metric));
   }
   for(const column of ['last',...(old.columns||[])])strict(()=>api.totalValue(slug,column));
  }
  strict(()=>api.gruBreakdown());
- return {ok:true,checks,rap_diagnostic_changes:diagnostics};
+ const oldHistory=api.rapHistoryQuality(before.reports['restos-a-pagar-rap']);
+ const newHistory=api.rapHistoryQuality(after.reports['restos-a-pagar-rap']);
+ for(const key of ['other_positions','incomplete_positions','unverified_identity_positions']){
+  if(!Number.isSafeInteger(oldHistory[key])||!Number.isSafeInteger(newHistory[key])||newHistory[key]<oldHistory[key])
+   throw Error('rap_history_quality_lost');
+ }
+ return {ok:true,checks,rap_diagnostic_changes:0,rap_history_before:oldHistory,rap_history_after:newHistory};
 }
 try{console.log(JSON.stringify(main()));}catch{console.log(JSON.stringify({ok:false}));process.exitCode=1;}

@@ -1026,20 +1026,61 @@ let indexData = null;
       return auditValue(null, `Dado indisponivel: ${reportLabel(slug)}; metrica: ${metric}.`);
     }
 
+    function rapPositionHasIdentity(point) {
+      return typeof point?.date_iso === 'string' && Boolean(point.date_iso)
+        && typeof point?.hash_conteudo === 'string' && Boolean(point.hash_conteudo);
+    }
+
+    function rapPositionMatchesCurrent(doc, point) {
+      const current = {date_iso:doc?.date_iso,hash_conteudo:doc?.metadata?.hash_conteudo};
+      return rapPositionHasIdentity(current) && rapPositionHasIdentity(point)
+        && point.date_iso === current.date_iso && point.hash_conteudo === current.hash_conteudo;
+    }
+
     function rapMetricIssue(metric) {
       const doc = financialReports['restos-a-pagar-rap'];
       const reportMeta = doc?.metrics_meta?.[metric];
       if (reportMeta && reportMeta.status !== 'ok') return reportMeta.reason || 'Metrica de RAP insegura.';
-      if (doc?.metrics && metric in doc.metrics && !reportMeta) return 'Metrica de RAP sem origem auditavel no JSON do relatorio.';
+      if (doc?.metrics && metric in doc.metrics && !(reportMeta?.status === 'ok' && (reportMeta.source || reportMeta.method))) {
+        return 'Metrica de RAP sem origem auditavel no JSON do relatorio.';
+      }
+      // Only the exact source revision can explain the current position.
+      // Older dates and other revisions of the same date are not evidence
+      // about the current totals. Keep their quality in a separate summary.
       const series = doc?.series_data?.series || [];
       for (let index = series.length - 1; index >= 0; index -= 1) {
-        const meta = series[index]?.metrics_meta?.[metric];
+        const point = series[index];
+        if (!rapPositionMatchesCurrent(doc, point)) continue;
+        const meta = point?.metrics_meta?.[metric];
         if (meta && meta.status !== 'ok') return meta.reason || 'Metrica de RAP insegura na serie.';
-        if (series[index]?.metrics && metric in series[index].metrics && !meta) return 'Metrica de RAP sem origem auditavel na serie.';
+        if (point?.metrics && metric in point.metrics && !(meta?.status === 'ok' && (meta.source || meta.method))) {
+          return 'Metrica de RAP sem origem auditavel na serie.';
+        }
+        if (point?.metrics_quality?.ok === false) return 'Qualidade das metricas da posicao atual de RAP nao aprovada.';
       }
       const qualityIssues = doc?.quality?.issues || [];
       if (qualityIssues.some(issue => String(issue).startsWith('rap_metric_'))) return qualityIssues.join(', ');
       return null;
+    }
+
+    function rapHistoryQuality(doc) {
+      const result = {other_positions:0,incomplete_positions:0,unverified_identity_positions:0};
+      const current = {date_iso:doc?.date_iso,hash_conteudo:doc?.metadata?.hash_conteudo};
+      for (const point of doc?.series_data?.series || []) {
+        if (rapPositionMatchesCurrent(doc, point)) continue;
+        if (!rapPositionHasIdentity(current) || !rapPositionHasIdentity(point)) {
+          result.unverified_identity_positions++;
+          continue;
+        }
+        result.other_positions++;
+        const incomplete = point.metrics_quality?.ok === false
+          || ['rap_pago','rap_a_pagar'].some(metric => {
+            const meta = point.metrics_meta?.[metric];
+            return !Number.isFinite(point.metrics?.[metric]) || meta?.status !== 'ok' || !(meta.source || meta.method);
+          });
+        if (incomplete) result.incomplete_positions++;
+      }
+      return result;
     }
 
     function metricFromReport(doc, slug, metric) {
@@ -1727,14 +1768,30 @@ let indexData = null;
           }));
         }
       }
-      const rapIssue = (!isAvailable(values.rapPaid) || !isAvailable(values.rapPayable)) ? (rapMetricIssue('rap_pago') || rapMetricIssue('rap_a_pagar')) : null;
-      if (rapIssue) {
+      const rapDoc = financialReports['restos-a-pagar-rap'];
+      const missingRapMetrics = [
+        ['rap_pago', values.rapPaid], ['rap_a_pagar', values.rapPayable]
+      ].filter(([, value]) => !isAvailable(value));
+      if (rapDoc && missingRapMetrics.length) {
+        const reasons = [...new Set(missingRapMetrics.map(([metric]) => rapMetricIssue(metric)).filter(Boolean))];
         alerts.push(makeAlert({
           level: 'critical',
           type: 'RAP sem metrica confiavel',
           report: reportBySlug('restos-a-pagar-rap'),
-          message: `Nao foi possivel validar os totais de Restos a Pagar. ${rapIssue}`
+          message: 'Nao foi possivel validar os totais da posicao atual de Restos a Pagar. '
+            + (reasons.join(' | ') || 'As metricas indisponiveis exigem evidencia da propria fonte atual.')
         }));
+      }
+      if (rapDoc) {
+        const history = rapHistoryQuality(rapDoc);
+        if (history.incomplete_positions || history.unverified_identity_positions) {
+          alerts.push(makeAlert({
+            level: 'warning',
+            type: 'Qualidade histórica de RAP',
+            report: reportBySlug('restos-a-pagar-rap'),
+            message: `${history.incomplete_positions} de ${history.other_positions} outra(s) posição(ões) identificada(s) de RAP na série têm métricas incompletas ou qualidade não aprovada; ${history.unverified_identity_positions} posição(ões) sem identidade verificável. Este aviso não invalida os totais correntes e não atribui exercício às extrações. Consulte a série do relatório para examinar as posições.`
+          }));
+        }
       }
       if (comparableFinancialPositions(creditDoc, provisions) && isAvailable(values.credit) && isAvailable(values.provisioned) && valueOf(values.provisioned) > 0) {
         const ratioValue = valueOf(values.credit) / valueOf(values.provisioned);

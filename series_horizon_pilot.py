@@ -88,12 +88,23 @@ def measure_core(root, index, summary, projected_summary):
     require(isinstance(checked, dict) and checked.get("ok") is True and
             type(checked.get("checks")) is int and checked["checks"] > 0 and
             type(checked.get("rap_diagnostic_changes")) is int and
-            checked["rap_diagnostic_changes"] >= 0, "invalid_core_equivalence_result")
+            checked["rap_diagnostic_changes"] == 0, "invalid_core_equivalence_result")
+    keys = {"other_positions", "incomplete_positions", "unverified_identity_positions"}
+    for name in ("rap_history_before", "rap_history_after"):
+        history = checked.get(name)
+        require(isinstance(history, dict) and set(history) == keys and
+                all(type(value) is int and value >= 0 for value in history.values()) and
+                history["incomplete_positions"] <= history["other_positions"],
+                "invalid_rap_history_summary")
+    require(all(checked["rap_history_after"][key] >= checked["rap_history_before"][key]
+                for key in keys), "rap_history_quality_lost")
     current, proposed = size(before), size(after)
     return {"published_core_present": actual_bytes is not None, "published_core_bytes": actual_bytes,
             "core_bytes_before": current, "core_bytes_projected": proposed,
             "core_bytes_delta": proposed - current, "within_500kb_target": proposed <= 500000,
             "equivalence_checks": checked["checks"], "rap_diagnostic_changes": checked["rap_diagnostic_changes"],
+            "rap_history_before": checked["rap_history_before"],
+            "rap_history_after": checked["rap_history_after"],
             "current_financial_results_preserved": True}
 
 
