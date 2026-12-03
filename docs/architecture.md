@@ -46,7 +46,7 @@ Essa ordem deve ser preservada.
   - conecta no IMAP;
   - busca e-mails não lidos;
   - usa `BODY.PEEK[]` para não marcar como lido durante a leitura;
-  - marca e-mails como lidos apenas quando chamado pelo fluxo principal.
+  - marca e-mails como lidos após publicação verificada e retorna contagens de confirmação; falhas não equivalem a sucesso.
 
 - `email_processor.py`
   - decodifica mensagens;
@@ -54,7 +54,7 @@ Essa ordem deve ser preservada.
   - sanitiza HTML;
   - ignora mensagens com "não houve retorno";
   - salva relatórios em `emails/<slug>/`;
-  - registra UID de origem no source map.
+  - registra apenas a presença do UID no source map para novas entradas; o legado não está integralmente remediado.
 
 ### Geração Estática
 
@@ -298,3 +298,7 @@ Alguns ambientes exibem mojibake no terminal. Os arquivos publicados devem ser v
 - avaliar apenas depois de estabilizar retenção;
 - operação sensível, pois reescreve histórico.
 
+
+## Evolução E08
+
+`publication_io.py` centraliza leitura/escrita JSON e versionamento conjunto do índice e resumo. `data_generator.py` mantém os imports públicos e a mesma serialização; a extração não altera o parser nem o esquema. Ver [contrato](../DATA_CONTRACT.md).

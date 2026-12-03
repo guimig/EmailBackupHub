@@ -12,3 +12,9 @@ Amostra da posição de 28/11/2026: 11 métricas descritivas em seis relatórios
 
 ## Continuidade
 CI e validação após merge pendentes. Próximo incremento E03: inventariar outras métricas e regras por tipo de saldo, competências efetivas, classificação e origem; só então decidir promoção de avisos a barreiras de publicação. Relatórios patrimoniais/contratos têm múltiplos períodos e não devem ser somados como fluxo. Não modificar o parser para criar métricas sem regra validada. E11: tratamento da virada do exercício separado.
+
+## E03b/E09 — Distinção entre coincidência aritmética e exercício demonstrado
+
+Na revisão 19491563fedb02a76c699cbd4753f15f64c06ca7, os dois documentos de 28/11/2026 têm 343 linhas cada, mas ambos registram exercise_reference.status=unconfirmed e source=report_date_only. O campo legado exercicio=2026 não constitui evidência independente. A conclusão anterior sobre exercício informado deve ser qualificada: coincidência de chaves e data não comprova exercício. A conciliação de cada métrica dentro de seu próprio relatório não se altera.
+
+A comparação entre relatórios passa a exigir referência indicated, ano inteiro, evidência única coerente, origem descritiva aceita e concordância com o campo legado; mantém contagem de cobertura se demonstrada, mas não calcula diferenças inter-relatórios sem o mesmo exercício indicado. Registra estados unconfirmed, ambiguous ou inconsistent separadamente. Dados e regras contábeis não foram alterados; o aviso permanece não bloqueante. Necessário confirmar o exercício pela fonte antes de considerar a comparação conclusiva.

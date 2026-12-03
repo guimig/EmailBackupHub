@@ -35,6 +35,7 @@ function fixture() {
   };
   const context = vm.createContext({
     document: { getElementById, documentElement: { dataset: {} } },
+    window: { EmailBackupHubExercise: require('../assets/js/exercise-reference.js') },
     localStorage: { getItem: () => null, setItem: () => {} },
     console: { error() {}, warn() {} },
     EmailBackupHub: {
@@ -252,4 +253,26 @@ test('search normalizes once per report version and releases the original detail
   api.handleSearchInput();
   assert.equal(report.normalizedSearchText,cached);
   assert.match(el('rows').innerHTML,/Ação/);
+});
+
+test('catalog exercise scope filters list without fetching historical data or recalculating finance', () => {
+  const {api,el,requests} = fixture();
+  let painted = 0;
+  api.setFinanceFunctions(async () => {}, () => { painted++; });
+  const indicated = {...fakeReport('closing','Fechamento 2026'),displayTitle:'Fechamento 2026',searchText:'',date_iso:'2027-01-03'};
+  indicated.metadata = {...indicated.metadata,exercicio:2026,
+    exercise_reference:{status:'indicated',year:2026,source:'column_periods',evidence_years:[2026]}};
+  const uncertain = {...fakeReport('uncertain','Fonte sem referência'),displayTitle:'Fonte sem referência',searchText:''};
+  uncertain.metadata = {...uncertain.metadata,exercicio:2026};
+  api.getReports().push(indicated,uncertain);
+  el('exerciseScope').value='year:2026';
+  api.renderReportCatalog();
+  assert.match(el('rows').innerHTML,/Fechamento 2026/);
+  assert.doesNotMatch(el('rows').innerHTML,/Fonte sem referência/);
+  el('exerciseScope').value='unconfirmed';
+  api.renderReportCatalog();
+  assert.match(el('rows').innerHTML,/Fonte sem referência/);
+  assert.doesNotMatch(el('rows').innerHTML,/Fechamento 2026/);
+  assert.equal(painted,0);
+  assert.deepEqual(requests,[]);
 });

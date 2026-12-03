@@ -66,11 +66,7 @@ O `data/run-log.json` é versionado no repositório e, por padrão, registra ape
 - data do e-mail;
 - contagens e artefatos gerados.
 
-Assunto, remetente e UID são mascarados ou omitidos por padrão. Metadados detalhados só devem ser habilitados deliberadamente via configuração:
-
-- `LOG_DETAILED_EMAIL_METADATA=true`;
-- `LOG_MASK_EMAIL_SENDER=false`;
-- `LOG_MASK_EMAIL_SUBJECT=false`.
+Assunto, remetente e UID são mascarados ou omitidos obrigatoriamente nos logs públicos. As flags legadas `LOG_DETAILED_EMAIL_METADATA`, `LOG_MASK_EMAIL_SENDER` e `LOG_MASK_EMAIL_SUBJECT` não autorizam divulgação. O log versionado antecede a confirmação IMAP: a confirmação efetiva (contagens) é registrada na execução do Actions. Consulte [RUNBOOK.md](RUNBOOK.md) e [docs/COLLECTION_CONFIRMATION.md](docs/COLLECTION_CONFIRMATION.md).
 
 O log nunca deve registrar senha, token, corpo integral de e-mail, HTML integral ou headers completos.
 
@@ -286,3 +282,7 @@ Não há necessidade de backend, banco de dados ou servidor de aplicação.
 Mais detalhes estão em:
 
 - `docs/architecture.md`
+
+## Plano diretor e contratos
+
+Consulte [ROADMAP.md](ROADMAP.md), [STATUS.md](STATUS.md), [CHANGELOG.md](CHANGELOG.md), [DATA_CONTRACT.md](DATA_CONTRACT.md), [METRICS.md](METRICS.md), [RETENTION.md](RETENTION.md), [RUNBOOK.md](RUNBOOK.md) e [INTEGRATION.md](INTEGRATION.md). A documentação de arquitetura anterior contém propostas históricas; o estado operacional verificado está em STATUS.md.

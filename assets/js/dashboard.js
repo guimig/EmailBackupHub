@@ -6,6 +6,7 @@ let indexData = null;
     let sortKey = 'title';
     let sortDir = 1;
     const Catalog = typeof window !== 'undefined' ? window.EmailBackupHubCatalog : null;
+    const Exercise = typeof window !== 'undefined' ? window.EmailBackupHubExercise : null;
     let catalogState = { version: 1, seen: [], unread: [], favorites: [] };
     let catalogPersistence = false;
     let catalogWarning = '';
@@ -201,6 +202,11 @@ let indexData = null;
     function populateFilters() {
       const values = [...new Set(reports.map(report => report.metadata.periodicidade).filter(Boolean))].sort();
       byId('periodicity').insertAdjacentHTML('beforeend', values.map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join(''));
+      const exercise = byId('exerciseScope');
+      if (exercise && Exercise) {
+        exercise.innerHTML = '<option value="">Todos exercícios</option>' + Exercise.options(reports)
+          .map(item => `<option value="${escapeHtml(item.key)}">${escapeHtml(item.label)} (${item.count})</option>`).join('');
+      }
     }
 
     function filteredReports() {
@@ -208,12 +214,14 @@ let indexData = null;
       const periodicity = byId('periodicity').value;
       const status = byId('status').value;
       const scope = byId('catalogScope')?.value || 'all';
+      const exercise = byId('exerciseScope')?.value || '';
       const scoped = Catalog ? Catalog.filterByScope(reports, scope, catalogState) : reports;
       return scoped.filter(report => {
         const matchesTerm = !term || cachedReportSearchText(report).includes(term);
         const matchesPeriodicity = !periodicity || report.metadata.periodicidade === periodicity;
         const matchesStatus = !status || reportStatus(report) === status;
-        return matchesTerm && matchesPeriodicity && matchesStatus;
+        const matchesExercise = !exercise || (Exercise && Exercise.matches(report, exercise));
+        return matchesTerm && matchesPeriodicity && matchesStatus && matchesExercise;
       }).sort((a, b) => {
         const av = sortValue(a, sortKey);
         const bv = sortValue(b, sortKey);
@@ -466,7 +474,7 @@ let indexData = null;
           <td><div class="catalog-row-title">${star}<span>
             <a href="report-viewer.html?report=${encodeURIComponent(jsonPath)}">${escapeHtml(report.displayTitle)}</a>${newLabel}
           </span></div></td>
-          <td>${escapeHtml(report.date)}</td>
+          <td>${escapeHtml(report.date)}<small class="catalog-exercise">${escapeHtml(Exercise?.reference(report).label || 'Exercício não confirmado')}</small></td>
           <td><span class="tag">${escapeHtml(report.metadata?.periodicidade)}</span></td>
           <td class="${reportStatus(report) === 'atualizado' ? 'ok' : 'bad'}">${escapeHtml(reportStatus(report) === 'indisponivel' ? 'indisponível' : reportStatus(report))}</td>
           <td>${reportAge(report) === null ? '—' : escapeHtml(reportAge(report)) + ' dias'}${reportLimit(report) != null ? ` / limite ${escapeHtml(reportLimit(report))}` : ''}</td>
@@ -1539,8 +1547,7 @@ let indexData = null;
     }
 
     function comparableFinancialPositions(left, right) {
-      return Boolean(left?.date_iso && left.date_iso === right?.date_iso
-        && window.EmailBackupHubFinancialCharts?.compareExerciseContext(left, right)?.ok);
+      return Boolean(window.EmailBackupHubFinancialCharts?.confirmedComparablePositions?.(left, right));
     }
 
     function financialAlerts(values) {
@@ -1549,6 +1556,16 @@ let indexData = null;
       const provisions = financialReports['provisionamentos'];
       const creditDoc = financialReports['credito-disponivel-mes-lancamento'];
       const provisionComparison = values.provisionGaugeModel;
+      const scopeUnconfirmed = (provisionComparison?.ok && !comparableFinancialPositions(stages, provisions))
+        || (isAvailable(values.credit) && isAvailable(values.provisioned) && creditDoc && provisions
+          && !comparableFinancialPositions(creditDoc, provisions));
+      if (scopeUnconfirmed) {
+        alerts.push(makeAlert({
+          level: 'info',
+          type: 'Comparações entre relatórios ainda indicativas',
+          message: 'Data de extração e exercício indicado não estão comprovadamente alinhados para todas as comparações. Os totais individuais continuam disponíveis; os alertas de limite entre fontes exigem evidência compatível.'
+        }));
+      }
       if (provisionComparison?.ok && provisionComparison.aboveScale && comparableFinancialPositions(stages, provisions)) {
         alerts.push(makeAlert({
           level: 'critical',
@@ -1655,6 +1672,7 @@ let indexData = null;
 
     byId('search').addEventListener('input', handleSearchInput);
     byId('periodicity').addEventListener('change', renderReportCatalog);
+    byId('exerciseScope')?.addEventListener('change', renderReportCatalog);
     byId('catalogScope').addEventListener('change', renderReportCatalog);
     byId('catalogMarkSeen').addEventListener('click', acknowledgeCatalogReports);
     byId('rows').addEventListener('click', event => {
