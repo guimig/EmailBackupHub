@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from dashboard_summary import build_dashboard_core, compact_report
 from publication_candidate import prepare_candidate, source_patterns, mask_html, catalog, redact_json
 
 # Synthetic fixture only; never copies personal data from repository reports.
@@ -12,27 +13,26 @@ MASK = "***.982.247-**"
 
 
 class PublicationCandidateTests(unittest.TestCase):
-    def fixture(self, root):
+    def fixture(self, root, slug="teste"):
         def put(path, value):
             target = root / path
             target.parent.mkdir(parents=True, exist_ok=True)
             if isinstance(value, dict):
                 value = json.dumps(value, ensure_ascii=False)
             target.write_text(value, encoding="utf-8")
-        slug = "teste"
-        source = "emails/teste/teste_28-11-2026.html"
+        source = f"emails/{slug}/{slug}_28-11-2026.html"
         raw = f"<html><table><tr><td>CPF {CPF}</td><td>1.234,56</td></tr></table></html>"
         digest = hashlib.sha256(raw.encode()).hexdigest()
         metadata = {"hash_conteudo": digest, "fonte_email_uid": "1234"}
         current = {"slug": slug, "date_iso": "2026-11-28", "title": "Teste", "date": "28/11/2026",
-                   "html_path": source, "json_path": "data/reports/teste.json",
-                   "series_path": "data/series/teste.json", "metadata": metadata}
+                   "html_path": source, "json_path": f"data/reports/{slug}.json",
+                   "series_path": f"data/series/{slug}.json", "metadata": metadata}
         doc = {**current, "columns":["Obs", "Valor"], "rows":[{"Obs": CPF, "Valor": "1.234,56"}],
                "metrics":{"saldo":1234.56}, "totals":[{"values":{"Valor":1234.56}}], "row_types":[]}
-        index = {"generated_at": "2026-11-28T08:00:00-03:00", "history_count": 8,
+        index = {"schema_version": "1.0", "generated_at": "2026-11-28T08:00:00-03:00", "history_count": 8,
                  "api":{"snapshots":"data/snapshots/<slug>/<date>.json"}, "reports":[current]}
         put(source, raw)
-        put("teste.html", raw)
+        put(f"{slug}.html", raw)
         put("index.html", "<html><a href='dashboard.html'>Painel</a></html>")
         put("dashboard.html", "<html></html>")
         put("report-viewer.html", "<html></html>")
@@ -40,11 +40,12 @@ class PublicationCandidateTests(unittest.TestCase):
         put("assets/css/dashboard.css", "body{margin:0}")
         put("assets/js/dashboard.js", "'use strict';")
         put("data/index.json", index)
-        put("data/reports/teste.json", doc)
-        put("data/series/teste.json", {"slug": slug, "series":[{"date_iso":"2026-11-28","metrics":{"saldo":1234.56}}]})
-        put("data/dashboard-summary.json", {"summary_version":"1","generated_at":index["generated_at"],
-                                           "reports":{slug:doc}})
-        put("data/search-index.json", {"documents":[{**current, "text":CPF}]})
+        series = {"slug": slug, "series":[{"date_iso":"2026-11-28","hash_conteudo":digest,"metrics":{"saldo":1234.56}}]}
+        put(f"data/reports/{slug}.json", doc)
+        put(f"data/series/{slug}.json", series)
+        put("data/dashboard-summary.json", {"schema_version":index["schema_version"],"summary_version":"1",
+                                           "generated_at":index["generated_at"],"reports":{slug:compact_report(doc, series)}})
+        put("data/search-index.json", {"schema_version":index["schema_version"],"documents":[{**current, "text":CPF}]})
         put("data/report-definitions.json", {"reports":{}})
         put("data/source-map.json", {source:"1234"})
         put("data/snapshots/teste/old.json", {"obs":CPF})
@@ -61,6 +62,9 @@ class PublicationCandidateTests(unittest.TestCase):
             self.assertTrue(result["technical_gate_passed"])
             self.assertFalse(result["deployment_authorized"])
             self.assertEqual(result["report_count"], 1)
+            self.assertFalse(result["dashboard_core_verified"])
+            self.assertFalse(result["search_source_hashes_verified"])
+            self.assertFalse((out/"data/dashboard-core.json").exists())
             self.assertEqual(result["html_files_with_masking"], 2)
             self.assertEqual(result["files_with_recognized_identifiers"], 0)
             published = json.loads((out/"data/reports/teste.json").read_text())
@@ -80,6 +84,57 @@ class PublicationCandidateTests(unittest.TestCase):
             self.assertIn("não estão incluídas", (out/"relatorios.html").read_text())
             self.assertIn(CPF, (root/source).read_text())
             self.assertNotIn(CPF, (out/source).read_text())
+
+    def test_versioned_search_and_core_preserve_source_identity(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root, out = Path(temp)/"repo", Path(temp)/"site"
+            slug = "provisionamentos"
+            index, doc, _ = self.fixture(root, slug)
+            index["search_version"] = "1"
+            summary = json.loads((root/"data/dashboard-summary.json").read_text())
+            search = json.loads((root/"data/search-index.json").read_text())
+            search["search_version"] = "1"
+            search["documents"][0]["hash_conteudo"] = doc["metadata"]["hash_conteudo"]
+            (root/"data/index.json").write_text(json.dumps(index))
+            (root/"data/search-index.json").write_text(json.dumps(search))
+            source_core = build_dashboard_core(index, summary)
+            (root/"data/dashboard-core.json").write_text(json.dumps(source_core))
+            result = prepare_candidate(root, out)
+            self.assertTrue(result["technical_gate_passed"])
+            self.assertTrue(result["dashboard_core_verified"])
+            self.assertTrue(result["search_source_hashes_verified"])
+            candidate_core = json.loads((out/"data/dashboard-core.json").read_text())
+            candidate_index = json.loads((out/"data/index.json").read_text())
+            candidate_summary = json.loads((out/"data/dashboard-summary.json").read_text())
+            self.assertEqual(candidate_core, build_dashboard_core(candidate_index, candidate_summary))
+            self.assertEqual(candidate_core["reports"][slug]["metrics"], doc["metrics"])
+            self.assertEqual(json.loads((root/"data/dashboard-core.json").read_text()), source_core)
+            self.assertNotIn(CPF, (out/"data/search-index.json").read_text())
+            self.assertEqual(json.loads((out/"data/search-index.json").read_text())["documents"][0]["hash_conteudo"],
+                             doc["metadata"]["hash_conteudo"])
+
+    def test_wrong_core_and_versioned_search_fail_closed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)/"repo"
+            index, doc, _ = self.fixture(root, "provisionamentos")
+            summary = json.loads((root/"data/dashboard-summary.json").read_text())
+            core = build_dashboard_core(index, summary)
+            core["reports"]["provisionamentos"]["metrics"]["saldo"] = 0
+            (root/"data/dashboard-core.json").write_text(json.dumps(core))
+            with self.assertRaisesRegex(ValueError, "core disagrees"):
+                prepare_candidate(root, Path(temp)/"bad-core")
+            (root/"data/dashboard-core.json").unlink()
+            search = json.loads((root/"data/search-index.json").read_text())
+            search["search_version"] = "1"
+            search["documents"][0]["hash_conteudo"] = "0"*64
+            (root/"data/search-index.json").write_text(json.dumps(search))
+            with self.assertRaisesRegex(ValueError, "Search entry"):
+                prepare_candidate(root, Path(temp)/"bad-search")
+            search["documents"][0]["hash_conteudo"] = doc["metadata"]["hash_conteudo"]
+            search["documents"].append(dict(search["documents"][0]))
+            (root/"data/search-index.json").write_text(json.dumps(search))
+            with self.assertRaisesRegex(ValueError, "coverage"):
+                prepare_candidate(root, Path(temp)/"duplicate-search")
 
     def test_unsafe_path_and_source_hash_mismatch_fail_closed(self):
         with tempfile.TemporaryDirectory() as temp:
