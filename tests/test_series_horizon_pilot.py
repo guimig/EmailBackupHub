@@ -9,7 +9,7 @@ import unittest
 
 from dashboard_summary import compact_series
 from data_generator import build_series
-from series_horizon_pilot import PilotError, main, project
+from series_horizon_pilot import PilotError, core_projection, main, project
 
 
 class HorizonPilotTests(unittest.TestCase):
@@ -124,6 +124,32 @@ class HorizonPilotTests(unittest.TestCase):
                    self.slug: {"series_data": compact_series(published)}}})
         with self.assertRaisesRegex(PilotError, "published_selection_mismatch"):
             project(self.root, self.target)
+
+    def test_core_projection_preserves_current_and_extends_only_rap_history(self):
+        import copy
+        slugs = ["restos-a-pagar-rap", "provisionamentos"]
+        current = {"date_iso": "2026-12-02", "hash_conteudo": "a" * 64,
+                   "metrics": {"amount": 123.45}}
+        historical = {"date_iso": "2025-12-31", "hash_conteudo": "b" * 64,
+                      "metrics": {"amount": 99.99}}
+        index = {"schema_version": "1.6", "generated_at": "v", "reports": [
+            {"slug": slug, "date_iso": current["date_iso"],
+             "metadata": {"hash_conteudo": current["hash_conteudo"]}} for slug in slugs]}
+        summary = {"schema_version": "1.6", "summary_version": "1", "generated_at": "v",
+                   "reports": {slug: {"slug": slug, "date_iso": current["date_iso"],
+                                      "metadata": {"hash_conteudo": current["hash_conteudo"]},
+                                      "metrics": {"amount": 123.45}, "series_data": {"series": [current]}}
+                               for slug in slugs}}
+        projected = copy.deepcopy(summary)
+        for doc in projected["reports"].values():
+            doc["series_data"]["series"].insert(0, historical)
+        before, after = core_projection(index, summary, projected)
+        self.assertEqual(before["reports"]["provisionamentos"], after["reports"]["provisionamentos"])
+        self.assertEqual(after["reports"]["restos-a-pagar-rap"]["series_data"]["series"], [historical, current])
+        self.assertEqual(summary["reports"]["restos-a-pagar-rap"]["series_data"]["series"], [current])
+        projected["reports"]["provisionamentos"]["metrics"]["amount"] = 0
+        with self.assertRaisesRegex(PilotError, "current_core_report_changed"):
+            core_projection(index, summary, projected)
 
     def test_summary_mismatch_and_target_after_cutoff_fail(self):
         self.snapshot("2026-01-02", "Saldo", [], write=False)

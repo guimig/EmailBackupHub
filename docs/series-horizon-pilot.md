@@ -13,3 +13,7 @@ A auditoria H1 confirmou 1.102 posições selecionadas, 88 anteriores a 2026; ne
 ## Continuidade
 
 Base de referência 733557c4 (merge #111). CI pós-merge 47104826279 aprovada; Pages 47104824274 em andamento na consulta. #112 com base reposicionada, árvore da base anterior idêntica à árvore de 733557c4, CI inicial 47101999870 aprovada. Aguardar conclusão de Pages e confirmar ausência de coleta concorrente antes de integrar #112. Coleta real com mensagens novas pós-B3/B5/B6 ainda não comprovada. Piloto H8 deve passar CI e projeção sobre dados reais antes de qualquer decisão de ampliar horizonte.
+
+## H8b — Reavaliação após o núcleo do painel
+
+A opção `--check-core` projeta o núcleo atual e o núcleo com horizonte ampliado usando o construtor real. Se o arquivo publicado existe, exige sua igualdade com a projeção atual. Confere preservação dos documentos atuais (todos os campos e posições; RAP pode receber posições antigas no início da série). Executa funções reais do dashboard em Node para comparar resultados monetários, fontes disponíveis, posição corrente, totais e GRU. Variações de diagnóstico RAP em métricas indisponíveis são contadas separadamente; não autorizam a mudança de regra nem são apresentadas como equivalência total. Relata bytes e meta de 500 KB, sem gerar ou publicar dados. A CI roda com o núcleo quando presente; a ausência é informada, não confundida com implantação. O horizonte continua inalterado até avaliação de cobertura, referência de exercício e desempenho. Não confundir data de extração com exercício.
