@@ -2,7 +2,7 @@ name: Process Emails and Update Repository
 
 on:
   schedule:
-    - cron: '0 * * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
   # Run once when the collector workflow itself is deployed. Data commits
   # cannot retrigger it. Existing hourly scheduling is unchanged.
