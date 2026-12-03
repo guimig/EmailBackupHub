@@ -60,7 +60,7 @@ if __name__ == "__main__":
             ensure_current_main()
             print("Nenhuma alteracao nos artefatos; commit e log publico dispensados.")
         stage = "acknowledgement"
-        acknowledgement = mark_emails_as_seen(processed_uids)
+        acknowledgement = mark_emails_as_seen(processed_uids, email_result.get("mailbox_uidvalidity"))
         failed_messages = sum(item.get("status") == "failed" for item in email_result["emails"])
         print(json.dumps({
             "scope": "collection_result",
@@ -71,8 +71,8 @@ if __name__ == "__main__":
             "data_changed": changed,
             "acknowledgement": acknowledgement,
         }, ensure_ascii=False))
-        # Successful messages remain published; unconfirmed or failed ones
-        # stay eligible for the next collection. Never report full success.
+        # Published data remains valid even if acknowledgement fails. A STORE
+        # followed by a failed verification may already have marked a message read.
         if failed_messages or acknowledgement["failed"]:
             sys.exit(1)
 
