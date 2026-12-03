@@ -1,0 +1,44 @@
+name: Source Evidence Audit
+
+on:
+  pull_request:
+    paths:
+      - 'audit_source_evidence.py'
+      - 'tests/test_audit_source_evidence.py'
+      - '.github/workflows/source_evidence_audit.yml'
+      - 'exercise_context.py'
+      - 'data_generator.py'
+      - 'report_definitions.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*.py
+            /requirements.txt
+            /tests/test_audit_source_evidence.py
+            /data/index.json
+            /data/dashboard-summary.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned dependencies
+        run: pip install -r requirements.txt
+      - name: Synthetic source-evidence tests
+        run: python -m unittest discover -s tests -p test_audit_source_evidence.py
+      - name: Materialize indexed current HTML only
+        run: |
+          python publication_candidate.py --source-patterns > "$RUNNER_TEMP/source-patterns.txt"
+          git sparse-checkout add --stdin < "$RUNNER_TEMP/source-patterns.txt"
+      - name: Compare source and display evidence (no content or values)
+        run: python audit_source_evidence.py
