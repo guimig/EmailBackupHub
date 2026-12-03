@@ -5,6 +5,8 @@ on:
     paths:
       - 'series_horizon_pilot.py'
       - 'tests/test_series_horizon_pilot.py'
+      - 'tests/horizon_core_equivalence.cjs'
+      - 'assets/js/dashboard.js'
       - '.github/workflows/series_horizon_pilot.yml'
       - 'data_generator.py'
       - 'dashboard_summary.py'
@@ -28,6 +30,9 @@ jobs:
             /*.py
             /requirements.txt
             /tests/test_series_horizon_pilot.py
+            /tests/horizon_core_equivalence.cjs
+            /assets/js/dashboard.js
+            /data/dashboard-core.json
             /data/index.json
             /data/retention-plan.json
             /data/cache-index.json
@@ -43,4 +48,4 @@ jobs:
       - name: Synthetic horizon and rollover tests
         run: python -m unittest discover -s tests -p test_series_horizon_pilot.py
       - name: Measure 2024 horizon projection without modifying the source
-        run: python series_horizon_pilot.py --start 2024-01-01
+        run: python series_horizon_pilot.py --start 2024-01-01 --check-core
