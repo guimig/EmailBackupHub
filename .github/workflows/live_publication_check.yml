@@ -93,7 +93,7 @@ jobs:
         run: |
           revision="$(git -C reference rev-parse HEAD)"
           echo "Reference main: $revision"
-          echo "### Read-only public HTTP diagnosis against main `$revision`" >> "$GITHUB_STEP_SUMMARY"
+          printf '### Read-only public HTTP diagnosis against main `%s`\n' "$revision" >> "$GITHUB_STEP_SUMMARY"
           set +e
           python probe/verify_live_publication.py --root reference
           result=$?
