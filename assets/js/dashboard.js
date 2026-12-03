@@ -529,31 +529,75 @@ let indexData = null;
       return state + stamp;
     }
 
+    function workflowRunAgeLabel(ms) {
+      const minutes = Math.floor(ms / 60000);
+      const hours = Math.floor(minutes / 60);
+      return hours ? hours + 'h ' + (minutes % 60) + 'min' : minutes + 'min';
+    }
+
+    function describeOperationalWorkflow(runs, policy, now = new Date()) {
+      const current = now.getTime();
+      if (!Array.isArray(runs) || !Number.isFinite(current)) return 'Histórico operacional não verificável';
+      const timestamp = value => {
+        if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return null;
+        const parsed = Date.parse(value);
+        return Number.isFinite(parsed) && parsed <= current ? parsed : null;
+      };
+      const operational = runs.filter(run => run && run.head_branch === 'main'
+        && policy.events.includes(run.event));
+      const dated = operational.map(run => ({run, created:timestamp(run.created_at)}));
+      const missingDate = dated.filter(item => item.created === null).length;
+      const ordered = dated.filter(item => item.created !== null).sort((a,b)=>b.created-a.created);
+      if (!ordered.length) return 'Sem execução operacional com data verificável na amostra de até 10 execuções';
+      const latest = ordered[0];
+      const age = current-latest.created;
+      const parts = [describeWorkflowRun(latest.run), 'último registro há ' + workflowRunAgeLabel(age)];
+      if (age > policy.warningHours*3600000) {
+        parts.push('ATENÇÃO: intervalo acima de ' + policy.warningHours + 'h (referência do agendamento: ' + policy.intervalHours + 'h)');
+      }
+      if (missingDate) parts.push('há registro(s) sem horário verificável');
+      const successes = ordered.filter(item => item.run.status === 'completed' && item.run.conclusion === 'success')
+        .map(item=>({updated:timestamp(item.run.updated_at),created:item.created}))
+        .filter(item=>item.updated !== null && item.updated >= item.created)
+        .sort((a,b)=>b.updated-a.updated);
+      if (successes.length) {
+        const successAge = current-successes[0].updated;
+        parts.push('último sucesso verificável há ' + workflowRunAgeLabel(successAge)
+          + (successAge > policy.warningHours*3600000 ? ' (acima do intervalo de atenção)' : ''));
+      } else {
+        parts.push('sem sucesso verificável na amostra consultada');
+      }
+      return parts.join(' · ');
+    }
+
     async function checkWorkflowHealth() {
       const button = byId('workflowCheckButton');
       const result = byId('workflowCheckResult');
       if (!button || !result || button.disabled) return;
       button.disabled = true;
-      result.textContent = 'Consultando a última execução pública de cada automação...';
+      result.textContent = 'Consultando as execuções operacionais públicas de cada automação...';
+      // These thresholds are attention signals, not service guarantees.
+      // Retention's PR audits are not scheduled operational reviews.
       const workflows = [
-        ['Coleta de e-mails', 'email_processor.yml'],
-        ['Retenção', 'scheduled_retention_review.yml']
+        ['Coleta de e-mails', 'email_processor.yml', {intervalHours:1,warningHours:3,events:['schedule','workflow_dispatch','push']}],
+        ['Retenção', 'scheduled_retention_review.yml', {intervalHours:24,warningHours:48,events:['schedule','workflow_dispatch']}]
       ];
+      const now = new Date();
       try {
-        const descriptions = await Promise.all(workflows.map(async ([label, file]) => {
+        const descriptions = await Promise.all(workflows.map(async ([label, file, policy]) => {
           try {
-            const url = 'https://api.github.com/repos/guimig/EmailBackupHub/actions/workflows/' + file + '/runs?per_page=1';
+            const url = 'https://api.github.com/repos/guimig/EmailBackupHub/actions/workflows/' + file + '/runs?branch=main&per_page=10';
             const options = { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' };
             if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') options.signal = AbortSignal.timeout(10000);
             const response = await fetch(url, options);
             if (!response.ok) throw new Error('HTTP ' + response.status);
             const payload = await response.json();
-            return label + ': ' + describeWorkflowRun(payload.workflow_runs?.[0]);
+            return label + ': ' + describeOperationalWorkflow(payload.workflow_runs, policy, now);
           } catch {
             return label + ': estado não verificável (consulte o histórico de execuções)';
           }
         }));
-        result.textContent = descriptions.join(' | ') + '. O sucesso da automação não comprova, sozinho, atualidade ou completude dos relatórios.';
+        result.textContent = descriptions.join(' | ') + '. A amostra considera até 10 execuções; os intervalos são sinais de atenção, não SLA. O sucesso da automação não comprova recebimento, atualidade ou completude dos relatórios.';
       } finally {
         button.disabled = false;
       }

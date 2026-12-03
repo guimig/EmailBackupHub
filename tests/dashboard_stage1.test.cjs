@@ -57,7 +57,7 @@ function fixture() {
   vm.runInContext(source.slice(0, cut) + `
     globalThis.expose = {
       loadData, renderReportCatalog, handleSearchInput, handleSearchMode, latestFinancialDate, applyTheme,
-      csvCell, reportFreshness, summarizeFreshness, sortValue, describeWorkflowRun, checkWorkflowHealth, renderFreshnessNotice, cachedReportSearchText, filteredReports,
+      csvCell, reportFreshness, summarizeFreshness, sortValue, describeWorkflowRun, describeOperationalWorkflow, checkWorkflowHealth, renderFreshnessNotice, cachedReportSearchText, filteredReports,
       setDefinitions: definitions => { reportDefinitions = definitions; },
       setFinance: docs => { financialReports = docs; },
       setFinanceFunctions: (load, render) => { loadFinancialReports = load; renderFinancialSummary = render; },
@@ -243,11 +243,12 @@ test('consulta de saúde é voluntária, independente dos dados e não mascara f
   const urls=[];
   context.fetch=async url=>{
     urls.push(url);
-    if (url.includes('email_processor.yml')) return {ok:true,json:async()=>({workflow_runs:[{status:'completed',conclusion:'failure',updated_at:'2026-12-02T12:00:00Z'}]})};
+    if (url.includes('email_processor.yml')) return {ok:true,json:async()=>({workflow_runs:[{head_branch:'main',event:'schedule',status:'completed',conclusion:'failure',created_at:'2026-12-02T11:00:00Z',updated_at:'2026-12-02T12:00:00Z'}]})};
     return {ok:false,status:403};
   };
   await api.checkWorkflowHealth();
   assert.equal(urls.length,2);
+  assert.ok(urls.every(url=>url.includes('branch=main&per_page=10')));
   assert.match(el('workflowCheckResult').textContent,/Coleta de e-mails: Falha/);
   assert.match(el('workflowCheckResult').textContent,/Retenção: estado não verificável/);
   assert.equal(el('workflowCheckButton').disabled,false);
@@ -397,4 +398,47 @@ test('switching to metadata while a content request is pending keeps metadata re
   api.handleSearchMode();
   assert.equal(api.filteredReports().length,1);
   assert.equal(el('catalogSearchStatus').hidden,true);
+});
+
+test('operational health distinguishes run outcome, delay and previous success',()=>{
+  const {api}=fixture();
+  const now=new Date('2026-12-03T14:30:00Z');
+  const policy={intervalHours:1,warningHours:3,events:['schedule','workflow_dispatch','push']};
+  const run=(created,updated,conclusion='success',event='schedule',branch='main')=>({
+    head_branch:branch,event,status:'completed',conclusion,created_at:created,updated_at:updated
+  });
+  const lastSuccess=run('2026-12-03T05:50:00Z','2026-12-03T06:00:00Z');
+  const pr=run('2026-12-03T14:20:00Z','2026-12-03T14:25:00Z','success','pull_request');
+  const otherBranch=run('2026-12-03T14:00:00Z','2026-12-03T14:10:00Z','success','schedule','feature');
+  let result=api.describeOperationalWorkflow([pr,lastSuccess,otherBranch],policy,now);
+  assert.match(result,/Sucesso/);
+  assert.match(result,/8h 40min/);
+  assert.match(result,/ATENÇÃO: intervalo acima de 3h/);
+  assert.match(result,/último sucesso verificável há 8h 30min/);
+  const failure=run('2026-12-03T14:00:00Z','2026-12-03T14:10:00Z','failure','workflow_dispatch');
+  result=api.describeOperationalWorkflow([lastSuccess,failure],policy,now);
+  assert.match(result,/^Falha/);
+  assert.match(result,/último registro há 30min/);
+  assert.doesNotMatch(result,/ATENÇÃO: intervalo acima/);
+  assert.match(result,/último sucesso verificável há 8h 30min \(acima/);
+  const success=run('2026-12-03T14:00:00Z','2026-12-03T14:15:00Z');
+  result=api.describeOperationalWorkflow([success],policy,now);
+  assert.match(result,/último sucesso verificável há 15min/);
+  assert.doesNotMatch(result,/acima/);
+});
+
+test('operational health rejects unverifiable dates and does not infer success or schedule compliance',()=>{
+  const {api}=fixture();
+  const now=new Date('2026-12-03T14:30:00Z');
+  const policy={intervalHours:24,warningHours:48,events:['schedule','workflow_dispatch']};
+  const run={head_branch:'main',event:'schedule',status:'completed',conclusion:'success',
+    created_at:'2026-12-03T14:00:00Z',updated_at:'2026-12-03T14:10:00Z'};
+  assert.match(api.describeOperationalWorkflow(null,policy,now),/não verificável/);
+  assert.match(api.describeOperationalWorkflow([{...run,event:'pull_request'}],policy,now),/Sem execução operacional/);
+  assert.match(api.describeOperationalWorkflow([{...run,created_at:'2026-12-03T15:00:00Z'}],policy,now),/Sem execução operacional/);
+  assert.match(api.describeOperationalWorkflow([{...run,updated_at:'invalid'}],policy,now),/sem sucesso verificável/);
+  assert.match(api.describeOperationalWorkflow([{...run,created_at:'invalid'},run],policy,now),/sem horário verificável/);
+  const queued={...run,status:'queued',conclusion:null};
+  assert.match(api.describeOperationalWorkflow([queued],policy,now),/aguardando/);
+  assert.match(api.describeOperationalWorkflow([queued],policy,now),/sem sucesso verificável/);
 });
