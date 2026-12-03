@@ -197,7 +197,7 @@ let report = null;
       else htmlLink.removeAttribute('href');
       byId('jsonLink').href = url;
       byId('meta').innerHTML = [
-        `Data do relatório: ${report.date || '-'}`,
+        `Data informada: ${report.date || '-'} (${Exercise?.dateEvidence?.(report).shortLabel || 'origem não comprovada'})`,
         `Periodicidade: ${report.metadata?.periodicidade || '-'}`,
         `Status: ${report.metadata?.status || '-'}`,
         `Idade: ${report.metadata?.idade_dias ?? '-'} dias`,
@@ -1288,11 +1288,12 @@ let report = null;
       const metadata = [
         ['Fonte', 'Tesouro Gerencial'],
         ['Arquivo est\u00e1tico', report.html_path || '-'],
-        ['Data do relat\u00f3rio', report.date || '-'],
+        ['Data informada', report.date || '-'],
+        ['Origem da data', Exercise?.dateEvidence?.(report).label || 'Origem da data não comprovada'],
         ['Periodicidade', report.metadata?.periodicidade || '-'],
         ['Status', report.metadata?.status || '-'],
         ['Idade', `${report.metadata?.idade_dias ?? '-'} dias`],
-        ['Exerc\u00edcio', report.metadata?.exercicio || '-'],
+        ['Exercício', Exercise?.reference(report).label || 'Exercício não confirmado'],
         ['Linhas no arquivo', report.metadata?.row_count ?? 0],
         ['Exportado em', generatedAt]
       ];

@@ -509,7 +509,7 @@ let indexData = null;
           <td><div class="catalog-row-title">${star}<span>
             <a href="report-viewer.html?report=${encodeURIComponent(jsonPath)}">${escapeHtml(report.displayTitle)}</a>${newLabel}
           </span></div></td>
-          <td>${escapeHtml(report.date)}<small class="catalog-exercise">${escapeHtml(Exercise?.reference(report).label || 'Exercício não confirmado')}</small></td>
+          <td title="${escapeHtml(Exercise?.dateEvidence?.(report).label || 'Origem da data não comprovada')}">${escapeHtml(report.date)}<small class="catalog-exercise">${escapeHtml(Exercise?.reference(report).label || 'Exercício não confirmado')}</small></td>
           <td><span class="tag">${escapeHtml(reportPeriodicity(report) || 'não informada')}</span></td>
           <td class="${reportStatus(report) === 'atualizado' ? 'ok' : reportStatus(report) === 'historico' ? '' : 'bad'}">${escapeHtml(({ historico: 'histórico (sem prazo)', indisponivel: 'indisponível' })[reportStatus(report)] || reportStatus(report))}</td>
           <td>${reportAge(report) === null ? '—' : escapeHtml(reportAge(report)) + ' dias'}${reportLimit(report) != null ? ` / limite ${escapeHtml(reportLimit(report))}` : ''}</td>
@@ -1660,7 +1660,7 @@ let indexData = null;
     function alertHtml(alert) {
       const report = alert.report;
       const title = report ? friendlyTitle(report) : alert.type;
-      const date = report?.date ? `Data do relatorio: ${escapeHtml(report.date)}. ` : '';
+      const date = report?.date ? `Data informada: ${escapeHtml(report.date)} (${escapeHtml(Exercise?.dateEvidence?.(report).shortLabel || 'origem não comprovada')}). ` : '';
       const link = report?.json_path ? `<a href="report-viewer.html?report=${encodeURIComponent(report.json_path)}">Abrir relatorio</a>` : '';
       return `<article class="alert-item alert-${escapeHtml(alert.level)}"><strong>${escapeHtml(alert.type)} - ${escapeHtml(title)}</strong><p>${date}${escapeHtml(alert.message)}</p>${link}</article>`;
     }
