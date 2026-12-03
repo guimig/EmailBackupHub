@@ -1,0 +1,57 @@
+name: Live Publication Check
+
+on:
+  pull_request:
+    paths:
+      - 'verify_live_publication.py'
+      - 'tests/test_live_publication.py'
+      - '.github/workflows/live_publication_check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            verify_live_publication.py
+            tests/test_live_publication.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -p test_live_publication.py
+
+  live:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: synthetic
+    runs-on: ubuntu-22.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            verify_live_publication.py
+            dashboard.html
+            assets/js/dashboard.js
+            assets/css/dashboard.css
+            data/index.json
+            data/dashboard-core.json
+            data/dashboard-summary.json
+            data/search-index.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compare fixed public HTTP endpoints against this exact revision
+        run: |
+          echo "Expected checkout: $(git rev-parse HEAD)"
+          python verify_live_publication.py
