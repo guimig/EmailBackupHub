@@ -1,0 +1,35 @@
+name: Search Partition Pilot
+
+on:
+  pull_request:
+    paths:
+      - 'audit_search_partition.py'
+      - 'tests/test_search_partition.py'
+      - '.github/workflows/search_partition_pilot.yml'
+      - 'data_generator.py'
+      - 'data/index.json'
+      - 'data/search-index.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            audit_search_partition.py
+            tests/test_search_partition.py
+            data/index.json
+            data/search-index.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -p test_search_partition.py
+      - run: python audit_search_partition.py

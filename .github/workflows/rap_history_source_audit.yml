@@ -1,0 +1,46 @@
+name: RAP History Source Replay
+
+on:
+  pull_request:
+    paths:
+      - 'audit_rap_history_sources.py'
+      - 'tests/test_rap_history_sources.py'
+      - '.github/workflows/rap_history_source_audit.yml'
+      - 'data_generator.py'
+      - 'rap_metrics.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*.py
+            /requirements.txt
+            /tests/test_rap_history_sources.py
+            /data/retention-plan.json
+            /data/cache-index.json
+            /data/series/restos-a-pagar-rap.json
+            /data/snapshots/restos-a-pagar-rap/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Test source replay
+        run: python -m unittest discover -s tests -p test_rap_history_sources.py
+      - name: Materialize verified incomplete RAP source paths only
+        run: |
+          python audit_rap_history_sources.py --source-patterns > "$RUNNER_TEMP/rap-sources.txt"
+          if test -s "$RUNNER_TEMP/rap-sources.txt"; then
+            git sparse-checkout add --stdin < "$RUNNER_TEMP/rap-sources.txt"
+          fi
+      - name: Reproduce parser on incomplete positions without saving data
+        run: python audit_rap_history_sources.py

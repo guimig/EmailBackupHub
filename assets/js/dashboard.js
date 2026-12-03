@@ -13,6 +13,7 @@ let indexData = null;
     let catalogMissing = [];
     let searchIndexState = 'idle';
     let searchIndexPromise = null;
+    let searchIndexHasHash = false;
     let lastFreshnessDay = null;
     let lastManagementValues = null;
     const renderedDetailViews = new Set();
@@ -96,7 +97,7 @@ let indexData = null;
       reports = (indexData.reports || []).map(report => ({ ...report, displayTitle: friendlyTitle(report), searchText: '' }));
       initializeCatalog();
       populateFilters();
-      renderReportCatalog();
+      handleSearchInput();
       // Os indicadores nao bloqueiam a listagem e nao sao recalculados durante a pesquisa.
       loadFinancialReports().then(renderFinancialSummary).catch(error => {
         const notice = byId('financePanelDate');
@@ -105,14 +106,58 @@ let indexData = null;
       });
     }
 
-    // Normalize the complete metadata/content haystack once per version.
-    // The full index is several MB; do not normalize it on every keystroke
-    // or retain both the original and normalized full-text strings.
-    function cachedReportSearchText(report) {
-      if (typeof report.normalizedSearchText !== 'string') {
-        report.normalizedSearchText = normalize(`${report.displayTitle} ${report.title} ${report.date} ${report.html_path} ${report.searchText || ''}`);
+    // Metadata lookup is always available without the multi-megabyte index.
+    function catalogSearchMode() {
+      return byId('searchMode')?.value === 'content' ? 'content' : 'metadata';
+    }
+
+    function catalogSearchTerm() {
+      return normalize(byId('search').value.trim());
+    }
+
+    function metadataSearchText(report) {
+      if (typeof report.normalizedMetadataText !== 'string') {
+        report.normalizedMetadataText = normalize(
+          [report.displayTitle, report.title, report.date, report.date_iso, report.slug, report.html_path]
+            .filter(value => typeof value === 'string').join(' ')
+        );
       }
-      return report.normalizedSearchText;
+      return report.normalizedMetadataText;
+    }
+
+    function cachedReportSearchText(report) {
+      if (catalogSearchMode() === 'content' && searchIndexState === 'ready'
+          && typeof report.normalizedSearchText === 'string') {
+        return report.normalizedSearchText;
+      }
+      return metadataSearchText(report);
+    }
+
+    function verifiedSearchDocuments(data) {
+      if (!data || !Array.isArray(data.documents)
+          || (indexData?.schema_version && data.schema_version !== indexData.schema_version)
+          || (data.search_version != null && data.search_version !== '1')
+          || (indexData?.search_version != null && data.search_version !== indexData.search_version)) {
+        throw new Error('Índice textual incompatível.');
+      }
+      const hasHash = data.search_version === '1';
+      const expected = new Map(reports.map(report => [report.slug, report]));
+      const entries = new Map();
+      if (expected.size !== reports.length || data.documents.length !== expected.size) {
+        throw new Error('Cobertura textual incompatível.');
+      }
+      for (const item of data.documents) {
+        const report = expected.get(item?.slug);
+        if (!report || entries.has(item.slug) || typeof item.text !== 'string'
+            || item.date_iso !== report.date_iso || item.json_path !== report.json_path
+            || item.html_path !== report.html_path
+            || (hasHash && (!report.metadata?.hash_conteudo
+                || item.hash_conteudo !== report.metadata.hash_conteudo))) {
+          throw new Error('Identidade textual incompatível.');
+        }
+        entries.set(item.slug, item.text);
+      }
+      return {entries, hasHash};
     }
 
     function ensureSearchIndex() {
@@ -120,29 +165,47 @@ let indexData = null;
       searchIndexState = 'loading';
       searchIndexPromise = fetch('data/search-index.json')
         .then(response => {
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          if (!response.ok) throw new Error('Índice textual indisponível.');
           return response.json();
         })
         .then(data => {
-          const textBySlug = new Map((data.documents || []).map(item => [item.slug, item.text || '']));
+          const {entries, hasHash} = verifiedSearchDocuments(data);
+          // Check the complete publication before installing any detailed text.
+          // Keep only the normalized content, not a second copy of the source.
           reports.forEach(report => {
-            report.normalizedSearchText = normalize(`${report.displayTitle} ${report.title} ${report.date} ${report.html_path} ${textBySlug.get(report.slug) || ''}`);
+            report.normalizedSearchText = normalize(metadataSearchText(report) + ' ' + entries.get(report.slug));
             report.searchText = '';
           });
+          searchIndexHasHash = hasHash;
           searchIndexState = 'ready';
           renderReportCatalog();
         })
-        .catch(error => {
+        .catch(() => {
           searchIndexState = 'error';
-          console.warn('Índice de busca textual indisponível; pesquisa por metadados preservada.', error);
+          searchIndexHasHash = false;
+          console.warn('Índice de busca textual indisponível ou incompatível; pesquisa por metadados preservada.');
           renderReportCatalog();
         });
       return searchIndexPromise;
     }
 
     function handleSearchInput() {
-      if (byId('search').value.trim() && searchIndexState === 'idle') ensureSearchIndex();
+      if (catalogSearchMode() === 'content' && catalogSearchTerm()
+          && reports.length && searchIndexState === 'idle') ensureSearchIndex();
       renderReportCatalog();
+    }
+
+    function handleSearchMode() {
+      const content = catalogSearchMode() === 'content';
+      byId('search').placeholder = content
+        ? 'Pesquisar colunas ou conteúdo indexado'
+        : 'Pesquisar título, data ou relatório';
+      if (content && searchIndexState === 'error') {
+        // Switching back to content explicitly retries a failed request.
+        searchIndexState = 'idle';
+        searchIndexPromise = null;
+      }
+      handleSearchInput();
     }
 
     function browserCatalogStorage() {
@@ -210,7 +273,7 @@ let indexData = null;
     }
 
     function filteredReports() {
-      const term = normalize(byId('search').value);
+      const term = catalogSearchTerm();
       const periodicity = byId('periodicity').value;
       const status = byId('status').value;
       const scope = byId('catalogScope')?.value || 'all';
@@ -466,31 +529,75 @@ let indexData = null;
       return state + stamp;
     }
 
+    function workflowRunAgeLabel(ms) {
+      const minutes = Math.floor(ms / 60000);
+      const hours = Math.floor(minutes / 60);
+      return hours ? hours + 'h ' + (minutes % 60) + 'min' : minutes + 'min';
+    }
+
+    function describeOperationalWorkflow(runs, policy, now = new Date()) {
+      const current = now.getTime();
+      if (!Array.isArray(runs) || !Number.isFinite(current)) return 'Histórico operacional não verificável';
+      const timestamp = value => {
+        if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return null;
+        const parsed = Date.parse(value);
+        return Number.isFinite(parsed) && parsed <= current ? parsed : null;
+      };
+      const operational = runs.filter(run => run && run.head_branch === 'main'
+        && policy.events.includes(run.event));
+      const dated = operational.map(run => ({run, created:timestamp(run.created_at)}));
+      const missingDate = dated.filter(item => item.created === null).length;
+      const ordered = dated.filter(item => item.created !== null).sort((a,b)=>b.created-a.created);
+      if (!ordered.length) return 'Sem execução operacional com data verificável na amostra de até 10 execuções';
+      const latest = ordered[0];
+      const age = current-latest.created;
+      const parts = [describeWorkflowRun(latest.run), 'último registro há ' + workflowRunAgeLabel(age)];
+      if (age > policy.warningHours*3600000) {
+        parts.push('ATENÇÃO: intervalo acima de ' + policy.warningHours + 'h (referência do agendamento: ' + policy.intervalHours + 'h)');
+      }
+      if (missingDate) parts.push('há registro(s) sem horário verificável');
+      const successes = ordered.filter(item => item.run.status === 'completed' && item.run.conclusion === 'success')
+        .map(item=>({updated:timestamp(item.run.updated_at),created:item.created}))
+        .filter(item=>item.updated !== null && item.updated >= item.created)
+        .sort((a,b)=>b.updated-a.updated);
+      if (successes.length) {
+        const successAge = current-successes[0].updated;
+        parts.push('último sucesso verificável há ' + workflowRunAgeLabel(successAge)
+          + (successAge > policy.warningHours*3600000 ? ' (acima do intervalo de atenção)' : ''));
+      } else {
+        parts.push('sem sucesso verificável na amostra consultada');
+      }
+      return parts.join(' · ');
+    }
+
     async function checkWorkflowHealth() {
       const button = byId('workflowCheckButton');
       const result = byId('workflowCheckResult');
       if (!button || !result || button.disabled) return;
       button.disabled = true;
-      result.textContent = 'Consultando a última execução pública de cada automação...';
+      result.textContent = 'Consultando as execuções operacionais públicas de cada automação...';
+      // These thresholds are attention signals, not service guarantees.
+      // Retention's PR audits are not scheduled operational reviews.
       const workflows = [
-        ['Coleta de e-mails', 'email_processor.yml'],
-        ['Retenção', 'scheduled_retention_review.yml']
+        ['Coleta de e-mails', 'email_processor.yml', {intervalHours:1,warningHours:3,events:['schedule','workflow_dispatch','push']}],
+        ['Retenção', 'scheduled_retention_review.yml', {intervalHours:24,warningHours:48,events:['schedule','workflow_dispatch']}]
       ];
+      const now = new Date();
       try {
-        const descriptions = await Promise.all(workflows.map(async ([label, file]) => {
+        const descriptions = await Promise.all(workflows.map(async ([label, file, policy]) => {
           try {
-            const url = 'https://api.github.com/repos/guimig/EmailBackupHub/actions/workflows/' + file + '/runs?per_page=1';
+            const url = 'https://api.github.com/repos/guimig/EmailBackupHub/actions/workflows/' + file + '/runs?branch=main&per_page=10';
             const options = { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' };
             if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') options.signal = AbortSignal.timeout(10000);
             const response = await fetch(url, options);
             if (!response.ok) throw new Error('HTTP ' + response.status);
             const payload = await response.json();
-            return label + ': ' + describeWorkflowRun(payload.workflow_runs?.[0]);
+            return label + ': ' + describeOperationalWorkflow(payload.workflow_runs, policy, now);
           } catch {
             return label + ': estado não verificável (consulte o histórico de execuções)';
           }
         }));
-        result.textContent = descriptions.join(' | ') + '. O sucesso da automação não comprova, sozinho, atualidade ou completude dos relatórios.';
+        result.textContent = descriptions.join(' | ') + '. A amostra considera até 10 execuções; os intervalos são sinais de atenção, não SLA. O sucesso da automação não comprova recebimento, atualidade ou completude dos relatórios.';
       } finally {
         button.disabled = false;
       }
@@ -506,12 +613,23 @@ let indexData = null;
       setText('recurringReports', 'atualizados de ' + counts.recurring + (counts.recurring === 1 ? ' recorrente' : ' recorrentes'));
       setText('unknownFreshnessReports', counts.unknown ? counts.unknown + ' recorrente(s) com atualidade não verificável' : '');
       byId('qualityIssues').textContent = reports.filter(report => !qualitySummary(report).ok).length;
-      const searching = Boolean(byId('search').value.trim());
-      const searchNotice = searching && searchIndexState === 'loading'
-        ? '<tr><td colspan="7">Carregando busca no conteúdo dos relatórios...</td></tr>'
-        : searching && searchIndexState === 'error'
-          ? '<tr><td colspan="7">Pesquisa por conteúdo indisponível; exibindo resultados por título e metadados.</td></tr>'
-          : '';
+      const searchingContent = catalogSearchMode() === 'content' && Boolean(catalogSearchTerm());
+      const pending = searchingContent && searchIndexState !== 'ready';
+      const searchStatus = byId('catalogSearchStatus');
+      const exportButton = byId('exportCsv');
+      if (exportButton) exportButton.disabled = pending;
+      const notice = searchingContent && searchIndexState === 'loading'
+        ? 'Carregando conteúdo indexado; resultados provisórios por título e data.'
+        : searchingContent && searchIndexState === 'error'
+          ? 'Pesquisa por conteúdo indisponível ou incompatível. Selecione título e data para exportar os resultados disponíveis, ou alterne o modo para tentar novamente.'
+          : searchingContent && searchIndexState === 'ready' && !searchIndexHasHash
+            ? 'Índice textual legado: data e caminhos conferidos; revisão na mesma data não verificável.'
+            : '';
+      if (searchStatus) {
+        searchStatus.textContent = notice;
+        searchStatus.hidden = !notice;
+      }
+      const searchNotice = pending ? '<tr><td colspan="7">Resultados por título e data enquanto o conteúdo não está disponível.</td></tr>' : '';
       const emptyNotice = !rows.length && !searchNotice
         ? '<tr><td colspan="7">Nenhum relatório corresponde aos filtros escolhidos.</td></tr>' : '';
       byId('rows').innerHTML = searchNotice + emptyNotice + rows.map(report => {
@@ -952,20 +1070,61 @@ let indexData = null;
       return auditValue(null, `Dado indisponivel: ${reportLabel(slug)}; metrica: ${metric}.`);
     }
 
+    function rapPositionHasIdentity(point) {
+      return typeof point?.date_iso === 'string' && Boolean(point.date_iso)
+        && typeof point?.hash_conteudo === 'string' && Boolean(point.hash_conteudo);
+    }
+
+    function rapPositionMatchesCurrent(doc, point) {
+      const current = {date_iso:doc?.date_iso,hash_conteudo:doc?.metadata?.hash_conteudo};
+      return rapPositionHasIdentity(current) && rapPositionHasIdentity(point)
+        && point.date_iso === current.date_iso && point.hash_conteudo === current.hash_conteudo;
+    }
+
     function rapMetricIssue(metric) {
       const doc = financialReports['restos-a-pagar-rap'];
       const reportMeta = doc?.metrics_meta?.[metric];
       if (reportMeta && reportMeta.status !== 'ok') return reportMeta.reason || 'Metrica de RAP insegura.';
-      if (doc?.metrics && metric in doc.metrics && !reportMeta) return 'Metrica de RAP sem origem auditavel no JSON do relatorio.';
+      if (doc?.metrics && metric in doc.metrics && !(reportMeta?.status === 'ok' && (reportMeta.source || reportMeta.method))) {
+        return 'Metrica de RAP sem origem auditavel no JSON do relatorio.';
+      }
+      // Only the exact source revision can explain the current position.
+      // Older dates and other revisions of the same date are not evidence
+      // about the current totals. Keep their quality in a separate summary.
       const series = doc?.series_data?.series || [];
       for (let index = series.length - 1; index >= 0; index -= 1) {
-        const meta = series[index]?.metrics_meta?.[metric];
+        const point = series[index];
+        if (!rapPositionMatchesCurrent(doc, point)) continue;
+        const meta = point?.metrics_meta?.[metric];
         if (meta && meta.status !== 'ok') return meta.reason || 'Metrica de RAP insegura na serie.';
-        if (series[index]?.metrics && metric in series[index].metrics && !meta) return 'Metrica de RAP sem origem auditavel na serie.';
+        if (point?.metrics && metric in point.metrics && !(meta?.status === 'ok' && (meta.source || meta.method))) {
+          return 'Metrica de RAP sem origem auditavel na serie.';
+        }
+        if (point?.metrics_quality?.ok === false) return 'Qualidade das metricas da posicao atual de RAP nao aprovada.';
       }
       const qualityIssues = doc?.quality?.issues || [];
       if (qualityIssues.some(issue => String(issue).startsWith('rap_metric_'))) return qualityIssues.join(', ');
       return null;
+    }
+
+    function rapHistoryQuality(doc) {
+      const result = {other_positions:0,incomplete_positions:0,unverified_identity_positions:0};
+      const current = {date_iso:doc?.date_iso,hash_conteudo:doc?.metadata?.hash_conteudo};
+      for (const point of doc?.series_data?.series || []) {
+        if (rapPositionMatchesCurrent(doc, point)) continue;
+        if (!rapPositionHasIdentity(current) || !rapPositionHasIdentity(point)) {
+          result.unverified_identity_positions++;
+          continue;
+        }
+        result.other_positions++;
+        const incomplete = point.metrics_quality?.ok === false
+          || ['rap_pago','rap_a_pagar'].some(metric => {
+            const meta = point.metrics_meta?.[metric];
+            return !Number.isFinite(point.metrics?.[metric]) || meta?.status !== 'ok' || !(meta.source || meta.method);
+          });
+        if (incomplete) result.incomplete_positions++;
+      }
+      return result;
     }
 
     function metricFromReport(doc, slug, metric) {
@@ -1653,14 +1812,30 @@ let indexData = null;
           }));
         }
       }
-      const rapIssue = (!isAvailable(values.rapPaid) || !isAvailable(values.rapPayable)) ? (rapMetricIssue('rap_pago') || rapMetricIssue('rap_a_pagar')) : null;
-      if (rapIssue) {
+      const rapDoc = financialReports['restos-a-pagar-rap'];
+      const missingRapMetrics = [
+        ['rap_pago', values.rapPaid], ['rap_a_pagar', values.rapPayable]
+      ].filter(([, value]) => !isAvailable(value));
+      if (rapDoc && missingRapMetrics.length) {
+        const reasons = [...new Set(missingRapMetrics.map(([metric]) => rapMetricIssue(metric)).filter(Boolean))];
         alerts.push(makeAlert({
           level: 'critical',
           type: 'RAP sem metrica confiavel',
           report: reportBySlug('restos-a-pagar-rap'),
-          message: `Nao foi possivel validar os totais de Restos a Pagar. ${rapIssue}`
+          message: 'Nao foi possivel validar os totais da posicao atual de Restos a Pagar. '
+            + (reasons.join(' | ') || 'As metricas indisponiveis exigem evidencia da propria fonte atual.')
         }));
+      }
+      if (rapDoc) {
+        const history = rapHistoryQuality(rapDoc);
+        if (history.incomplete_positions || history.unverified_identity_positions) {
+          alerts.push(makeAlert({
+            level: 'warning',
+            type: 'Qualidade histórica de RAP',
+            report: reportBySlug('restos-a-pagar-rap'),
+            message: `${history.incomplete_positions} de ${history.other_positions} outra(s) posição(ões) identificada(s) de RAP na série têm métricas incompletas ou qualidade não aprovada; ${history.unverified_identity_positions} posição(ões) sem identidade verificável. Este aviso não invalida os totais correntes e não atribui exercício às extrações. Consulte a série do relatório para examinar as posições.`
+          }));
+        }
       }
       if (comparableFinancialPositions(creditDoc, provisions) && isAvailable(values.credit) && isAvailable(values.provisioned) && valueOf(values.provisioned) > 0) {
         const ratioValue = valueOf(values.credit) / valueOf(values.provisioned);
@@ -1693,6 +1868,7 @@ let indexData = null;
     }
 
     function exportCsv() {
+      if (catalogSearchMode() === 'content' && catalogSearchTerm() && searchIndexState !== 'ready') return;
       const header = ['titulo', 'data', 'periodicidade', 'status', 'idade_dias', 'html_path', 'json_path'];
       const lines = [header.join(',')];
       for (const report of filteredReports()) {
@@ -1729,6 +1905,7 @@ let indexData = null;
     }
 
     byId('search').addEventListener('input', handleSearchInput);
+    byId('searchMode')?.addEventListener('change', handleSearchMode);
     byId('periodicity').addEventListener('change', renderReportCatalog);
     byId('exerciseScope')?.addEventListener('change', renderReportCatalog);
     byId('catalogScope').addEventListener('change', renderReportCatalog);

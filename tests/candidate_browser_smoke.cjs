@@ -16,6 +16,7 @@ if(!viewerEntry) throw new Error('Required pilot viewer report unavailable');
 const viewerDoc = JSON.parse(fs.readFileSync(path.join(site,viewerEntry.json_path),'utf8'));
 const expectations = {
   reportCount:index.reports.length,
+  corePresent:fs.existsSync(path.join(site,'data/dashboard-core.json')),
   searchTerm:viewerEntry.slug,
   kpis:{
     budgetBase:summary.reports.provisionamentos?.metrics?.provisionado,
@@ -60,6 +61,10 @@ function browserCheck(expect, mode) {
         await wait(()=>countLinks()===expect.reportCount && Object.keys(expect.kpis).every(id=>normalizeSpace(el(id)?.textContent)===normalizeSpace(money(expect.kpis[id]))),'dashboard');
         qa.catalogComplete=countLinks()===expect.reportCount;
         qa.currentKpisMatch=Object.keys(expect.kpis).every(id=>Number.isFinite(expect.kpis[id]) && normalizeSpace(el(id)?.textContent)===normalizeSpace(money(expect.kpis[id])));
+        qa.initialSearchDoesNotFetchText=requestCount('/data/search-index.json')===0;
+        qa.expectedInitialFinancialPayload=expect.corePresent
+          ? requestCount('/data/dashboard-core.json')===1&&requestCount('/data/dashboard-summary.json')===0
+          : requestCount('/data/dashboard-summary.json')===1;
         qa.overviewStartsWithoutDetails=['provisionamentos','recolhimento-proprio-gru','saldos-de-empenhos-do-exercicio-conta-contabil'].every(s=>requestCount('/data/reports/'+s+'.json')===0);
         for(const [tab,selector,slug] of [
           ['Provision','#provisionCompositionChart .provision-donut','provisionamentos'],
@@ -75,8 +80,19 @@ function browserCheck(expect, mode) {
         const search=el('search');
         search.value=expect.searchTerm;
         search.dispatchEvent(new Event('input',{bubbles:true}));
-        await wait(()=>requestCount('/data/search-index.json')===1 && countLinks()>0 && countLinks()<expect.reportCount && !el('rows').textContent.includes('Carregando busca'),'search');
+        const mode=el('searchMode');
+        await wait(()=>countLinks()>0&&countLinks()<expect.reportCount,'metadata_search');
+        qa.metadataSearchWithoutText=mode.value==='metadata'&&requestCount('/data/search-index.json')===0;
+        mode.value='content';
+        mode.dispatchEvent(new Event('change',{bubbles:true}));
+        await wait(()=>requestCount('/data/search-index.json')===1&&!el('exportCsv').disabled
+          &&countLinks()>0&&countLinks()<expect.reportCount,'content_search');
         qa.searchLoadedOnce=requestCount('/data/search-index.json')===1;
+        mode.value='metadata';
+        mode.dispatchEvent(new Event('change',{bubbles:true}));
+        mode.value='content';
+        mode.dispatchEvent(new Event('change',{bubbles:true}));
+        qa.contentSearchReusesCache=requestCount('/data/search-index.json')===1&&!el('exportCsv').disabled;
         search.value='';
         search.dispatchEvent(new Event('input',{bubbles:true}));
         await wait(()=>countLinks()===expect.reportCount,'clear_search');

@@ -7,10 +7,11 @@ import datetime as dt
 import json
 from pathlib import Path
 import re
+import subprocess
 
 from audit_exercise_series import SLUG, audit as audit_series, scope
 from audit_history_coverage import iso_date, snapshot_location
-from dashboard_summary import compact_series
+from dashboard_summary import build_dashboard_core, compact_series
 from data_generator import build_series
 from exercise_context import series_start_date
 from privacy_redaction import redact_public_value
@@ -49,7 +50,65 @@ def point_identity(point):
     return date, digest[:12]
 
 
-def project(root, target):
+def core_projection(index, summary, projected_summary):
+    before = build_dashboard_core(index, summary)
+    after = build_dashboard_core(index, projected_summary)
+    require(set(before["reports"]) == set(after["reports"]), "core_coverage_mismatch")
+    for slug, old in before["reports"].items():
+        new = after["reports"][slug]
+        if slug != "restos-a-pagar-rap":
+            require(new == old, "current_core_report_changed")
+            continue
+        require({k: v for k, v in old.items() if k != "series_data"} ==
+                {k: v for k, v in new.items() if k != "series_data"}, "rap_current_fields_changed")
+        old_points, new_points = old["series_data"]["series"], new["series_data"]["series"]
+        require(len(new_points) >= len(old_points) and
+                (not old_points or new_points[-len(old_points):] == old_points), "rap_history_changed")
+    return before, after
+
+
+def measure_core(root, index, summary, projected_summary):
+    before, after = core_projection(index, summary, projected_summary)
+    def size(doc):
+        return len(json.dumps(doc, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8"))
+
+    actual_path = root / "data/dashboard-core.json"
+    actual_bytes = None
+    if actual_path.exists() or actual_path.is_symlink():
+        actual, actual_bytes = read(root, "data/dashboard-core.json")
+        require(actual == before, "published_core_mismatch")
+
+    # Values and source evidence pass through stdin only. Never print raw input,
+    # child errors, provenance or financial data.
+    result = subprocess.run(["node", str(root / "tests/horizon_core_equivalence.cjs"), str(root)],
+                            input=json.dumps({"before": before, "after": after}), text=True,
+                            capture_output=True, timeout=90)
+    require(result.returncode == 0, "horizon_core_equivalence_failed")
+    checked = json.loads(result.stdout)
+    require(isinstance(checked, dict) and checked.get("ok") is True and
+            type(checked.get("checks")) is int and checked["checks"] > 0 and
+            type(checked.get("rap_diagnostic_changes")) is int and
+            checked["rap_diagnostic_changes"] == 0, "invalid_core_equivalence_result")
+    keys = {"other_positions", "incomplete_positions", "unverified_identity_positions"}
+    for name in ("rap_history_before", "rap_history_after"):
+        history = checked.get(name)
+        require(isinstance(history, dict) and set(history) == keys and
+                all(type(value) is int and value >= 0 for value in history.values()) and
+                history["incomplete_positions"] <= history["other_positions"],
+                "invalid_rap_history_summary")
+    require(all(checked["rap_history_after"][key] >= checked["rap_history_before"][key]
+                for key in keys), "rap_history_quality_lost")
+    current, proposed = size(before), size(after)
+    return {"published_core_present": actual_bytes is not None, "published_core_bytes": actual_bytes,
+            "core_bytes_before": current, "core_bytes_projected": proposed,
+            "core_bytes_delta": proposed - current, "within_500kb_target": proposed <= 500000,
+            "equivalence_checks": checked["checks"], "rap_diagnostic_changes": checked["rap_diagnostic_changes"],
+            "rap_history_before": checked["rap_history_before"],
+            "rap_history_after": checked["rap_history_after"],
+            "current_financial_results_preserved": True}
+
+
+def project(root, target, *, check_core=False):
     root = Path(root).resolve()
     target = series_start_date(target.isoformat())
     require(audit_series(root)["ok"], "invalid_published_series")
@@ -152,7 +211,7 @@ def project(root, target):
             selected == existing_count + added_count + excluded_count, "selection_count_mismatch")
     require(len(cutoffs) == 1, "mixed_published_cutoffs")
     projected_bytes = byte_size(projected_summary)
-    return {"ok": True, "scope": "read_only_projection_not_deployed",
+    result = {"ok": True, "scope": "read_only_projection_not_deployed",
             "published_cutoff": next(iter(cutoffs)), "candidate_cutoff": target.isoformat(),
             "reports": len(report_stats), "selected": selected,
             "existing_positions_preserved": existing_count, "additional_positions": added_count,
@@ -163,20 +222,24 @@ def project(root, target):
             "summary_bytes_before": summary_bytes, "summary_bytes_projected": projected_bytes,
             "summary_bytes_delta": projected_bytes - summary_bytes,
             "by_report": report_stats, "deployment_authorized": False}
+    if check_core:
+        result["dashboard_core"] = measure_core(root, index, summary, projected_summary)
+    return result
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
     parser.add_argument("--start", default="2024-01-01")
+    parser.add_argument("--check-core", action="store_true", help="also measure core and browser metric equivalence")
     args = parser.parse_args(argv)
     try:
         target = iso_date(args.start)
         require(target is not None, "invalid_target_date")
-        result = project(args.root, target)
+        result = project(args.root, target, check_core=args.check_core)
     except PilotError as error:
         result = {"ok": False, "scope": "read_only_projection_not_deployed", "error": str(error)}
-    except (OSError, ValueError, TypeError, KeyError, AttributeError, RuntimeError, IndexError):
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, RuntimeError, IndexError, subprocess.TimeoutExpired):
         result = {"ok": False, "scope": "read_only_projection_not_deployed", "error": "invalid_or_unreadable_input"}
     print(json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2))
     return 0 if result["ok"] else 1

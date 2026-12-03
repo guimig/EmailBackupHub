@@ -54,6 +54,23 @@ class PublicationContractTests(unittest.TestCase):
         self.assertTrue({"report_identity_mismatch","current_position_missing_from_series",
                          "summary_content_mismatch","search_identity_mismatch"}.issubset(self.codes()))
 
+    def test_versioned_search_rejects_same_date_different_hash_and_missing_version(self):
+        index = json.loads((self.root / "data/index.json").read_text())
+        index["search_version"] = "1"
+        self.write("data/index.json", index)
+        self.assertIn("search_version_mismatch", self.codes())
+        document = {**self.item, "hash_conteudo": self.h, "text": "fixture"}
+        search = {"schema_version": "1.6", "search_version": "1", "documents": [document]}
+        self.write("data/search-index.json", search)
+        self.assertEqual(self.codes(), [])
+        document["hash_conteudo"] = "b" * 64
+        self.write("data/search-index.json", search)
+        self.assertIn("search_source_revision_mismatch", self.codes())
+        document["hash_conteudo"] = self.h
+        document["text"] = None
+        self.write("data/search-index.json", search)
+        self.assertIn("search_source_revision_mismatch", self.codes())
+
     def test_before_horizon_does_not_require_a_series_point(self):
         self.item["date_iso"] = self.doc["date_iso"] = "2025-12-31"
         self.series["series"] = []

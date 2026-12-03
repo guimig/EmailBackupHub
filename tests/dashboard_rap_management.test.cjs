@@ -140,3 +140,62 @@ test('cross-source threshold alerts are replaced by an indicative-scope notice w
   assert.ok(types.includes('Empenhado maior que provisionado'));
   assert.ok(types.includes('Credito disponivel baixo'));
 });
+
+test('RAP current diagnosis ignores other dates and other hashes on the same date',()=>{
+  const good = {status:'ok',source:'totals'};
+  const bad = {status:'unavailable',reason:'historical-only'};
+  const doc={date_iso:'2026-12-02',metadata:{hash_conteudo:'current'},
+    metrics:{rap_pago:10,rap_a_pagar:0},metrics_meta:{rap_pago:good,rap_a_pagar:good},
+    series_data:{series:[
+      {date_iso:'2025-12-31',hash_conteudo:'old',metrics_meta:{rap_a_pagar:bad}},
+      {date_iso:'2026-12-02',hash_conteudo:'other',metrics_meta:{rap_a_pagar:bad}},
+      {date_iso:'2026-12-02',hash_conteudo:'current',metrics:{rap_pago:10,rap_a_pagar:0},metrics_meta:{rap_pago:good,rap_a_pagar:good}}
+    ]}};
+  const {context}=harness('rapPositionHasIdentity','metricFromReport',{
+    financialReports:{'restos-a-pagar-rap':doc}
+  });
+  assert.equal(context.rapMetricIssue('rap_a_pagar'),null);
+  assert.equal(context.rapHistoryQuality(doc).other_positions,2);
+  assert.equal(context.rapHistoryQuality(doc).incomplete_positions,2);
+  doc.series_data.series.at(-1).metrics_meta.rap_a_pagar={status:'unavailable',reason:'current-only'};
+  assert.equal(context.rapMetricIssue('rap_a_pagar'),'current-only');
+  doc.metrics_meta.rap_a_pagar={status:'invalid',reason:'current-report'};
+  assert.equal(context.rapMetricIssue('rap_a_pagar'),'current-report');
+});
+
+test('RAP history keeps zero, distinguishes incomplete and unverified identity, and excludes current',()=>{
+  const good={status:'ok',method:'audited'};
+  const valid={metrics:{rap_pago:0,rap_a_pagar:0},metrics_meta:{rap_pago:good,rap_a_pagar:good}};
+  const doc={date_iso:'2027-01-02',metadata:{hash_conteudo:'current'},series_data:{series:[
+    {...valid,date_iso:'2026-12-31',hash_conteudo:'a'},
+    {...valid,date_iso:'2026-12-31',hash_conteudo:'b',metrics_quality:{ok:false}},
+    {...valid,date_iso:'2027-01-02',hash_conteudo:'current'},
+    {...valid,date_iso:'2027-01-02'},
+    {...valid,date_iso:'2026-12-30',hash_conteudo:'c',metrics_meta:{rap_pago:good,rap_a_pagar:{status:'ok'}}}
+  ]}};
+  const {context}=harness('rapPositionHasIdentity','metricFromReport',{financialReports:{}});
+  assert.deepEqual({...context.rapHistoryQuality(doc)},{other_positions:3,incomplete_positions:2,unverified_identity_positions:1});
+  delete doc.metadata.hash_conteudo;
+  assert.deepEqual({...context.rapHistoryQuality(doc)},{other_positions:0,incomplete_positions:0,unverified_identity_positions:5});
+});
+
+test('RAP history warning is separate and missing-current alert only diagnoses missing metrics',()=>{
+  const doc={};
+  const requested=[];
+  const {context}=harness('comparableFinancialPositions','alertHtml',{
+    window:{},financialReports:{'restos-a-pagar-rap':doc},
+    reportBySlug:()=>null,
+    rapMetricIssue:metric=>{requested.push(metric);return metric+' atual';},
+    rapHistoryQuality:()=>({other_positions:5,incomplete_positions:2,unverified_identity_positions:1})
+  });
+  const values={rapPaid:{value:100},rapPayable:{value:0},rapTotal:{value:100}};
+  let alerts=Array.from(context.financialAlerts(values));
+  assert.deepEqual(requested,[]);
+  assert.ok(alerts.some(a=>a.type==='Qualidade histórica de RAP'&&a.level==='warning'));
+  assert.ok(!alerts.some(a=>a.type==='RAP sem metrica confiavel'));
+  values.rapPayable={value:null};
+  alerts=Array.from(context.financialAlerts(values));
+  assert.deepEqual(requested,['rap_a_pagar']);
+  assert.match(alerts.find(a=>a.type==='RAP sem metrica confiavel').message,/rap_a_pagar atual/);
+  assert.ok(alerts.some(a=>a.type==='Qualidade histórica de RAP'));
+});

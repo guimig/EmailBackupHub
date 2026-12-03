@@ -7,18 +7,22 @@ technical pilot, not approval to publish or a general personal-data guarantee.
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import html
 import json
 import re
 import shutil
 import subprocess
+import tarfile
 import tempfile
 from pathlib import Path
 from urllib.parse import quote
 
+from dashboard_summary import build_dashboard_core
 from privacy_audit import audit_tree
 from privacy_redaction import identifier_counts, mask_personal_identifiers, redact_public_value
+from storage_inventory import category
 
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 HEX = re.compile(r"[a-f0-9]{64}\Z")
@@ -182,9 +186,29 @@ def prepare_candidate(root, destination):
     if summary.get("summary_version") != "1" or summary.get("generated_at") != index["generated_at"]:
         raise ValueError("Dashboard summary and catalog versions disagree")
     search = read_json(root, "data/search-index.json")
-    search_entries = {doc.get("slug"): doc for doc in search.get("documents") or []}
-    if set(search_entries) != {r["slug"] for r in index["reports"]}:
+    search_version = search.get("search_version")
+    if (search.get("schema_version") != index.get("schema_version")
+            or search_version not in (None, "1")
+            or index.get("search_version") not in (None, "1")
+            or (index.get("search_version") is not None
+                and search_version != index.get("search_version"))):
+        raise ValueError("Search index version disagrees with catalog")
+    search_docs = search.get("documents")
+    if not isinstance(search_docs, list) or any(not isinstance(item, dict) or
+            not isinstance(item.get("slug"), str) or not isinstance(item.get("text"), str)
+            for item in search_docs):
+        raise ValueError("Invalid search document")
+    search_entries = {doc["slug"]: doc for doc in search_docs}
+    if len(search_entries) != len(search_docs) or set(search_entries) != {r["slug"] for r in index["reports"]}:
         raise ValueError("Search index and report catalog coverage disagree")
+    # A legacy checkout may not yet contain the optional core. Do not invent
+    # evidence of its publication; otherwise verify the exact source projection.
+    core_path = checked_path(root, "data/dashboard-core.json")
+    core = None
+    if core_path.exists():
+        core = read_json(root, "data/dashboard-core.json")
+        if core != build_dashboard_core(index, summary):
+            raise ValueError("Dashboard core disagrees with source projection")
 
     for name in ENTRY:
         write_bytes(destination, name, checked_path(root, name).read_bytes())
@@ -227,7 +251,9 @@ def prepare_candidate(root, destination):
         if compact.get("date_iso") != doc.get("date_iso") or (compact.get("metadata") or {}).get("hash_conteudo") != expected:
             raise ValueError("Compact and detailed report versions disagree")
         search_doc = search_entries[slug]
-        if search_doc.get("date_iso") != doc.get("date_iso") or search_doc.get("json_path") != json_path or search_doc.get("html_path") != source:
+        if (search_doc.get("date_iso") != doc.get("date_iso")
+                or search_doc.get("json_path") != json_path or search_doc.get("html_path") != source
+                or (search_version == "1" and search_doc.get("hash_conteudo") != expected)):
             raise ValueError("Search entry and current report versions disagree")
 
         clean = redact_json(doc)
@@ -249,6 +275,11 @@ def prepare_candidate(root, destination):
 
     for relative in SHARED_DATA:
         write_json(destination, relative, redact_json(read_json(root, relative)))
+    if core is not None:
+        candidate_core = build_dashboard_core(published_index, read_json(destination, "data/dashboard-summary.json"))
+        if candidate_core != redact_json(core):
+            raise ValueError("Redacted core disagrees with candidate projection")
+        write_json(destination, "data/dashboard-core.json", candidate_core)
     write_json(destination, "data/index.json", published_index)
     write_bytes(destination, "relatorios.html", current_catalog_html(published_index).encode("utf-8"))
     write_bytes(destination, ".nojekyll", b"")
@@ -267,6 +298,8 @@ def prepare_candidate(root, destination):
         "recognized_identifier_occurrences": audit["occurrences"],
         "files_with_recognized_identifiers": audit["files_with_findings"],
         "unreadable_files": audit["unreadable_files"],
+        "dashboard_core_verified": core is not None,
+        "search_source_hashes_verified": search_version == "1",
         "historical_snapshot_files": 0,
         "archive_history_count": published_index["archive_history_count"],
         "catalog_links_omitted_by_design": True,
@@ -282,6 +315,65 @@ def prepare_candidate(root, destination):
         result["fits_planning_budget"] and not result["files_with_recognized_identifiers"] and not result["unreadable_files"]
     )
     return result
+
+
+class ByteCounter:
+    """A write-only sink: measure the stream, never retain the package."""
+    def __init__(self, downstream=None):
+        self.downstream = downstream
+        self.bytes = 0
+
+    def write(self, data):
+        if self.downstream is not None:
+            self.downstream.write(data)
+        self.bytes += len(data)
+        return len(data)
+
+    def flush(self):
+        if self.downstream is not None:
+            self.downstream.flush()
+
+
+def package_footprint(site):
+    """Simulate a deterministic tar/gzip of the disposable site, not Pages ZIP."""
+    site = Path(site).resolve()
+    if not site.is_dir():
+        raise ValueError("Candidate directory missing")
+    entries = []
+    groups = {}
+    for path in sorted(site.rglob("*")):
+        if path.is_symlink() or not path.resolve().is_relative_to(site):
+            raise ValueError("Unsafe candidate entry")
+        if path.is_dir():
+            continue
+        if not path.is_file():
+            raise ValueError("Unsupported candidate entry")
+        relative = path.relative_to(site).as_posix()
+        size = path.stat().st_size
+        bucket = groups.setdefault(category(relative), {"files": 0, "bytes": 0})
+        bucket["files"] += 1
+        bucket["bytes"] += size
+        entries.append((path, relative, size))
+    compressed = ByteCounter()
+    with gzip.GzipFile(filename="", mode="wb", fileobj=compressed, mtime=0, compresslevel=6) as stream:
+        raw_tar = ByteCounter(stream)
+        with tarfile.open(fileobj=raw_tar, mode="w|", format=tarfile.PAX_FORMAT) as archive:
+            for path, relative, size in entries:
+                header = tarfile.TarInfo(relative)
+                header.size = size
+                header.mode = 0o644
+                with path.open("rb") as content:
+                    archive.addfile(header, content)
+    return {
+        "scope": "discarded_tar_gzip_simulation_not_pages_artifact",
+        "files": len(entries),
+        "file_bytes": sum(size for _, _, size in entries),
+        "tar_bytes": raw_tar.bytes,
+        "gzip_bytes": compressed.bytes,
+        "gzip_level": 6,
+        "groups": groups,
+        "package_persisted": False,
+    }
 
 
 def browser_audit(site):
@@ -305,6 +397,7 @@ def main():
     parser.add_argument("--source-patterns", action="store_true")
     parser.add_argument("--report", type=Path)
     parser.add_argument("--browser-check", action="store_true")
+    parser.add_argument("--measure-package", action="store_true")
     args = parser.parse_args()
     if args.source_patterns:
         print("\n".join(source_patterns(args.root)))
@@ -314,6 +407,11 @@ def main():
         with tempfile.TemporaryDirectory(prefix="emailbackuphub-candidate-") as temp:
             site = Path(temp) / "site"
             result = prepare_candidate(args.root, site)
+            if args.measure_package and result["technical_gate_passed"]:
+                footprint = package_footprint(site)
+                if footprint["files"] != result["files"] or footprint["file_bytes"] != result["bytes"]:
+                    raise ValueError("Candidate footprint changed")
+                result["package_footprint"] = footprint
             if args.browser_check and result["technical_gate_passed"]:
                 result["browser"] = browser_audit(site)
                 result["technical_gate_passed"] = result["browser"]["passed"]

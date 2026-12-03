@@ -18,7 +18,7 @@ function main(){
  if(!same(expected,Object.keys(core.reports).sort()))throw Error('coverage');
  const ctx=vm.createContext({window:{},EmailBackupHub:{reportDefinition:()=>({})}});
  vm.runInContext(source.slice(0,cut)+`
- globalThis.api={set:docs=>{financialReports=docs;},metricValue,latestSeriesMetric,rapMetricIssue,totalValue,gruBreakdown};
+ globalThis.api={set:docs=>{financialReports=docs;},metricValue,latestSeriesMetric,rapMetricIssue,rapHistoryQuality,totalValue,gruBreakdown};
  `,ctx);
  const api=ctx.api;
  let checks=1;
@@ -50,6 +50,10 @@ function main(){
   for(const column of ['last',...(old.columns||[])])compare(()=>api.totalValue(slug,column));
  }
  compare(()=>api.gruBreakdown());
+ const fullRap=api.rapHistoryQuality(full.reports['restos-a-pagar-rap']);
+ const coreRap=api.rapHistoryQuality(core.reports['restos-a-pagar-rap']);
+ if(!same(fullRap,coreRap))throw Error('rap_history_quality');
+ checks++;
  return {ok:true,checks};
 }
 try{console.log(JSON.stringify(main()));}catch{console.log(JSON.stringify({ok:false}));process.exitCode=1;}

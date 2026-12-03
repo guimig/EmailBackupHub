@@ -29,6 +29,7 @@ jobs:
             /tests/candidate_browser_smoke.cjs
             /data/index.json
             /data/dashboard-summary.json
+            /data/dashboard-core.json
             /data/report-definitions.json
             /data/search-index.json
             /data/reports/
@@ -45,7 +46,7 @@ jobs:
           python publication_candidate.py --source-patterns > "$RUNNER_TEMP/current-source-patterns.txt"
           git sparse-checkout add --stdin < "$RUNNER_TEMP/current-source-patterns.txt"
       - name: Build and audit temporary candidate (never upload site contents)
-        run: python publication_candidate.py --browser-check --report "$RUNNER_TEMP/candidate-result.json"
+        run: python publication_candidate.py --browser-check --measure-package --report "$RUNNER_TEMP/candidate-result.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
