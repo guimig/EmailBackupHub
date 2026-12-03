@@ -1,0 +1,36 @@
+name: Operational Data Contract
+
+on:
+  pull_request:
+    paths:
+      - 'publication_contract.py'
+      - 'dashboard_summary.py'
+      - 'validate_data.py'
+      - 'tests/test_publication_contract.py'
+      - '.github/workflows/publication_contract.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            publication_contract.py
+            dashboard_summary.py
+            tests/test_publication_contract.py
+            data/index.json
+            data/dashboard-summary.json
+            data/search-index.json
+            data/reports/
+            data/series/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -p test_publication_contract.py
+      - run: python publication_contract.py --skip-source-files

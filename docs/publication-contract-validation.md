@@ -1,0 +1,7 @@
+# C2/C3 — Contrato relacional da publicação
+
+O índice de 02/12/2026 (4bc1b984) tem 22 slugs únicos; resumo tem os mesmos 22, versão conjunta e identidade de data/hash coincidente. Busca tem 22 documentos com mesma identidade de catálogo. Uma série (Stricto Sensu) é vazia porque a posição anterior a 2026 está fora do horizonte, não porque valor é zero.
+
+Nova validação somente leitura: caminhos canônicos por slug, rejeição de symlinks, travessia, caminhos absolutos/externos ou codificados, dados atuais com identidade consistente, série com escopo explícito e posição atual quando estiver dentro do horizonte, resumo exatamente derivável do relatório e série, cobertura e identidade da busca. Geração do índice e resumo coincide; busca pode ter carimbo independente. A auditoria não lê nem publica conteúdo nos logs, retorna apenas códigos e ordinais de catálogo. O validador estrito de produção passa a exigir o contrato e existência dos HTMLs; CI dedicada testa todos os JSONs reais da revisão sem copiar o acervo HTML ou publicar artefatos. Não verifica hash dos bytes de HTML nesta etapa, não impõe exercício nem competência e não bloqueia divergência financeira não homologada. Não exclui arquivos fora do índice ou altera cálculos.
+
+Homologação: CI geral, auditoria dos JSONs reais e posterior coleta/rebuild estritos. Se legado não atender ao contrato, não relaxar silenciosamente: investigar código de erro antes de merge. D5 (viewer) e C4 (proteção contra desaparecimento de tipos) são incrementos separados. Reversão por revert do código.
