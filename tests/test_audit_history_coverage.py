@@ -87,6 +87,22 @@ class HistoryCoverageTest(unittest.TestCase):
             self.assertEqual(main(["--root", str(self.root), "--before", "20260230"]), 2)
         self.assertEqual(json.loads(out.getvalue()), {"ok": False, "errors": {"invalid_input": 1}})
 
+    def test_all_selected_includes_current_and_detects_missing_files(self):
+        self.snapshot("2025-12-31", "a", "Saldo", [])
+        self.snapshot("2026-12-02", "b", "Saldo", ["013/2025"])
+        self.snapshot("2027-01-02", "c", "Saldo", [], write=False)
+        self.inputs()
+        result = audit_history(self.root, None)
+        self.assertEqual(result["scope"], "all_selected")
+        self.assertIsNone(result["before_extraction_date"])
+        self.assertEqual(result["historical"]["selected"], 3)
+        self.assertEqual(result["historical"]["audited"], 2)
+        self.assertEqual(result["errors"], {"unreadable_historical_snapshot": 1})
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(main(["--root", str(self.root), "--all-selected"]), 1)
+        self.assertEqual(json.loads(out.getvalue())["scope"], "all_selected")
+
     def test_snapshot_symlink_is_rejected(self):
         self.snapshot("2025-12-31", "a", "Saldo", [])
         path = self.root / next(iter(self.cache.values()))["snapshot_path"]

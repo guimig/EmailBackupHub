@@ -1,0 +1,58 @@
+name: History and Coverage Audit
+
+on:
+  pull_request:
+    paths:
+      - 'audit_history_coverage.py'
+      - 'audit_exercise_series.py'
+      - 'audit_catalog_coverage.py'
+      - 'exercise_context.py'
+      - 'report_definitions.py'
+      - 'tests/test_audit_history_coverage.py'
+      - 'tests/test_audit_exercise_series.py'
+      - 'tests/test_audit_catalog_coverage.py'
+      - '.github/workflows/history_coverage_audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            audit_history_coverage.py
+            audit_exercise_series.py
+            audit_catalog_coverage.py
+            exercise_context.py
+            report_definitions.py
+            tests/test_audit_history_coverage.py
+            tests/test_audit_exercise_series.py
+            tests/test_audit_catalog_coverage.py
+            data/index.json
+            data/retention-plan.json
+            data/cache-index.json
+            data/series/
+            data/snapshots/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Synthetic audit tests
+        run: |
+          python -m unittest discover -s tests -p 'test_audit_*.py'
+      - name: Catalog coverage (warnings are informational)
+        run: python audit_catalog_coverage.py
+      - name: Historical extraction coverage
+        run: python audit_history_coverage.py --before 2026-01-01
+      - name: Verify every selected snapshot
+        if: success() || failure()
+        run: python audit_history_coverage.py --all-selected
+      - name: Published exercise series
+        if: success() || failure()
+        run: python audit_exercise_series.py

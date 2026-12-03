@@ -124,3 +124,25 @@ test('conflicting, nonnumeric or unsupported evidence never becomes a confirmed 
   }
   assert.equal(Exercise.reference(null).status,'unconfirmed');
 });
+
+
+test('date evidence identifies filename fallback without confirming generation', () => {
+  const report = {date:'02/12/2026',date_iso:'2026-12-02',
+    html_path:'emails/novo/novo_02-12-2026.html',quality:{warnings:['date_from_filename']}};
+  const result = Exercise.dateEvidence(report);
+  assert.equal(result.status,'filename');
+  assert.match(result.label,/não comprova geração/);
+  assert.equal(Exercise.dateEvidence({...report,html_path:'novo.html'}).status,'filename_unverified');
+  assert.equal(Exercise.dateEvidence({...report,html_path:'emails/novo/novo_01-12-2026.html'}).status,'inconsistent');
+});
+
+test('date evidence does not manufacture certainty from legacy or invalid metadata', () => {
+  const base = {date_iso:'2026-12-02',date:'02/12/2026'};
+  assert.equal(Exercise.dateEvidence(base).status,'unconfirmed');
+  assert.equal(Exercise.dateEvidence({...base,quality:{issues:['date_from_mtime']}}).status,'mtime');
+  assert.equal(Exercise.dateEvidence({...base,quality:{warnings:['date_from_filename','date_from_mtime']}}).status,'inconsistent');
+  assert.equal(Exercise.dateEvidence({...base,date_iso:'2026-02-31'}).status,'inconsistent');
+  assert.equal(Exercise.dateEvidence({...base,date:'01/12/2026'}).status,'inconsistent');
+  assert.equal(Exercise.dateEvidence(null).status,'unavailable');
+  assert.equal(Exercise.dateEvidence({date:'02/12/2026'}).status,'unconfirmed');
+});

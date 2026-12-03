@@ -88,9 +88,11 @@ class FinancialChangeDetectionTests(unittest.TestCase):
             ) as recorded:
                 first = email_processor.process_message(message, "1", return_detail=True)
                 self.assertEqual(first["status"], "processed")
+                self.assertEqual(first["storage_outcome"], "created")
                 path = Path(first["html_path"])
                 old_time = path.stat().st_mtime_ns
-                email_processor.process_message(message, "2", return_detail=True)
+                identical = email_processor.process_message(message, "2", return_detail=True)
+                self.assertEqual(identical["storage_outcome"], "identical")
                 self.assertEqual(path.stat().st_mtime_ns, old_time)
                 self.assertEqual(recorded.call_count, 1)
                 changed = EmailMessage()
@@ -98,7 +100,8 @@ class FinancialChangeDetectionTests(unittest.TestCase):
                 changed["From"] = message["From"]
                 changed["Date"] = message["Date"]
                 changed.set_content("Saldo: R$ 1,01")
-                email_processor.process_message(changed, "3", return_detail=True)
+                replaced = email_processor.process_message(changed, "3", return_detail=True)
+                self.assertEqual(replaced["storage_outcome"], "replaced_same_filename")
                 self.assertIn("1,01", path.read_text(encoding="utf-8"))
                 self.assertEqual(recorded.call_count, 2)
 

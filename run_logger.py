@@ -4,6 +4,7 @@ import re
 import time
 from pathlib import Path
 from privacy_redaction import redact_public_value
+from report_storage import STORAGE_OUTCOMES
 
 from config import (
     LOG_MAX_EMAIL_ENTRIES,
@@ -69,6 +70,8 @@ def safe_email_entry(item):
         "subject": mask_text(item.get("subject")),
         "sender": mask_text(item.get("sender")),
     }
+    if item.get("status") == "processed" and item.get("storage_outcome") in STORAGE_OUTCOMES:
+        entry["storage_outcome"] = item["storage_outcome"]
     return redact_public_value({key: value for key, value in entry.items() if value not in (None, "", [])})
 
 def trim_list(value, limit=LOG_MAX_LIST_ITEMS):
