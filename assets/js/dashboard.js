@@ -13,6 +13,7 @@ let indexData = null;
     let catalogMissing = [];
     let searchIndexState = 'idle';
     let searchIndexPromise = null;
+    let searchIndexHasHash = false;
     let lastFreshnessDay = null;
     let lastManagementValues = null;
     const renderedDetailViews = new Set();
@@ -96,7 +97,7 @@ let indexData = null;
       reports = (indexData.reports || []).map(report => ({ ...report, displayTitle: friendlyTitle(report), searchText: '' }));
       initializeCatalog();
       populateFilters();
-      renderReportCatalog();
+      handleSearchInput();
       // Os indicadores nao bloqueiam a listagem e nao sao recalculados durante a pesquisa.
       loadFinancialReports().then(renderFinancialSummary).catch(error => {
         const notice = byId('financePanelDate');
@@ -105,14 +106,58 @@ let indexData = null;
       });
     }
 
-    // Normalize the complete metadata/content haystack once per version.
-    // The full index is several MB; do not normalize it on every keystroke
-    // or retain both the original and normalized full-text strings.
-    function cachedReportSearchText(report) {
-      if (typeof report.normalizedSearchText !== 'string') {
-        report.normalizedSearchText = normalize(`${report.displayTitle} ${report.title} ${report.date} ${report.html_path} ${report.searchText || ''}`);
+    // Metadata lookup is always available without the multi-megabyte index.
+    function catalogSearchMode() {
+      return byId('searchMode')?.value === 'content' ? 'content' : 'metadata';
+    }
+
+    function catalogSearchTerm() {
+      return normalize(byId('search').value.trim());
+    }
+
+    function metadataSearchText(report) {
+      if (typeof report.normalizedMetadataText !== 'string') {
+        report.normalizedMetadataText = normalize(
+          [report.displayTitle, report.title, report.date, report.date_iso, report.slug, report.html_path]
+            .filter(value => typeof value === 'string').join(' ')
+        );
       }
-      return report.normalizedSearchText;
+      return report.normalizedMetadataText;
+    }
+
+    function cachedReportSearchText(report) {
+      if (catalogSearchMode() === 'content' && searchIndexState === 'ready'
+          && typeof report.normalizedSearchText === 'string') {
+        return report.normalizedSearchText;
+      }
+      return metadataSearchText(report);
+    }
+
+    function verifiedSearchDocuments(data) {
+      if (!data || !Array.isArray(data.documents)
+          || (indexData?.schema_version && data.schema_version !== indexData.schema_version)
+          || (data.search_version != null && data.search_version !== '1')
+          || (indexData?.search_version != null && data.search_version !== indexData.search_version)) {
+        throw new Error('Índice textual incompatível.');
+      }
+      const hasHash = data.search_version === '1';
+      const expected = new Map(reports.map(report => [report.slug, report]));
+      const entries = new Map();
+      if (expected.size !== reports.length || data.documents.length !== expected.size) {
+        throw new Error('Cobertura textual incompatível.');
+      }
+      for (const item of data.documents) {
+        const report = expected.get(item?.slug);
+        if (!report || entries.has(item.slug) || typeof item.text !== 'string'
+            || item.date_iso !== report.date_iso || item.json_path !== report.json_path
+            || item.html_path !== report.html_path
+            || (hasHash && (!report.metadata?.hash_conteudo
+                || item.hash_conteudo !== report.metadata.hash_conteudo))) {
+          throw new Error('Identidade textual incompatível.');
+        }
+        entries.set(item.slug, item.text);
+      }
+      return {entries, hasHash};
     }
 
     function ensureSearchIndex() {
@@ -120,29 +165,47 @@ let indexData = null;
       searchIndexState = 'loading';
       searchIndexPromise = fetch('data/search-index.json')
         .then(response => {
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          if (!response.ok) throw new Error('Índice textual indisponível.');
           return response.json();
         })
         .then(data => {
-          const textBySlug = new Map((data.documents || []).map(item => [item.slug, item.text || '']));
+          const {entries, hasHash} = verifiedSearchDocuments(data);
+          // Check the complete publication before installing any detailed text.
+          // Keep only the normalized content, not a second copy of the source.
           reports.forEach(report => {
-            report.normalizedSearchText = normalize(`${report.displayTitle} ${report.title} ${report.date} ${report.html_path} ${textBySlug.get(report.slug) || ''}`);
+            report.normalizedSearchText = normalize(metadataSearchText(report) + ' ' + entries.get(report.slug));
             report.searchText = '';
           });
+          searchIndexHasHash = hasHash;
           searchIndexState = 'ready';
           renderReportCatalog();
         })
-        .catch(error => {
+        .catch(() => {
           searchIndexState = 'error';
-          console.warn('Índice de busca textual indisponível; pesquisa por metadados preservada.', error);
+          searchIndexHasHash = false;
+          console.warn('Índice de busca textual indisponível ou incompatível; pesquisa por metadados preservada.');
           renderReportCatalog();
         });
       return searchIndexPromise;
     }
 
     function handleSearchInput() {
-      if (byId('search').value.trim() && searchIndexState === 'idle') ensureSearchIndex();
+      if (catalogSearchMode() === 'content' && catalogSearchTerm()
+          && reports.length && searchIndexState === 'idle') ensureSearchIndex();
       renderReportCatalog();
+    }
+
+    function handleSearchMode() {
+      const content = catalogSearchMode() === 'content';
+      byId('search').placeholder = content
+        ? 'Pesquisar colunas ou conteúdo indexado'
+        : 'Pesquisar título, data ou relatório';
+      if (content && searchIndexState === 'error') {
+        // Switching back to content explicitly retries a failed request.
+        searchIndexState = 'idle';
+        searchIndexPromise = null;
+      }
+      handleSearchInput();
     }
 
     function browserCatalogStorage() {
@@ -210,7 +273,7 @@ let indexData = null;
     }
 
     function filteredReports() {
-      const term = normalize(byId('search').value);
+      const term = catalogSearchTerm();
       const periodicity = byId('periodicity').value;
       const status = byId('status').value;
       const scope = byId('catalogScope')?.value || 'all';
@@ -506,12 +569,23 @@ let indexData = null;
       setText('recurringReports', 'atualizados de ' + counts.recurring + (counts.recurring === 1 ? ' recorrente' : ' recorrentes'));
       setText('unknownFreshnessReports', counts.unknown ? counts.unknown + ' recorrente(s) com atualidade não verificável' : '');
       byId('qualityIssues').textContent = reports.filter(report => !qualitySummary(report).ok).length;
-      const searching = Boolean(byId('search').value.trim());
-      const searchNotice = searching && searchIndexState === 'loading'
-        ? '<tr><td colspan="7">Carregando busca no conteúdo dos relatórios...</td></tr>'
-        : searching && searchIndexState === 'error'
-          ? '<tr><td colspan="7">Pesquisa por conteúdo indisponível; exibindo resultados por título e metadados.</td></tr>'
-          : '';
+      const searchingContent = catalogSearchMode() === 'content' && Boolean(catalogSearchTerm());
+      const pending = searchingContent && searchIndexState !== 'ready';
+      const searchStatus = byId('catalogSearchStatus');
+      const exportButton = byId('exportCsv');
+      if (exportButton) exportButton.disabled = pending;
+      const notice = searchingContent && searchIndexState === 'loading'
+        ? 'Carregando conteúdo indexado; resultados provisórios por título e data.'
+        : searchingContent && searchIndexState === 'error'
+          ? 'Pesquisa por conteúdo indisponível ou incompatível. Selecione título e data para exportar os resultados disponíveis, ou alterne o modo para tentar novamente.'
+          : searchingContent && searchIndexState === 'ready' && !searchIndexHasHash
+            ? 'Índice textual legado: data e caminhos conferidos; revisão na mesma data não verificável.'
+            : '';
+      if (searchStatus) {
+        searchStatus.textContent = notice;
+        searchStatus.hidden = !notice;
+      }
+      const searchNotice = pending ? '<tr><td colspan="7">Resultados por título e data enquanto o conteúdo não está disponível.</td></tr>' : '';
       const emptyNotice = !rows.length && !searchNotice
         ? '<tr><td colspan="7">Nenhum relatório corresponde aos filtros escolhidos.</td></tr>' : '';
       byId('rows').innerHTML = searchNotice + emptyNotice + rows.map(report => {
@@ -1693,6 +1767,7 @@ let indexData = null;
     }
 
     function exportCsv() {
+      if (catalogSearchMode() === 'content' && catalogSearchTerm() && searchIndexState !== 'ready') return;
       const header = ['titulo', 'data', 'periodicidade', 'status', 'idade_dias', 'html_path', 'json_path'];
       const lines = [header.join(',')];
       for (const report of filteredReports()) {
@@ -1729,6 +1804,7 @@ let indexData = null;
     }
 
     byId('search').addEventListener('input', handleSearchInput);
+    byId('searchMode')?.addEventListener('change', handleSearchMode);
     byId('periodicity').addEventListener('change', renderReportCatalog);
     byId('exerciseScope')?.addEventListener('change', renderReportCatalog);
     byId('catalogScope').addEventListener('change', renderReportCatalog);

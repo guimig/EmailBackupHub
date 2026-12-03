@@ -228,7 +228,28 @@
         '.dashboard-charts--overview .financial-chart-link, .dashboard-charts--overview .rap-composition-link'
       )].every(link => link.textContent.trim() === 'Ver relatório ↗');
       qa.catalogStillUsable = document.querySelectorAll('#rows [data-favorite-report]').length === 7
-        && !!el('search') && !!el('catalogScope') && !!el('exportCsv');
+        && !!el('search') && !!el('catalogScope') && !!el('exportCsv') && !!el('searchMode');
+      const searchCount=()=> (window.__dashboardFetchCalls||[]).filter(url=>
+        new URL(url,location.href).pathname.endsWith('/data/search-index.json')).length;
+      const search=el('search'), mode=el('searchMode');
+      search.value='provisionamentos'; search.dispatchEvent(new Event('input'));
+      qa.metadataSearchDoesNotFetchContent=mode.value==='metadata' && searchCount()===0
+        && document.querySelectorAll('#rows [data-favorite-report]').length===1;
+      search.value='palavra exclusiva'; search.dispatchEvent(new Event('input'));
+      qa.metadataDoesNotMatchContentOnly=searchCount()===0
+        && document.querySelectorAll('#rows [data-favorite-report]').length===0;
+      mode.value='content';mode.dispatchEvent(new Event('change'));
+      await waitFor(()=>document.querySelectorAll('#rows [data-favorite-report]').length===1,'pesquisa no conteúdo');
+      qa.explicitContentSearchOnce=searchCount()===1 && !el('exportCsv').disabled;
+      mode.value='metadata';mode.dispatchEvent(new Event('change'));
+      qa.metadataScopeRestored=searchCount()===1
+        && document.querySelectorAll('#rows [data-favorite-report]').length===0;
+      mode.value='content';mode.dispatchEvent(new Event('change'));
+      qa.cachedContentSearch=searchCount()===1
+        && document.querySelectorAll('#rows [data-favorite-report]').length===1;
+      mode.value='metadata';mode.dispatchEvent(new Event('change'));
+      search.value='';search.dispatchEvent(new Event('input'));
+      qa.catalogSearchNoHorizontalOverflow=document.documentElement.scrollWidth<=window.innerWidth+4;
 
       document.documentElement.dataset.dashboardQa = encodeURIComponent(JSON.stringify(qa));
     } catch (error) {

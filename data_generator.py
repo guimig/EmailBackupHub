@@ -943,7 +943,7 @@ def generate_data_files():
         report_json_path = REPORTS_DIR / f"{slug}.json"
         write_json(report_json_path, latest_report_doc)
         json_files.append(rel_path(report_json_path))
-        search_documents.append({"slug": slug, "title": latest_report_doc["title"], "date": latest_report_doc["date"], "date_iso": latest_report_doc["date_iso"], "html_path": latest_report_doc["html_path"], "json_path": f"data/reports/{slug}.json", "text": build_search_text(latest_report_doc)})
+        search_documents.append({"slug": slug, "title": latest_report_doc["title"], "date": latest_report_doc["date"], "date_iso": latest_report_doc["date_iso"], "html_path": latest_report_doc["html_path"], "json_path": f"data/reports/{slug}.json", "hash_conteudo": latest_report_doc["metadata"]["hash_conteudo"], "text": build_search_text(latest_report_doc)})
         snapshots = []
         for item in retained_paths:
             path = item["path"]
@@ -986,7 +986,7 @@ def generate_data_files():
     cache_index_path = CACHE_INDEX_PATH
     retention_plan_path = RETENTION_PLAN_PATH
     report_definitions_path = write_report_definitions(now)
-    index_payload = {"schema_version": SCHEMA_VERSION, "generated_at": now.isoformat(), "api": {"reports": "data/reports/<slug>.json", "snapshots": "data/snapshots/<slug>/<date>-<hash>.json", "series": "data/series/<slug>.json", "search": "data/search-index.json", "definitions": "data/report-definitions.json"}, "reports": reports, "history_count": history_count}
+    index_payload = {"schema_version": SCHEMA_VERSION, "search_version": "1", "generated_at": now.isoformat(), "api": {"reports": "data/reports/<slug>.json", "snapshots": "data/snapshots/<slug>/<date>-<hash>.json", "series": "data/series/<slug>.json", "search": "data/search-index.json", "definitions": "data/report-definitions.json"}, "reports": reports, "history_count": history_count}
     summary_payload = {
         "schema_version": SCHEMA_VERSION,
         "summary_version": SUMMARY_VERSION,
@@ -1003,7 +1003,7 @@ def generate_data_files():
     summary_payload["generated_at"] = published_at
     write_json(index_path, index_payload)
     write_json(search_index_path, preserve_generated_at_if_unchanged(search_index_path, {
-        "schema_version": SCHEMA_VERSION, "generated_at": now.isoformat(), "documents": search_documents,
+        "schema_version": SCHEMA_VERSION, "search_version": "1", "generated_at": now.isoformat(), "documents": search_documents,
     }))
     write_json(DASHBOARD_SUMMARY_PATH, summary_payload)
     core_path = DATA_DIR / "dashboard-core.json"

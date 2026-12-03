@@ -106,6 +106,11 @@ def audit_publication(root, check_source_files=True):
                 search_by_slug[slug] = item
     if not search or search.get("schema_version") != index.get("schema_version"):
         error("search_schema_mismatch")
+    search_version = search.get("search_version") if search else None
+    expected_search_version = index.get("search_version")
+    if (search_version not in (None, "1") or expected_search_version not in (None, "1")
+            or (expected_search_version is not None and search_version != expected_search_version)):
+        error("search_version_mismatch")
     # Search generated_at is independent by design, unlike index and summary.
     seen = set()
     for number, item in enumerate(entries, 1):
@@ -162,6 +167,9 @@ def audit_publication(root, check_source_files=True):
         if (not isinstance(item_search, dict) or item_search.get("date_iso") != reference_date
                 or item_search.get("json_path") != json_path or item_search.get("html_path") != html_path):
             error("search_identity_mismatch", number)
+        elif search_version == "1" and (item_search.get("hash_conteudo") != reference_hash
+                                       or not isinstance(item_search.get("text"), str)):
+            error("search_source_revision_mismatch", number)
     if set(compact) != seen:
         error("summary_coverage_mismatch")
     if set(search_by_slug) != seen:
