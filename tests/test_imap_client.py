@@ -32,13 +32,13 @@ class FetchUnreadEmailsTests(unittest.TestCase):
         self.mail.logout.assert_called_once()
 
     def test_fetch_leaves_reports_unread_and_checks_full_body(self):
-        self.mail.uid.side_effect = [("OK", [b"42"]), ("OK", [(b"header", b"body"), b")"])]
+        self.mail.uid.side_effect = [("OK", [b"42"]), ("OK", [(b"1 (UID 42 BODY[] {4}", b"body"), b")"])]
         self.assertEqual(imap_client.fetch_unread_emails(), [{"uid": "42", "mailbox_uidvalidity": 555, "raw": b"body"}])
-        self.mail.uid.assert_called_with("fetch", b"42", "(BODY.PEEK[])")
+        self.mail.uid.assert_called_with("fetch", b"42", "(UID BODY.PEEK[])")
 
     def test_failed_fetch_preserves_other_messages_and_their_unread_order(self):
         self.mail.uid.side_effect = [
-            ("OK", [b"42 43"]), ("OK", [None]), ("OK", [(b"header", b"body")]),
+            ("OK", [b"42 43"]), ("OK", [None]), ("OK", [(b"2 (UID 43 BODY[] {4}", b"body"), b")"]),
         ]
         with patch.object(email_processor, "process_message", return_value={"status": "processed"}):
             result = email_processor.process_emails(commit=False, return_details=True)
@@ -46,6 +46,35 @@ class FetchUnreadEmailsTests(unittest.TestCase):
         self.assertEqual(result["emails"][0]["status"], "failed")
         self.assertEqual(result["processed_uids"], ["43"])
         self.assertEqual(result["mailbox_uidvalidity"], 555)
+
+
+    def test_literal_uid_after_body_is_supported(self):
+        self.assertEqual(imap_client.extract_verified_body(
+            [(b"1 (BODY[] {4}", b"body"), b" UID 42)"], b"42"), b"body")
+
+    def test_unverified_literal_is_never_accepted(self):
+        for response in (
+            [(b"1 (UID 43 BODY[] {4}", b"body"), b")"],
+            [(b"1 (BODY[] {4}", b"body"), b")"],
+            [(b"1 (UID 42 BODY[] {5}", b"body"), b")"],
+            [(b"1 (UID 42 BODY[HEADER] {4}", b"body"), b")"],
+            [(b"1 (UID 42 BODY[] {4}", b"body"), b" UID 43)"],
+            [(b"1 (UID 42 BODY[] {4}", b"body")],
+            [(b"1 (UID 42 BODY[] {4}", b"body"), b")",
+             (b"2 (UID 42 BODY[] {4}", b"data"), b")"],
+        ):
+            with self.subTest(response=response):
+                self.assertIsNone(imap_client.extract_verified_body(response, b"42"))
+
+    def test_wrong_uid_body_does_not_reach_processing(self):
+        self.mail.uid.side_effect = [
+            ("OK", [b"42"]), ("OK", [(b"1 (UID 43 BODY[] {4}", b"body"), b")"]),
+        ]
+        with patch.object(email_processor, "process_message") as process:
+            result = email_processor.process_emails(commit=False, return_details=True)
+        self.assertEqual(result["processed_uids"], [])
+        self.assertEqual(result["emails"][0]["status"], "failed")
+        process.assert_not_called()
 
 
 class AcknowledgementAndPrivacyTests(unittest.TestCase):

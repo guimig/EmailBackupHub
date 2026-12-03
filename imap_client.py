@@ -30,6 +30,29 @@ def mailbox_uidvalidity(mail):
     return number
 
 
+def extract_verified_body(items, uid):
+    """Require one complete BODY[] literal bound to the requested UID."""
+    if not isinstance(items, (list, tuple)):
+        return None
+    candidates = []
+    for index, item in enumerate(items):
+        if not isinstance(item, tuple) or len(item) != 2:
+            continue
+        header, body = item
+        if not isinstance(header, bytes) or not isinstance(body, bytes):
+            continue
+        literal = re.search(rb"\bBODY\[\]\s+\{([0-9]{1,20})\}$", header, re.IGNORECASE)
+        if not literal or int(literal.group(1)) != len(body) or not body:
+            continue
+        suffix = items[index + 1] if index + 1 < len(items) else None
+        if not isinstance(suffix, bytes) or not re.fullmatch(rb"\s*(?:UID\s+[0-9]+\s*)?\)", suffix, re.IGNORECASE):
+            continue
+        identities = re.findall(rb"\bUID\s+([0-9]+)\b", header + b" " + suffix, re.IGNORECASE)
+        if len(identities) == 1 and identities[0] == uid:
+            candidates.append(body)
+    return candidates[0] if len(candidates) == 1 else None
+
+
 def fetch_unread_emails():
     mail = connect_imap()
     try:
@@ -44,20 +67,16 @@ def fetch_unread_emails():
 
         emails = []
         for email_uid in messages[0].split():
-            status, msg_data = mail.uid("fetch", email_uid, "(BODY.PEEK[])")
+            status, msg_data = mail.uid("fetch", email_uid, "(UID BODY.PEEK[])")
             uid = email_uid.decode("ascii")
             if status != "OK":
                 emails.append({"uid": uid, "mailbox_uidvalidity": identity, "fetch_error": "O IMAP recusou a leitura do relatório."})
                 continue
-            raw = next(
-                (item[1] for item in (msg_data or [])
-                 if isinstance(item, tuple) and len(item) == 2 and isinstance(item[1], bytes)),
-                None,
-            )
+            raw = extract_verified_body(msg_data, email_uid)
             if raw:
                 emails.append({"uid": uid, "mailbox_uidvalidity": identity, "raw": raw})
             else:
-                emails.append({"uid": uid, "mailbox_uidvalidity": identity, "fetch_error": "O IMAP não retornou o corpo do relatório."})
+                emails.append({"uid": uid, "mailbox_uidvalidity": identity, "fetch_error": "O IMAP não retornou um corpo completo com UID confirmado."})
         return emails
     finally:
         try:
