@@ -16,7 +16,7 @@ from data_generator import classify_row, full_report_document, pick_table, serie
 from privacy_redaction import mask_personal_identifiers
 from publication_candidate import source_hashes
 from publication_contract import safe_artifact_path
-from rap_metrics import REQUIRED_RAP_METRICS
+from rap_metrics import REQUIRED_RAP_METRICS, rap_total_candidates
 
 SLUG = "restos-a-pagar-rap"
 HASH = re.compile(r"[a-f0-9]{64}")
@@ -91,6 +91,19 @@ def select(root):
     return len(retained), selected
 
 
+def candidate_counts(doc):
+    # Production candidate quality labels only. Never include a candidate's
+    # amount, column name, label, source row or other text.
+    candidates = rap_total_candidates(doc)
+    return {metric: {
+        "eligible_numeric_candidates": sum(item["metric"] == metric for item in candidates),
+        "accepted_quality_candidates": sum(item["metric"] == metric and item["quality"] == "candidato"
+                                          for item in candidates),
+        "rejected_low_candidates": sum(item["metric"] == metric and item["quality"] == "suspeito_baixo"
+                                       for item in candidates),
+    } for metric in REQUIRED_RAP_METRICS}
+
+
 def compare_point(before, after):
     old_missing = [key for key in REQUIRED_RAP_METRICS if not available(before, key)]
     new_missing = [key for key in REQUIRED_RAP_METRICS if not available(after, key)]
@@ -129,6 +142,7 @@ def audit(root):
                   "snapshot_totals": len(snapshot["totals"]), "replayed_rows": len(replay["rows"]),
                   "replayed_totals": parsed_total_count,
                   "recognized_total_label_rows_in_selected_grid": selected_total_labels,
+                  "replayed_candidate_counts": candidate_counts(replay),
                   **comparison}
         results.append(record)
         counts["verified_sources"] += 1

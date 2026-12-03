@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from audit_rap_history_sources import SLUG, audit, available, compare_point, select
+from audit_rap_history_sources import SLUG, audit, available, candidate_counts, compare_point, select
 from data_generator import full_report_document, series_item
 
 
@@ -57,6 +57,15 @@ class RapHistorySourceTests(unittest.TestCase):
         self.write(self.source, self.raw + b"changed")
         with self.assertRaisesRegex(ValueError, "source_revision_mismatch"):
             audit(self.root)
+
+    def test_candidate_counts_distinguish_absence_from_low_quality_without_amounts(self):
+        totals = {"totals": [{"label": "Total", "values": {"RAP Pago": 10.25, "RAP a Pagar": 0}}]}
+        result = candidate_counts(totals)
+        self.assertEqual(result["rap_pago"], {"eligible_numeric_candidates": 1,
+                         "accepted_quality_candidates": 0, "rejected_low_candidates": 1})
+        self.assertEqual(result["rap_a_pagar"]["accepted_quality_candidates"], 1)
+        self.assertNotIn("10.25", json.dumps(result))
+        self.assertEqual(candidate_counts({"totals": []})["rap_pago"]["eligible_numeric_candidates"], 0)
 
     def test_metrics_require_provenance_and_keep_zero(self):
         before = {"metrics": {"rap_pago": 0}, "metrics_meta": {"rap_pago": {"status": "ok", "source": "totals"}}}
