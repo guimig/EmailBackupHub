@@ -17,6 +17,7 @@ import tempfile
 from pathlib import Path
 from urllib.parse import quote
 
+from dashboard_summary import build_dashboard_core
 from privacy_audit import audit_tree
 from privacy_redaction import identifier_counts, mask_personal_identifiers, redact_public_value
 
@@ -182,9 +183,29 @@ def prepare_candidate(root, destination):
     if summary.get("summary_version") != "1" or summary.get("generated_at") != index["generated_at"]:
         raise ValueError("Dashboard summary and catalog versions disagree")
     search = read_json(root, "data/search-index.json")
-    search_entries = {doc.get("slug"): doc for doc in search.get("documents") or []}
-    if set(search_entries) != {r["slug"] for r in index["reports"]}:
+    search_version = search.get("search_version")
+    if (search.get("schema_version") != index.get("schema_version")
+            or search_version not in (None, "1")
+            or index.get("search_version") not in (None, "1")
+            or (index.get("search_version") is not None
+                and search_version != index.get("search_version"))):
+        raise ValueError("Search index version disagrees with catalog")
+    search_docs = search.get("documents")
+    if not isinstance(search_docs, list) or any(not isinstance(item, dict) or
+            not isinstance(item.get("slug"), str) or not isinstance(item.get("text"), str)
+            for item in search_docs):
+        raise ValueError("Invalid search document")
+    search_entries = {doc["slug"]: doc for doc in search_docs}
+    if len(search_entries) != len(search_docs) or set(search_entries) != {r["slug"] for r in index["reports"]}:
         raise ValueError("Search index and report catalog coverage disagree")
+    # A legacy checkout may not yet contain the optional core. Do not invent
+    # evidence of its publication; otherwise verify the exact source projection.
+    core_path = checked_path(root, "data/dashboard-core.json")
+    core = None
+    if core_path.exists():
+        core = read_json(root, "data/dashboard-core.json")
+        if core != build_dashboard_core(index, summary):
+            raise ValueError("Dashboard core disagrees with source projection")
 
     for name in ENTRY:
         write_bytes(destination, name, checked_path(root, name).read_bytes())
@@ -227,7 +248,9 @@ def prepare_candidate(root, destination):
         if compact.get("date_iso") != doc.get("date_iso") or (compact.get("metadata") or {}).get("hash_conteudo") != expected:
             raise ValueError("Compact and detailed report versions disagree")
         search_doc = search_entries[slug]
-        if search_doc.get("date_iso") != doc.get("date_iso") or search_doc.get("json_path") != json_path or search_doc.get("html_path") != source:
+        if (search_doc.get("date_iso") != doc.get("date_iso")
+                or search_doc.get("json_path") != json_path or search_doc.get("html_path") != source
+                or (search_version == "1" and search_doc.get("hash_conteudo") != expected)):
             raise ValueError("Search entry and current report versions disagree")
 
         clean = redact_json(doc)
@@ -249,6 +272,11 @@ def prepare_candidate(root, destination):
 
     for relative in SHARED_DATA:
         write_json(destination, relative, redact_json(read_json(root, relative)))
+    if core is not None:
+        candidate_core = build_dashboard_core(published_index, read_json(destination, "data/dashboard-summary.json"))
+        if candidate_core != redact_json(core):
+            raise ValueError("Redacted core disagrees with candidate projection")
+        write_json(destination, "data/dashboard-core.json", candidate_core)
     write_json(destination, "data/index.json", published_index)
     write_bytes(destination, "relatorios.html", current_catalog_html(published_index).encode("utf-8"))
     write_bytes(destination, ".nojekyll", b"")
@@ -267,6 +295,8 @@ def prepare_candidate(root, destination):
         "recognized_identifier_occurrences": audit["occurrences"],
         "files_with_recognized_identifiers": audit["files_with_findings"],
         "unreadable_files": audit["unreadable_files"],
+        "dashboard_core_verified": core is not None,
+        "search_source_hashes_verified": search_version == "1",
         "historical_snapshot_files": 0,
         "archive_history_count": published_index["archive_history_count"],
         "catalog_links_omitted_by_design": True,
