@@ -280,6 +280,29 @@ let indexData = null;
         && doc.slug === report.slug
         && (!report.date_iso || doc.date_iso === report.date_iso)
         && (!report.metadata?.hash_conteudo || doc.metadata?.hash_conteudo === report.metadata.hash_conteudo));
+      // The optional core is an exact projection, not another financial source.
+      // Legacy indexes lack a schema/hash; go directly to the existing fallback.
+      if (indexData?.schema_version && targets.every(report => report.date_iso && report.metadata?.hash_conteudo)) {
+        try {
+          const response = await fetch('data/dashboard-core.json');
+          if (response.ok) {
+            const core = await response.json();
+            const entries = core?.reports;
+            if (core?.core_version === '1' && core?.summary_version === '1'
+              && core.schema_version === indexData.schema_version
+              && core.generated_at === indexData.generated_at
+              && entries && typeof entries === 'object' && !Array.isArray(entries)
+              && Object.keys(entries).length === targets.length
+              && targets.every(report => matchesIndex(report, entries[report.slug])
+                && Array.isArray(entries[report.slug]?.series_data?.series))) {
+              financialReports = Object.fromEntries(targets.map(report => [report.slug, entries[report.slug]]));
+              return;
+            }
+          }
+        } catch (error) {
+          console.warn('Núcleo do painel indisponível; usando resumo integral.', error);
+        }
+      }
       // O resumo e opcional, com versao e horario consistentes com o indice.
       // Checkouts antigos continuam consumindo os JSONs completos sem modificacoes.
       try {

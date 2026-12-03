@@ -11,9 +11,10 @@ def read_json(path, default):
     return default
 
 
-def write_json(path, data):
+def write_json(path, data, *, compact=False):
     """Write only when the exact serialized data changed (including cents and text)."""
-    serialized = json.dumps(data, ensure_ascii=False, indent=2)
+    serialized = (json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+                  if compact else json.dumps(data, ensure_ascii=False, indent=2))
     if path.is_file() and path.read_text(encoding="utf-8") == serialized:
         return False
     path.parent.mkdir(parents=True, exist_ok=True)

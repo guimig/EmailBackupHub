@@ -46,14 +46,19 @@ const summaryDocs=Object.fromEntries(slugs.map(slug=>{
   })}
  }];
 }));
-const index={generated_at:generated,reports:slugs.map(slug=>({
+const index={schema_version:'1.6',generated_at:generated,reports:slugs.map(slug=>({
  slug,title:slug,date:'17/11/2026',date_iso:'2026-11-17',
  html_path:slug+'.html',json_path:'data/reports/'+slug+'.json',
  series_path:'data/series/'+slug+'.json',
- metadata:{periodicidade:'diaria',status:'atualizado',idade_dias:0,limite_dias:3},
+ metadata:{periodicidade:'diaria',status:'atualizado',idade_dias:0,limite_dias:3,hash_conteudo:'test-hash'},
  quality:{ok:true,issues:[],warnings:[]}
 }))};
-const summary={generated_at:generated,summary_version:'1',reports:summaryDocs};
+const summary={schema_version:'1.6',generated_at:generated,summary_version:'1',reports:summaryDocs};
+const core={...summary,core_version:'1',reports:Object.fromEntries(slugs.map(slug=>{
+ const doc=summaryDocs[slug];
+ const points=slug==='restos-a-pagar-rap'?doc.series_data.series:doc.series_data.series.filter(p=>p.date_iso===doc.date_iso&&p.hash_conteudo===doc.metadata.hash_conteudo);
+ return [slug,{...doc,series_data:{series:points}}];
+}))};
 const GRU_MONTHS=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV'];
 const GRU_AMOUNTS=[100,150,175,200,225,250,275,300,325,350,150]; // 2500; reconciliation independent of snapshots.
 const GRU_NET_COLUMN='724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)';
@@ -145,6 +150,7 @@ const server=http.createServer((req,res)=>{
  const json={
   '/data/index.json':index,
   '/data/dashboard-summary.json':summary,
+  '/data/dashboard-core.json':core,
   '/data/report-definitions.json':{reports:{}},
   '/data/search-index.json':{documents:[]},
   '/data/reports/recolhimento-proprio-gru.json':gruDocument,
