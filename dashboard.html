@@ -210,7 +210,11 @@
       <div class="metric"><strong id="qualityIssues">0</strong><span>com problema de parsing</span></div>
     </section>
     <section class="toolbar" id="catalogo" aria-label="Localizar relatórios">
-      <input id="search" type="search" placeholder="Pesquisar por título, data, termo, coluna ou conteúdo indexado">
+      <input id="search" type="search" aria-label="Pesquisar relatórios" placeholder="Pesquisar título, data ou relatório" aria-describedby="catalogSearchStatus">
+      <select id="searchMode" aria-label="Tipo de pesquisa" title="A busca no conteúdo carrega o índice textual dos relatórios">
+        <option value="metadata">Título e data</option>
+        <option value="content">Conteúdo indexado</option>
+      </select>
       <select id="periodicity"><option value="">Todas periodicidades</option></select>
       <select id="status"><option value="">Todos status</option><option value="atualizado">Atualizado</option><option value="desatualizado">Desatualizado</option><option value="historico">Histórico (sem prazo)</option><option value="indisponivel">Atualidade indisponível</option></select>
       <select id="exerciseScope" aria-label="Exercício indicado na fonte" title="Filtra apenas o catálogo, não os indicadores financeiros">
@@ -223,6 +227,7 @@
       </select>
       <button id="exportCsv">Exportar CSV</button>
     </section>
+    <p id="catalogSearchStatus" class="catalog-search-status" role="status" aria-live="polite" hidden></p>
     <div id="catalogNotice" class="catalog-notice" hidden aria-live="polite">
       <span id="catalogNoticeText"></span>
       <button id="catalogMarkSeen" type="button" class="catalog-seen-button" hidden>Marcar novidades como vistas</button>

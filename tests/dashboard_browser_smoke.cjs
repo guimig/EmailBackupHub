@@ -46,7 +46,7 @@ const summaryDocs=Object.fromEntries(slugs.map(slug=>{
   })}
  }];
 }));
-const index={schema_version:'1.6',generated_at:generated,reports:slugs.map(slug=>({
+const index={schema_version:'1.6',search_version:'1',generated_at:generated,reports:slugs.map(slug=>({
  slug,title:slug,date:'17/11/2026',date_iso:'2026-11-17',
  html_path:slug+'.html',json_path:'data/reports/'+slug+'.json',
  series_path:'data/series/'+slug+'.json',
@@ -152,7 +152,10 @@ const server=http.createServer((req,res)=>{
   '/data/dashboard-summary.json':summary,
   '/data/dashboard-core.json':core,
   '/data/report-definitions.json':{reports:{}},
-  '/data/search-index.json':{documents:[]},
+  '/data/search-index.json':{schema_version:'1.6',search_version:'1',documents:index.reports.map((report,i)=>({
+    slug:report.slug,date_iso:report.date_iso,html_path:report.html_path,json_path:report.json_path,
+    hash_conteudo:report.metadata.hash_conteudo,text:i===0?'palavra exclusiva do conteúdo':'outro texto'
+  }))},
   '/data/reports/recolhimento-proprio-gru.json':gruDocument,
   '/data/reports/provisionamentos.json':provisionDocument,
   '/data/reports/saldos-de-empenhos-do-exercicio-conta-contabil.json':ndDocument

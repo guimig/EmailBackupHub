@@ -18,6 +18,11 @@ function fakeReport(slug, title, periodicidade = 'diaria') {
   };
 }
 
+function searchEntry(report, text) {
+  return {slug:report.slug,date_iso:report.date_iso,json_path:report.json_path,html_path:report.html_path,
+    hash_conteudo:report.metadata?.hash_conteudo,text};
+}
+
 function fixture() {
   const source = fs.readFileSync(path.join(ROOT, 'assets/js/dashboard.js'), 'utf8');
   const cut = source.indexOf("    byId('search').addEventListener('input',");
@@ -45,13 +50,13 @@ function fixture() {
     fetch: async url => {
       requests.push(url);
       if (url === 'data/index.json') return { ok: true, json: async () => ({ reports: [fakeReport('novo-relatorio', 'Novo relatorio', 'semestral')] }) };
-      if (url === 'data/search-index.json') return { ok: true, json: async () => ({ documents: [{ slug: 'novo-relatorio', text: 'palavra-exclusiva' }] }) };
+      if (url === 'data/search-index.json') return { ok: true, json: async () => ({ documents: [searchEntry(fakeReport('novo-relatorio','Novo relatorio'), 'palavra-exclusiva')] }) };
       throw new Error('Fetch inesperado: ' + url);
     }
   });
   vm.runInContext(source.slice(0, cut) + `
     globalThis.expose = {
-      loadData, renderReportCatalog, handleSearchInput, latestFinancialDate, applyTheme,
+      loadData, renderReportCatalog, handleSearchInput, handleSearchMode, latestFinancialDate, applyTheme,
       csvCell, reportFreshness, summarizeFreshness, sortValue, describeWorkflowRun, checkWorkflowHealth, renderFreshnessNotice, cachedReportSearchText, filteredReports,
       setDefinitions: definitions => { reportDefinitions = definitions; },
       setFinance: docs => { financialReports = docs; },
@@ -113,11 +118,22 @@ test('busca detalhada carrega uma unica vez somente apos digitacao', async () =>
   assert.equal(api.getSearchStatus(), 'idle');
   el('search').value = 'palavra-exclusiva';
   api.handleSearchInput();
+  assert.equal(requests.length, 0);
+  assert.doesNotMatch(el('rows').innerHTML, /Novo relatorio/);
+  el('searchMode').value = 'content';
+  api.handleSearchMode();
   api.handleSearchInput();
+  assert.equal(el('exportCsv').disabled, true);
   assert.equal(requests.filter(x => x === 'data/search-index.json').length, 1);
   await api.getSearchPromise();
   assert.equal(api.getSearchStatus(), 'ready');
+  assert.equal(el('exportCsv').disabled, false);
   assert.match(el('rows').innerHTML, /Novo relatorio/);
+  assert.match(el('catalogSearchStatus').textContent, /legado/);
+  el('searchMode').value = 'metadata';
+  api.handleSearchMode();
+  assert.doesNotMatch(el('rows').innerHTML, /Novo relatorio/);
+  assert.equal(requests.length, 1);
 });
 
 test('erro de rede na busca mantem resultados por metadados', async () => {
@@ -125,11 +141,16 @@ test('erro de rede na busca mantem resultados por metadados', async () => {
   api.getReports().push({ ...fakeReport('novo-relatorio', 'Novo relatorio'), displayTitle: 'Novo relatorio', searchText: '' });
   context.fetch = async () => { throw new Error('offline'); };
   el('search').value = 'novo';
-  api.handleSearchInput();
+  el('searchMode').value = 'content';
+  api.handleSearchMode();
   await api.getSearchPromise();
   assert.equal(api.getSearchStatus(), 'error');
-  assert.match(el('rows').innerHTML, /indisponível/);
+  assert.match(el('catalogSearchStatus').textContent, /indisponível/);
   assert.match(el('rows').innerHTML, /Novo relatorio/);
+  assert.equal(el('exportCsv').disabled,true);
+  el('searchMode').value='metadata';
+  api.handleSearchMode();
+  assert.equal(el('exportCsv').disabled,false);
 });
 
 test('data de relatorio mais recente respeita cronologia ISO', () => {
@@ -241,9 +262,10 @@ test('search normalizes once per report version and releases the original detail
   el('search').value = 'acao';
   api.renderReportCatalog();
   assert.match(el('rows').innerHTML,/Ação/);
-  context.fetch = async () => ({ok:true,json:async()=>({documents:[{slug:'a',text:'Emissão ÚNICA'}]})});
+  context.fetch = async () => ({ok:true,json:async()=>({documents:[searchEntry(report,'Emissão ÚNICA')]})});
   el('search').value = 'emissao unica';
-  api.handleSearchInput();
+  el('searchMode').value = 'content';
+  api.handleSearchMode();
   await api.getSearchPromise();
   assert.match(el('rows').innerHTML,/Ação/);
   assert.equal(report.searchText,'');
@@ -316,4 +338,63 @@ test('B2: catálogo mostra históricos em estado próprio e não no contador de 
   api.renderReportCatalog();
   assert.match(el('rows').innerHTML,/Historico/);
   assert.doesNotMatch(el('rows').innerHTML,/Antigo/);
+});
+
+test('metadata searches match title, ISO date and slug without downloading content', () => {
+  const {api,el,requests}=fixture();
+  api.getReports().push({...fakeReport('teste-rap','Posição de RAP'),displayTitle:'Posição de RAP'});
+  for(const term of ['posicao','2026-11-17','teste-rap']){
+    el('search').value=term;
+    api.handleSearchInput();
+    assert.match(el('rows').innerHTML,/Posição de RAP/);
+  }
+  assert.deepEqual(requests,[]);
+});
+
+test('content search rejects duplicate, missing, stale or incompatible source identities', async () => {
+  for(const kind of ['duplicate','missing','date','path','hash','version','type']){
+    const {api,el,context}=fixture();
+    const report={...fakeReport('test','Relatório'),displayTitle:'Relatório',
+      metadata:{hash_conteudo:'expected',periodicidade:'diaria'}};
+    api.getReports().push(report);
+    let entry=searchEntry(report,'conteudo exclusivo');
+    let data={search_version:'1',documents:[entry]};
+    if(kind==='duplicate')data.documents.push({...entry});
+    if(kind==='missing')data.documents=[];
+    if(kind==='date')entry.date_iso='2026-11-16';
+    if(kind==='path')entry.json_path='data/reports/other.json';
+    if(kind==='hash')entry.hash_conteudo='other';
+    if(kind==='version')data.search_version='2';
+    if(kind==='type')entry.text=null;
+    context.fetch=async()=>({ok:true,json:async()=>data});
+    el('search').value='conteudo exclusivo';
+    el('searchMode').value='content';
+    api.handleSearchMode();
+    await api.getSearchPromise();
+    assert.equal(api.getSearchStatus(),'error',kind);
+    assert.equal(report.normalizedSearchText,undefined,kind);
+    assert.equal(el('exportCsv').disabled,true,kind);
+  }
+});
+
+test('switching to metadata while a content request is pending keeps metadata results', async () => {
+  const {api,el,context}=fixture();
+  const report={...fakeReport('a','Relatório'),displayTitle:'Relatório',metadata:{hash_conteudo:'current'}};
+  api.getReports().push(report);
+  let resolve;
+  context.fetch=()=>new Promise(r=>{resolve=r;});
+  el('search').value='exclusivo';
+  el('searchMode').value='content';
+  api.handleSearchMode();
+  el('searchMode').value='metadata';
+  api.handleSearchMode();
+  resolve({ok:true,json:async()=>({search_version:'1',documents:[searchEntry(report,'exclusivo')]})});
+  await api.getSearchPromise();
+  assert.equal(api.getSearchStatus(),'ready');
+  assert.equal(api.filteredReports().length,0);
+  assert.equal(el('exportCsv').disabled,false);
+  el('searchMode').value='content';
+  api.handleSearchMode();
+  assert.equal(api.filteredReports().length,1);
+  assert.equal(el('catalogSearchStatus').hidden,true);
 });
