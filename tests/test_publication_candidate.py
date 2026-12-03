@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from dashboard_summary import build_dashboard_core, compact_report
-from publication_candidate import prepare_candidate, source_patterns, mask_html, catalog, redact_json
+from publication_candidate import prepare_candidate, source_patterns, mask_html, catalog, redact_json, package_footprint
 
 # Synthetic fixture only; never copies personal data from repository reports.
 CPF = "529.982.247-25"
@@ -156,6 +156,35 @@ class PublicationCandidateTests(unittest.TestCase):
     def test_uid_mask_keeps_numbers_elsewhere(self):
         self.assertEqual(redact_json({"saldo":0,"metadata":{"fonte_email_uid":5}}),
                          {"saldo":0,"metadata":{"fonte_email_uid":None}})
+
+    def test_package_footprint_is_deterministic_and_never_persisted(self):
+        with tempfile.TemporaryDirectory() as temp:
+            site = Path(temp)
+            (site/"data").mkdir()
+            (site/"dashboard.html").write_bytes(b"x"*8192)
+            (site/"data/index.json").write_bytes(b'{"test":true}')
+            before = sorted(p.relative_to(site).as_posix() for p in site.rglob("*"))
+            result = package_footprint(site)
+            self.assertEqual(result, package_footprint(site))
+            self.assertEqual(result["files"], 2)
+            self.assertEqual(result["file_bytes"], 8192+len(b'{"test":true}'))
+            self.assertGreaterEqual(result["tar_bytes"], result["file_bytes"])
+            self.assertGreater(result["gzip_bytes"], 0)
+            self.assertLess(result["gzip_bytes"], result["tar_bytes"])
+            self.assertEqual(result["groups"]["root_html"], {"files":1,"bytes":8192})
+            self.assertEqual(sum(v["bytes"] for v in result["groups"].values()), result["file_bytes"])
+            self.assertFalse(result["package_persisted"])
+            self.assertEqual(before, sorted(p.relative_to(site).as_posix() for p in site.rglob("*")))
+
+    def test_package_footprint_rejects_symlink(self):
+        with tempfile.TemporaryDirectory() as temp:
+            site = Path(temp)/"site"
+            site.mkdir()
+            other = Path(temp)/"outside"
+            other.write_bytes(b"must not be read")
+            (site/"link").symlink_to(other)
+            with self.assertRaisesRegex(ValueError, "Unsafe candidate entry"):
+                package_footprint(site)
 
     def test_stage_cannot_overwrite_repo(self):
         with tempfile.TemporaryDirectory() as temp:

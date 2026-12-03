@@ -7,12 +7,14 @@ technical pilot, not approval to publish or a general personal-data guarantee.
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import html
 import json
 import re
 import shutil
 import subprocess
+import tarfile
 import tempfile
 from pathlib import Path
 from urllib.parse import quote
@@ -20,6 +22,7 @@ from urllib.parse import quote
 from dashboard_summary import build_dashboard_core
 from privacy_audit import audit_tree
 from privacy_redaction import identifier_counts, mask_personal_identifiers, redact_public_value
+from storage_inventory import category
 
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 HEX = re.compile(r"[a-f0-9]{64}\Z")
@@ -314,6 +317,65 @@ def prepare_candidate(root, destination):
     return result
 
 
+class ByteCounter:
+    """A write-only sink: measure the stream, never retain the package."""
+    def __init__(self, downstream=None):
+        self.downstream = downstream
+        self.bytes = 0
+
+    def write(self, data):
+        if self.downstream is not None:
+            self.downstream.write(data)
+        self.bytes += len(data)
+        return len(data)
+
+    def flush(self):
+        if self.downstream is not None:
+            self.downstream.flush()
+
+
+def package_footprint(site):
+    """Simulate a deterministic tar/gzip of the disposable site, not Pages ZIP."""
+    site = Path(site).resolve()
+    if not site.is_dir():
+        raise ValueError("Candidate directory missing")
+    entries = []
+    groups = {}
+    for path in sorted(site.rglob("*")):
+        if path.is_symlink() or not path.resolve().is_relative_to(site):
+            raise ValueError("Unsafe candidate entry")
+        if path.is_dir():
+            continue
+        if not path.is_file():
+            raise ValueError("Unsupported candidate entry")
+        relative = path.relative_to(site).as_posix()
+        size = path.stat().st_size
+        bucket = groups.setdefault(category(relative), {"files": 0, "bytes": 0})
+        bucket["files"] += 1
+        bucket["bytes"] += size
+        entries.append((path, relative, size))
+    compressed = ByteCounter()
+    with gzip.GzipFile(filename="", mode="wb", fileobj=compressed, mtime=0, compresslevel=6) as stream:
+        raw_tar = ByteCounter(stream)
+        with tarfile.open(fileobj=raw_tar, mode="w|", format=tarfile.PAX_FORMAT) as archive:
+            for path, relative, size in entries:
+                header = tarfile.TarInfo(relative)
+                header.size = size
+                header.mode = 0o644
+                with path.open("rb") as content:
+                    archive.addfile(header, content)
+    return {
+        "scope": "discarded_tar_gzip_simulation_not_pages_artifact",
+        "files": len(entries),
+        "file_bytes": sum(size for _, _, size in entries),
+        "tar_bytes": raw_tar.bytes,
+        "gzip_bytes": compressed.bytes,
+        "gzip_level": 6,
+        "groups": groups,
+        "package_persisted": False,
+    }
+
+
 def browser_audit(site):
     script = Path(__file__).resolve().parent / "tests" / "candidate_browser_smoke.cjs"
     try:
@@ -335,6 +397,7 @@ def main():
     parser.add_argument("--source-patterns", action="store_true")
     parser.add_argument("--report", type=Path)
     parser.add_argument("--browser-check", action="store_true")
+    parser.add_argument("--measure-package", action="store_true")
     args = parser.parse_args()
     if args.source_patterns:
         print("\n".join(source_patterns(args.root)))
@@ -344,6 +407,11 @@ def main():
         with tempfile.TemporaryDirectory(prefix="emailbackuphub-candidate-") as temp:
             site = Path(temp) / "site"
             result = prepare_candidate(args.root, site)
+            if args.measure_package and result["technical_gate_passed"]:
+                footprint = package_footprint(site)
+                if footprint["files"] != result["files"] or footprint["file_bytes"] != result["bytes"]:
+                    raise ValueError("Candidate footprint changed")
+                result["package_footprint"] = footprint
             if args.browser_check and result["technical_gate_passed"]:
                 result["browser"] = browser_audit(site)
                 result["technical_gate_passed"] = result["browser"]["passed"]
