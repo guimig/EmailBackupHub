@@ -1,0 +1,11 @@
+# F2/F7 — Núcleo opcional do painel financeiro
+
+Referência 733557c4: o painel inicial usa sete dos 22 relatórios; o resumo integral tem 1.801.478 bytes. A projeção independente em JS mediu 368.872 bytes (aprox. -79,5%), com todos os campos dos sete relatórios, 74/475 posições nesses relatórios, sem eliminar posições do resumo integral, séries ou snapshots. Não é medição de latência.
+
+## Implementação candidata
+
+- O gerador cria data/dashboard-core.json minificado, com schema_version, summary_version, core_version e a mesma geração do índice/resumo. Preserva todos os campos dos sete relatórios, inclusive totais, row_types, proveniência e centavos. Apenas para seis relatórios, seleciona as posições da série que o leitor vigente aceita por data e hash exatos; mantém toda a série RAP porque rapMetricIssue consulta também evidências históricas. Nenhuma inferência nem mudança de regra financeira.
+- O painel tenta o núcleo apenas para índice versionado e referências de fonte disponíveis. Se ausente, desatualizado, incompatível, malformado, com cobertura ou identidade divergente, usa o resumo integral e depois os relatórios legados como antes. A geração/política de retenção e o resumo integral não mudam.
+- O contrato estrutural verifica, quando o núcleo existe, sua igualdade exata com a projeção do resumo integral. A CI read-only mede o tamanho real projetado e usa funções do dashboard para comparar métricas, fallback pela posição atual, RAP, totais e GRU, sem imprimir valores. Testes sintéticos de equivalência estrutural, centavos, no-op, identidade e fallback; smoke desktop/mobile com núcleo sintético.
+- O candidato ainda não foi implantado. O novo arquivo só será gerado por execução normal de geração depois de uma eventual integração. Compatibilidade com publicações antigas e o piloto de hospedagem permanece por fallback; incluir o núcleo na futura lista permitida é decisão separada.
+- Exigir Unit Tests, Operational Data Contract, Historical Horizon Pilot e Dashboard Core Projection na revisão exata; após integração, rebuild/coleta real, contrato completo e Pages, e verificar tráfego no navegador. Não ampliar horizonte nem remover o resumo integral. Rollback de código por revert; o núcleo antigo, se presente, fica ignorado pelo leitor revertido; não apagar dados sem autorização.

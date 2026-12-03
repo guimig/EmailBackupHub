@@ -9,7 +9,7 @@ import re
 from datetime import date
 from pathlib import Path
 
-from dashboard_summary import SUMMARY_VERSION, compact_report
+from dashboard_summary import SUMMARY_VERSION, build_dashboard_core, compact_report
 
 SLUG = re.compile(r"[\w-]+\Z", re.UNICODE)
 HASH = re.compile(r"[a-f0-9]{64}\Z")
@@ -166,6 +166,16 @@ def audit_publication(root, check_source_files=True):
         error("summary_coverage_mismatch")
     if set(search_by_slug) != seen:
         error("search_coverage_mismatch")
+    # Optional for legacy and sparse publications; if present, it must be the
+    # exact versioned projection of the integral summary, not an independent source.
+    core_path = Path(root) / "data/dashboard-core.json"
+    if core_path.exists() or core_path.is_symlink():
+        core = read("data/dashboard-core.json", "core_unreadable")
+        try:
+            if core != build_dashboard_core(index, summary):
+                error("core_projection_mismatch")
+        except (ValueError, TypeError, KeyError, AttributeError):
+            error("core_baseline_invalid")
     return {"checked_reports": checked, "errors": errors}
 
 

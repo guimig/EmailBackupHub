@@ -1,0 +1,39 @@
+name: Dashboard Core Projection
+
+on:
+  pull_request:
+    paths:
+      - 'dashboard_summary.py'
+      - 'audit_dashboard_core.py'
+      - 'assets/js/dashboard.js'
+      - 'tests/dashboard_core_equivalence.cjs'
+      - 'tests/test_dashboard_core.py'
+      - '.github/workflows/dashboard_core_audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            dashboard_summary.py
+            publication_io.py
+            audit_dashboard_core.py
+            tests/test_dashboard_core.py
+            tests/dashboard_core_equivalence.cjs
+            assets/js/dashboard.js
+            data/index.json
+            data/dashboard-summary.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -p test_dashboard_core.py
+      - run: python audit_dashboard_core.py

@@ -12,7 +12,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 
 from column_schema import COLUMN_SCHEMA_VERSION, build_column_schema
-from dashboard_summary import SUMMARY_VERSION, compact_report
+from dashboard_summary import SUMMARY_VERSION, build_dashboard_core, compact_report
 from publication_io import read_json, write_json, preserve_generated_at_if_unchanged, paired_publication_timestamp
 
 from config import BACKUP_FOLDER, REPO_ROOT, TIMEZONE
@@ -1006,10 +1006,12 @@ def generate_data_files():
         "schema_version": SCHEMA_VERSION, "generated_at": now.isoformat(), "documents": search_documents,
     }))
     write_json(DASHBOARD_SUMMARY_PATH, summary_payload)
+    core_path = DATA_DIR / "dashboard-core.json"
+    write_json(core_path, build_dashboard_core(index_payload, summary_payload), compact=True)
     write_json(cache_index_path, new_cache_index)
     retention_summary["duration_seconds"] = elapsed_seconds(generation_started)
     write_retention_plan({"schema_version": SCHEMA_VERSION, "generated_at": now.isoformat(), "policy": retention_policy(), "summary": retention_summary, "reports": retention_items})
-    json_files.extend([rel_path(index_path), rel_path(search_index_path), rel_path(DASHBOARD_SUMMARY_PATH), rel_path(cache_index_path), rel_path(retention_plan_path), rel_path(report_definitions_path)])
+    json_files.extend([rel_path(index_path), rel_path(search_index_path), rel_path(DASHBOARD_SUMMARY_PATH), rel_path(core_path), rel_path(cache_index_path), rel_path(retention_plan_path), rel_path(report_definitions_path)])
     print(f"API estatica atualizada: {len(reports)} relatorios, {history_count} versoes historicas preservadas.")
     print(f"Retencao: {retention_summary['retained_files']} preservados, {retention_summary['ignored_by_retention']} ignorados; cache: {retention_summary['cache_hits']} reaproveitados, {retention_summary['processed_files']} processados.")
     return {

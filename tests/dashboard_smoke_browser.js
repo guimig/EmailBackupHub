@@ -28,6 +28,9 @@
         new URL(url, location.href).pathname.endsWith('/data/reports/'+slug+'.json')).length;
       const detailSlugs = ['provisionamentos','saldos-de-empenhos-do-exercicio-conta-contabil','recolhimento-proprio-gru'];
       qa.overviewDoesNotFetchHiddenDetails = detailSlugs.every(slug => countDetail(slug) === 0);
+      const initialPaths=(window.__dashboardFetchCalls||[]).map(url=>new URL(url,location.href).pathname);
+      qa.versionedCoreUsedWithoutIntegralSummary=initialPaths.filter(path=>path.endsWith('/data/dashboard-core.json')).length===1
+        && !initialPaths.some(path=>path.endsWith('/data/dashboard-summary.json'));
       const chartGrid = el('dashboardCharts');
       const cards = [...chartGrid.querySelectorAll(':scope > .chart-card')];
       const card = name => chartGrid.querySelector('.chart-card--' + name);
