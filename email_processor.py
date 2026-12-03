@@ -12,6 +12,7 @@ from bs4 import BeautifulSoup, Comment
 
 from config import BACKUP_FOLDER, TIMEZONE
 from privacy_redaction import identifier_counts, mask_personal_identifiers
+from report_storage import store_report_html
 from data_generator import generate_data_files, record_source_uid
 from html_generator import update_root_index
 from git_utils import commit_changes
@@ -133,16 +134,10 @@ def process_message(msg, source_uid=None, return_detail=False):
 
         file_name = f"{normalized_title}_{date.strftime('%d-%m-%Y')}.html"
         file_path = os.path.join(subject_folder, file_name)
-        # A mesma data pode receber retificacoes (inclusive de centavos).
-        # Comparar o corpo integral, sem tolerancia, antes de sobrescrever.
-        unchanged = False
-        if os.path.isfile(file_path):
-            with open(file_path, "r", encoding="utf-8") as existing:
-                unchanged = existing.read() == body
-        if not unchanged:
-            with open(file_path, "w", encoding="utf-8") as f:
-                f.write(body)
+        storage_outcome = store_report_html(file_path, body)
+        if storage_outcome != "identical":
             record_source_uid(file_path, source_uid)
+        detail["storage_outcome"] = storage_outcome
         detail["html_path"] = os.path.normpath(file_path).replace(os.sep, "/")
         detail["status"] = "processed"
         return detail if return_detail else True

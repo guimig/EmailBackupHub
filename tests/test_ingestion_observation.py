@@ -60,6 +60,20 @@ class IngestionObservationTests(unittest.TestCase):
             self.assertEqual(total, result["unknown_report"][outcome] +
                              sum(report[outcome] for report in result["reports"].values()))
 
+    def test_storage_counts_only_processed_and_whitelisted_outcomes(self):
+        observations = [
+            {"status": "processed", "storage_outcome": "created"},
+            {"status": "processed", "storage_outcome": "identical"},
+            {"status": "processed", "storage_outcome": "replaced_same_filename"},
+            {"status": "processed", "storage_outcome": "private@example.org"},
+            {"status": "failed", "storage_outcome": "created"},
+        ]
+        result = build_ingestion_observation(observations, set())
+        self.assertEqual(result["storage_counts"], {
+            "created": 1, "identical": 1, "replaced_same_filename": 1, "unclassified": 1,
+        })
+        self.assertNotIn("private@example.org", json.dumps(result))
+
 
 if __name__ == "__main__":
     unittest.main()
