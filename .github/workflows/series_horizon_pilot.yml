@@ -1,0 +1,46 @@
+name: Historical Horizon Pilot
+
+on:
+  pull_request:
+    paths:
+      - 'series_horizon_pilot.py'
+      - 'tests/test_series_horizon_pilot.py'
+      - '.github/workflows/series_horizon_pilot.yml'
+      - 'data_generator.py'
+      - 'dashboard_summary.py'
+      - 'exercise_context.py'
+      - 'report_definitions.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pilot:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*.py
+            /requirements.txt
+            /tests/test_series_horizon_pilot.py
+            /data/index.json
+            /data/retention-plan.json
+            /data/cache-index.json
+            /data/dashboard-summary.json
+            /data/series/
+            /data/snapshots/*/2024-*.json
+            /data/snapshots/*/2025-*.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned dependencies
+        run: pip install -r requirements.txt
+      - name: Synthetic horizon and rollover tests
+        run: python -m unittest discover -s tests -p test_series_horizon_pilot.py
+      - name: Measure 2024 horizon projection without modifying the source
+        run: python series_horizon_pilot.py --start 2024-01-01

@@ -1,7 +1,8 @@
 import json
 import sys
 
-from data_generator import cleanup_retention_candidates, generate_data_files
+from catalog_observation import capture_catalog, emit_catalog_change
+from data_generator import DATA_DIR, cleanup_retention_candidates, generate_data_files
 from email_processor import process_emails
 from git_utils import RETRY_EXIT_CODE, RemoteMainAdvanced, commit_changes, ensure_current_main
 from html_generator import create_latest_summary_html, update_root_index
@@ -23,6 +24,8 @@ if __name__ == "__main__":
         processed_uids = email_result["processed_uids"]
         print(json.dumps(build_ingestion_observation(email_result["emails"], REPORT_DEFINITIONS), ensure_ascii=False))
         stage = "generation"
+        index_path = DATA_DIR / "index.json"
+        previous_catalog = capture_catalog(index_path)
         cleanup_summary = cleanup_retention_candidates()
 
         # 2. Cria arquivos .html na raiz com os ultimos relatorios de cada pasta
@@ -43,6 +46,7 @@ if __name__ == "__main__":
         }
         if validation.errors:
             raise RuntimeError("Validacao estatica falhou; erros: " + str(len(validation.errors)))
+        emit_catalog_change(previous_catalog, index_path)
 
         # 5. Rotinas horarias sem mudancas de conteudo nao devem versionar
         # logs nem gerar commits; o workflow Actions conserva o registro da execucao.
