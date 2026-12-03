@@ -26,6 +26,13 @@ class ValidateDataHelpersTests(unittest.TestCase):
 
         self.assertEqual(path, validate_data.ROOT / "data/reports/exemplo.json")
 
+    def test_path_from_data_rejects_unsafe_and_external_paths(self):
+        for value in ("../data/x.json", "/etc/passwd", "https://example.org/x.json",
+                      "data/../x.json", "data/%2e%2e/x.json", "data\\x.json",
+                      "C:/x.json", "//example.org/x.json", "data//x.json"):
+            with self.subTest(value=value):
+                self.assertIsNone(validate_data.path_from_data(value))
+
     def test_numeric_rejects_boolean_and_missing_values(self):
         self.assertEqual(validate_data.numeric(10), 10.0)
         self.assertEqual(validate_data.numeric(10.5), 10.5)

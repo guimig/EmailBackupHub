@@ -6,6 +6,8 @@ from email_processor import process_emails
 from git_utils import RETRY_EXIT_CODE, RemoteMainAdvanced, commit_changes, ensure_current_main
 from html_generator import create_latest_summary_html, update_root_index
 from imap_client import mark_emails_as_seen
+from ingestion_observation import build_ingestion_observation
+from report_definitions import REPORT_DEFINITIONS
 from run_logger import add_run_error, finish_run, start_run, write_run_log_safely
 from validate_data import validate_repository
 
@@ -19,6 +21,7 @@ if __name__ == "__main__":
         # 1. Processa novos e-mails e gera arquivos nas pastas
         email_result = process_emails(commit=False, return_details=True)
         processed_uids = email_result["processed_uids"]
+        print(json.dumps(build_ingestion_observation(email_result["emails"], REPORT_DEFINITIONS), ensure_ascii=False))
         stage = "generation"
         cleanup_summary = cleanup_retention_candidates()
 

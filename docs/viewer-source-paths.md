@@ -1,0 +1,5 @@
+# D5 — Restrição de caminhos do visualizador
+
+O visualizador recebia report diretamente da query e fazia fetch sem restringir o destino; html_path do JSON era atribuído ao link de origem. A proposta restringe o parâmetro a JSONs gerados em data/reports e data/snapshots, rejeita múltiplos parâmetros, caminhos externos, absolutos, travessia e dupla codificação; links históricos no formato gerado são preservados. Fetch não segue redirects. HTML original exige arquivo na raiz com nome de relatório ou caminho de e-mail no padrão slug/slug_data; link inválido fica oculto e sem href.
+
+Este é confinamento de navegação no aplicativo, não controle de acesso: arquivos públicos continuam acessíveis diretamente, e HTML permitido por caminho não significa conteúdo sanitizado. D4 e D6–D9 continuam independentes. Nenhum relatório, rota de dados, schema, secret ou hospedagem foi modificado. Testes sintéticos, CI e smoke de desktop/celular antes de merge; compatibilizar com #98 (mudanças de exercício no mesmo arquivo, hunks diferentes). Reversão por revert de código.
