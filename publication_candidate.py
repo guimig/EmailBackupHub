@@ -16,6 +16,7 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
+from datetime import date
 from pathlib import Path
 from urllib.parse import quote
 
@@ -317,6 +318,56 @@ def prepare_candidate(root, destination):
     return result
 
 
+def audit_root_html_equivalence(site):
+    """Read-only content comparison of staged root/source HTML pairs.
+
+    The root generator reads text with universal newlines, masks it and adds
+    a fixed date footer. Match that exact format, not a fuzzy HTML comparison.
+    Content equality is only a prerequisite for evaluating alternative URLs.
+    """
+    groups = {key: {"files": 0, "root_bytes": 0} for key in (
+        "identical", "generated_footer", "different", "date_unverified"
+    )}
+    for report in catalog(site)["reports"]:
+        source = checked_path(site, report["html_path"])
+        root = checked_path(site, report["slug"] + ".html")
+        root_bytes = root.stat().st_size
+        try:
+            day = date.fromisoformat(report["date_iso"])
+            if day.isoformat() != report["date_iso"] or not source.name.endswith(
+                    "_" + day.strftime("%d-%m-%Y") + ".html"):
+                raise ValueError("Date identity not verified")
+        except (KeyError, TypeError, ValueError):
+            status = "date_unverified"
+        else:
+            source_text = source.read_text(encoding="utf-8")
+            root_text = root.read_text(encoding="utf-8")
+            footer = (
+                "\n        <div style=\"margin-top: 40px; color: #8b949e; border-top: 1px solid #30363d; padding-top: 20px;\">\n"
+                "            <p>Relatório gerado em: " + day.strftime("%d/%m/%Y") + "</p>\n"
+                "        </div>\n        "
+            )
+            if root_text == source_text:
+                status = "identical"
+            elif root_text == source_text + footer:
+                status = "generated_footer"
+            else:
+                status = "different"
+        groups[status]["files"] += 1
+        groups[status]["root_bytes"] += root_bytes
+    return {
+        "scope": "staged_root_html_content_only_read_only",
+        "groups": groups,
+        "checked": sum(group["files"] for group in groups.values()),
+        "root_bytes": sum(group["root_bytes"] for group in groups.values()),
+        "content_match_files": groups["identical"]["files"] + groups["generated_footer"]["files"],
+        "raw_byte_ceiling_before_alias_overhead": groups["identical"]["root_bytes"] + groups["generated_footer"]["root_bytes"],
+        "newline_normalized": True,
+        "relative_resources_and_browser_behavior_verified": False,
+        "deployment_authorized": False,
+    }
+
+
 class ByteCounter:
     """A write-only sink: measure the stream, never retain the package."""
     def __init__(self, downstream=None):
@@ -412,6 +463,7 @@ def main():
                 if footprint["files"] != result["files"] or footprint["file_bytes"] != result["bytes"]:
                     raise ValueError("Candidate footprint changed")
                 result["package_footprint"] = footprint
+                result["root_html_equivalence"] = audit_root_html_equivalence(site)
             if args.browser_check and result["technical_gate_passed"]:
                 result["browser"] = browser_audit(site)
                 result["technical_gate_passed"] = result["browser"]["passed"]
