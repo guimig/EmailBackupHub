@@ -127,10 +127,31 @@ def audit_metric(doc, metric, markers):
     return {**base, "status": "conciliado", "reason": "detalhes, total geral e metrica publicada coincidem"}
 
 
+def exercise_evidence(doc):
+    metadata = doc.get("metadata")
+    if not isinstance(metadata, dict):
+        return {"status": "unconfirmed", "year": None}
+    reference = metadata.get("exercise_reference")
+    if not isinstance(reference, dict):
+        return {"status": "unconfirmed", "year": None}
+    status, year = reference.get("status"), reference.get("year")
+    if status == "ambiguous":
+        return {"status": "ambiguous", "year": None}
+    if status != "indicated":
+        return {"status": "unconfirmed", "year": None}
+    if (type(year) is not int or not 2000 <= year <= 2099
+            or reference.get("evidence_years") != [year]
+            or reference.get("source") not in {"title", "column_periods", "title_and_column_periods"}
+            or metadata.get("exercicio") != year):
+        return {"status": "inconsistent", "year": None}
+    return {"status": "indicated", "year": year}
+
+
 def audit_report(doc):
     slug = doc.get("slug")
     return {"slug": slug, "report_date": doc.get("date_iso"),
             "exercise_reported": (doc.get("metadata") or {}).get("exercicio"),
+            "exercise_evidence": exercise_evidence(doc),
             "metrics": {metric: audit_metric(doc, metric, markers)
                         for metric, markers in RULES.get(slug, {}).items()}}
 
@@ -155,12 +176,18 @@ def compare_expense_balances(expense, balance):
     if not expense or not balance:
         return {**result, "reason": "relatorio ausente"}
     date = expense.get("date_iso")
-    year = (expense.get("metadata") or {}).get("exercicio")
-    if not date or not year or date != balance.get("date_iso") or year != (balance.get("metadata") or {}).get("exercicio"):
-        return {**result, "reason": "datas de relatorio ou exercicios nao equivalentes"}
+    evidence = {"expense": exercise_evidence(expense), "balance": exercise_evidence(balance)}
+    result["exercise_evidence"] = evidence
+    if not date or date != balance.get("date_iso"):
+        return {**result, "reason": "datas de relatorio nao equivalentes"}
+    result["report_date"] = date
     a, b = coverage_keys(expense), coverage_keys(balance)
     if a is None or b is None or a != b:
         return {**result, "reason": "cobertura de chaves NE/ND/ND detalhada nao demonstrada"}
+    result["coverage_count"] = len(a)
+    year = evidence["expense"]["year"]
+    if not year or year != evidence["balance"]["year"]:
+        return {**result, "reason": "exercicio indicado equivalente nao demonstrado; ano de extracao nao basta"}
     e, s = audit_report(expense)["metrics"], audit_report(balance)["metrics"]
     if not all(item["status"] == "conciliado" for item in [*e.values(), *s.values()]):
         return {**result, "reason": "uma ou mais metricas de base nao conciliadas"}
@@ -172,8 +199,8 @@ def compare_expense_balances(expense, balance):
     )
     comparisons = [{"metric": name, "expected_cents": expected, "observed_cents": observed,
                     "difference_cents": observed - expected} for name, expected, observed in pairs]
-    return {"status": "conciliado" if all(item["difference_cents"] == 0 for item in comparisons) else "divergente",
-            "reason": "mesma data de relatorio, exercicio informado e cobertura unica de NE/ND/ND detalhada; nao equivale a certificacao contabil",
+    return {**result, "status": "conciliado" if all(item["difference_cents"] == 0 for item in comparisons) else "divergente",
+            "reason": "mesma data de relatorio, exercicio indicado e cobertura unica de NE/ND/ND detalhada; nao equivale a certificacao contabil",
             "coverage_count": len(a), "report_date": date, "exercise_reported": year,
             "comparisons": comparisons}
 

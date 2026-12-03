@@ -85,3 +85,42 @@ test('absence in current index is flagged without deleting favorites or claiming
   assert.deepEqual(recovered.missing,[]);
   assert.ok(recovered.state.favorites.includes('relatorio-b'));
 });
+
+const Exercise = require('../assets/js/exercise-reference.js');
+
+function exerciseFixture(year, status='indicated', source='title', evidence=[year]) {
+  return {metadata:{exercicio:year,exercise_reference:{year,status,source,evidence_years:evidence}}};
+}
+
+test('exercise catalog selects only explicitly indicated years, not extraction or legacy fallback', () => {
+  const oldExercise = {...exerciseFixture(2026),date_iso:'2027-01-03'};
+  const nextExercise = exerciseFixture(2027,'indicated','column_periods');
+  const historical = exerciseFixture(2024);
+  const missing = {metadata:{exercicio:2026},date_iso:'2026-12-02'};
+  const ambiguous = exerciseFixture(null,'ambiguous','multiple_or_conflicting_years',[2025,2026]);
+  const inconsistent = exerciseFixture(2026,'indicated','column_periods',[2025]);
+  assert.deepEqual(Exercise.options([oldExercise,nextExercise,historical,missing,ambiguous,inconsistent])
+    .map(x=>[x.key,x.count]),[['year:2027',1],['year:2026',1],['year:2024',1],
+      ['unconfirmed',1],['ambiguous',1],['inconsistent',1]]);
+  assert.equal(Exercise.matches(oldExercise,'year:2026'),true);
+  assert.equal(Exercise.matches(oldExercise,'year:2027'),false);
+  assert.equal(Exercise.matches(missing,'year:2026'),false);
+  assert.equal(Exercise.matches(missing,'unconfirmed'),true);
+  assert.equal(Exercise.matches(ambiguous,'ambiguous'),true);
+  assert.equal(Exercise.matches(inconsistent,'inconsistent'),true);
+  assert.equal(Exercise.matches(inconsistent,''),true);
+});
+
+test('conflicting, nonnumeric or unsupported evidence never becomes a confirmed year', () => {
+  for (const report of [
+    exerciseFixture('2026'),
+    exerciseFixture(2026,'indicated','report_date_only'),
+    exerciseFixture(2026,'indicated','title',[2025,2026]),
+    {...exerciseFixture(2026),metadata:{...exerciseFixture(2026).metadata,exercicio:2025}},
+    {metadata:{exercise_reference:{status:'indicated',year:2026}}}
+  ]) {
+    assert.equal(Exercise.reference(report).status,'inconsistent');
+    assert.equal(Exercise.matches(report,'year:2026'),false);
+  }
+  assert.equal(Exercise.reference(null).status,'unconfirmed');
+});

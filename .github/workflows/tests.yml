@@ -76,6 +76,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          python -m pip check
 
       - name: Run unit tests
         run: |
@@ -112,7 +113,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: viewer-ux-preview
-          path: artifacts/viewer-ui/*.png
+          # Upload only the two synthetic-fixture captures. Real-report smoke tests
+          # still run, but their screenshots remain on the ephemeral runner.
+          path: |
+            artifacts/viewer-ui/desktop.png
+            artifacts/viewer-ui/mobile.png
           if-no-files-found: warn
           retention-days: 7
 

@@ -10,6 +10,7 @@ let report = null;
     const Filters = window.EmailBackupHubFilters;
     const SavedViews = window.EmailBackupHubSavedViews;
     const SchemaGuard = window.EmailBackupHubSchemaGuard || null;
+    const Exercise = window.EmailBackupHubExercise || null;
     let schemaDiagnostic = null;
     let urlStateWarnings = [];
     const Charts = window.EmailBackupHubCharts;
@@ -130,9 +131,28 @@ let report = null;
       ]
     };
 
+    // Only generated report/snapshot JSONs in this site may be requested.
+    // URLSearchParams has already decoded the query once; never decode it again.
+    function safeReportJsonPath(value) {
+      if (typeof value !== 'string' || /[\s%\\?#:]/u.test(value)) return null;
+      if (/^data\/reports\/[\p{L}\p{N}_-]+\.json$/u.test(value)) return value;
+      if (/^data\/snapshots\/[\p{L}\p{N}_-]+\/\d{4}-\d{2}-\d{2}-[a-f0-9]{8,64}\.json$/u.test(value)) return value;
+      return null;
+    }
+
+    function safeOriginalHtmlPath(value) {
+      if (typeof value !== 'string' || /[\s%\\?#:]/u.test(value)) return null;
+      if (/^[\p{L}\p{N}_-]+\.html$/u.test(value)) return value;
+      const match = /^emails\/([\p{L}\p{N}_-]+)\/([\p{L}\p{N}_-]+)_\d{2}-\d{2}-\d{4}\.html$/u.exec(value);
+      return match && match[1] === match[2] ? value : null;
+    }
+
     function reportUrl() {
       const params = new URLSearchParams(location.search);
-      return params.get('report') || 'data/index.json';
+      const sources = params.getAll('report');
+      const path = sources.length === 1 && safeReportJsonPath(sources[0]);
+      if (!path) throw new Error('Fonte inválida. Abra um relatório pelo catálogo.');
+      return path;
     }
 
     function friendlyReportTitle() {
@@ -160,7 +180,7 @@ let report = null;
     async function loadReport() {
       const url = reportUrl();
       const [response, definitions] = await Promise.all([
-        fetch(url),
+        fetch(url, { credentials: 'same-origin', redirect: 'error' }),
         EmailBackupHub.loadReportDefinitions()
       ]);
       reportDefinitions = definitions;
@@ -170,14 +190,18 @@ let report = null;
         throw new Error('Estrutura de relatório inválida. Verifique a geração do JSON da fonte.');
       }
       byId('title').textContent = friendlyReportTitle();
-      byId('htmlLink').href = report.html_path || '#';
+      const htmlPath = safeOriginalHtmlPath(report.html_path);
+      const htmlLink = byId('htmlLink');
+      htmlLink.hidden = !htmlPath;
+      if (htmlPath) htmlLink.href = htmlPath;
+      else htmlLink.removeAttribute('href');
       byId('jsonLink').href = url;
       byId('meta').innerHTML = [
-        `Data: ${report.date || '-'}`,
+        `Data do relatório: ${report.date || '-'}`,
         `Periodicidade: ${report.metadata?.periodicidade || '-'}`,
         `Status: ${report.metadata?.status || '-'}`,
         `Idade: ${report.metadata?.idade_dias ?? '-'} dias`,
-        `Exercício: ${report.metadata?.exercicio || '-'}`,
+        Exercise?.reference(report).label || 'Exercício não confirmado',
         `Linhas: ${report.metadata?.row_count ?? 0}`
       ].map(text => `<span class="tag">${escapeHtml(text)}</span>`).join('');
       const quality = qualitySummary(report);

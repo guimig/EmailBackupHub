@@ -35,6 +35,7 @@ function fixture() {
   };
   const context = vm.createContext({
     document: { getElementById, documentElement: { dataset: {} } },
+    window: { EmailBackupHubExercise: require('../assets/js/exercise-reference.js') },
     localStorage: { getItem: () => null, setItem: () => {} },
     console: { error() {}, warn() {} },
     EmailBackupHub: {
@@ -51,7 +52,7 @@ function fixture() {
   vm.runInContext(source.slice(0, cut) + `
     globalThis.expose = {
       loadData, renderReportCatalog, handleSearchInput, latestFinancialDate, applyTheme,
-      csvCell, reportFreshness, sortValue, describeWorkflowRun, checkWorkflowHealth, renderFreshnessNotice, cachedReportSearchText, filteredReports,
+      csvCell, reportFreshness, summarizeFreshness, sortValue, describeWorkflowRun, checkWorkflowHealth, renderFreshnessNotice, cachedReportSearchText, filteredReports,
       setDefinitions: definitions => { reportDefinitions = definitions; },
       setFinance: docs => { financialReports = docs; },
       setFinanceFunctions: (load, render) => { loadFinancialReports = load; renderFinancialSummary = render; },
@@ -185,7 +186,7 @@ test('relatórios mensais, históricos, limites configurados e datas inválidas 
   assert.equal(api.reportFreshness(monthly, now).status, 'atualizado');
   assert.equal(api.reportFreshness({...monthly,date_iso:'2026-10-01'},now).status,'desatualizado');
   const historical = {...fakeReport('h','H','historico'), date_iso:'2024-01-01'};
-  assert.equal(api.reportFreshness(historical,now).status,'atualizado');
+  assert.equal(api.reportFreshness(historical,now).status,'historico');
   assert.equal(api.reportFreshness(historical,now).limit,null);
   for (const date_iso of ['2026-02-30','2026-12-03','invalid','']) {
     const result = api.reportFreshness({...monthly,date_iso},now);
@@ -252,4 +253,67 @@ test('search normalizes once per report version and releases the original detail
   api.handleSearchInput();
   assert.equal(report.normalizedSearchText,cached);
   assert.match(el('rows').innerHTML,/Ação/);
+});
+
+test('catalog exercise scope filters list without fetching historical data or recalculating finance', () => {
+  const {api,el,requests} = fixture();
+  let painted = 0;
+  api.setFinanceFunctions(async () => {}, () => { painted++; });
+  const indicated = {...fakeReport('closing','Fechamento 2026'),displayTitle:'Fechamento 2026',searchText:'',date_iso:'2027-01-03'};
+  indicated.metadata = {...indicated.metadata,exercicio:2026,
+    exercise_reference:{status:'indicated',year:2026,source:'column_periods',evidence_years:[2026]}};
+  const uncertain = {...fakeReport('uncertain','Fonte sem referência'),displayTitle:'Fonte sem referência',searchText:''};
+  uncertain.metadata = {...uncertain.metadata,exercicio:2026};
+  api.getReports().push(indicated,uncertain);
+  el('exerciseScope').value='year:2026';
+  api.renderReportCatalog();
+  assert.match(el('rows').innerHTML,/Fechamento 2026/);
+  assert.doesNotMatch(el('rows').innerHTML,/Fonte sem referência/);
+  el('exerciseScope').value='unconfirmed';
+  api.renderReportCatalog();
+  assert.match(el('rows').innerHTML,/Fonte sem referência/);
+  assert.doesNotMatch(el('rows').innerHTML,/Fechamento 2026/);
+  assert.equal(painted,0);
+  assert.deepEqual(requests,[]);
+});
+
+test('B2: atualidade recorrente exclui históricos e explicita ausência de evidência', () => {
+  const {api} = fixture();
+  const now = new Date('2026-12-02T12:00:00Z');
+  const current = {...fakeReport('a','A'),date_iso:'2026-12-02'};
+  const stale = {...fakeReport('b','B'),date_iso:'2026-10-31'};
+  const history = {...fakeReport('h','H','historico'),date_iso:'2024-01-01'};
+  const undatedHistory = {...history,slug:'h2',date_iso:'invalid'};
+  const unknown = {...current,slug:'u',date_iso:'invalid'};
+  const noSchedule = {...current,slug:'n',metadata:{limite_dias:null}};
+  const custom = {...current,slug:'c',metadata:{periodicidade:'semestral',limite_dias:180}};
+  const result = api.summarizeFreshness([current,stale,history,undatedHistory,unknown,noSchedule,custom],now);
+  assert.deepEqual({...result},{total:7,historical:2,historicalUnknown:1,recurring:4,updated:2,stale:1,unknown:1,unclassified:1});
+  assert.equal(api.reportFreshness(noSchedule,now).status,'indisponivel');
+  assert.equal(api.reportFreshness(undatedHistory,now).status,'indisponivel');
+  api.setDefinitions({a:{periodicidade:'historico'}});
+  assert.equal(api.reportFreshness(current,now).status,'historico');
+  assert.equal(api.summarizeFreshness([current],now).recurring,0);
+  assert.equal(api.summarizeFreshness([],now).total,0);
+});
+
+test('B2: catálogo mostra históricos em estado próprio e não no contador de atualizados', () => {
+  const {api,el} = fixture();
+  const h = {...fakeReport('hist','Historico','historico'),date_iso:'2024-01-01',displayTitle:'Historico',searchText:''};
+  const old = {...fakeReport('old','Antigo'),date_iso:'2020-01-01',displayTitle:'Antigo',searchText:''};
+  api.getReports().push(h,old);
+  api.renderReportCatalog();
+  assert.equal(el('totalReports').textContent,2);
+  assert.equal(el('updatedReports').textContent,0);
+  assert.equal(el('staleReports').textContent,1);
+  assert.equal(el('historicalReports').textContent,'Históricos: 1');
+  assert.equal(el('recurringReports').textContent,'atualizados de 1 recorrente');
+  assert.match(el('rows').innerHTML,/histórico \(sem prazo\)/);
+  el('status').value='atualizado';
+  api.renderReportCatalog();
+  assert.doesNotMatch(el('rows').innerHTML,/Historico/);
+  el('status').value='historico';
+  api.renderReportCatalog();
+  assert.match(el('rows').innerHTML,/Historico/);
+  assert.doesNotMatch(el('rows').innerHTML,/Antigo/);
 });

@@ -106,6 +106,7 @@ function fixture(params = '?report=data/reports/novo.json', options = {}) {
     '  filtered: () => filteredRows(),',
     '  exportAll: () => { exportCsv(); return csvOutput; },',
     '  restore: () => restoreStateFromUrl(),',
+    '  reportUrl, safeReportJsonPath, safeOriginalHtmlPath,',
     '  getPage: () => currentPage, getPageSize: () => pageSize,',
     '  getFilters: () => columnFilters,',
     '  getSort: () => columnSort,',
@@ -348,4 +349,30 @@ test('filtro em coluna removida é descartado e não migra para a coluna seguint
   assert.equal(second.api.getFilters().Saldo,undefined);
   assert.equal(second.api.getFilters().Competência,undefined);
   assert.equal(second.api.filtered().length,135);
+});
+
+test('viewer accepts generated report URLs and compatible historical snapshots only', () => {
+  const { api } = fixture('?report=data%2Freports%2Fnovo.json');
+  assert.equal(api.reportUrl(), 'data/reports/novo.json');
+  assert.equal(api.safeReportJsonPath('data/snapshots/novo/2026-12-02-a123456789ab.json'),
+               'data/snapshots/novo/2026-12-02-a123456789ab.json');
+  for (const source of ['https://example.org/report.json','//example.org/a.json','/data/reports/novo.json',
+    'data/reports/../search-index.json','data/reports/%2e%2e/index.json','data/cache-index.json',
+    'data/reports/novo.json?x=1','data/reports/novo.json#x','data/reports/novo.json\n',
+    'data\\reports\\novo.json','javascript:alert(1)']) {
+    assert.equal(api.safeReportJsonPath(source), null);
+    assert.throws(() => fixture('?report='+encodeURIComponent(source)).api.reportUrl(), /Fonte inválida/);
+  }
+  assert.throws(() => fixture('?report=data/reports/a.json&report=data/reports/b.json').api.reportUrl(), /Fonte inválida/);
+  assert.throws(() => fixture('').api.reportUrl(), /Fonte inválida/);
+});
+
+test('original HTML links cannot select arbitrary URLs or mismatched report paths', () => {
+  const { api } = fixture();
+  assert.equal(api.safeOriginalHtmlPath('novo.html'), 'novo.html');
+  assert.equal(api.safeOriginalHtmlPath('emails/novo/novo_02-12-2026.html'),'emails/novo/novo_02-12-2026.html');
+  for (const source of ['javascript:alert(1)','https://example.org/x.html','//example.org/x.html',
+    'emails/a/b_02-12-2026.html','emails/a/../x.html','data/reports/novo.json','novo.html\n']) {
+    assert.equal(api.safeOriginalHtmlPath(source), null);
+  }
 });

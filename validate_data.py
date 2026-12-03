@@ -97,8 +97,10 @@ def parse_iso_date(value: Any) -> bool:
 def path_from_data(value: Any) -> Path | None:
     if not isinstance(value, str) or not value.strip():
         return None
-    normalized = value.split("#", 1)[0].split("?", 1)[0].replace("\\", "/")
-    return ROOT / normalized
+    from publication_contract import safe_artifact_path
+
+    normalized = value.split("#", 1)[0].split("?", 1)[0]
+    return safe_artifact_path(ROOT, normalized)
 
 
 def report_entries(index_data: Any) -> list[dict[str, Any]]:
@@ -168,7 +170,7 @@ def validate_index(validation: Validation) -> list[dict[str, Any]]:
         if not isinstance(slug, str) or not slug.strip():
             validation.error(f"Relatorio #{idx} em data/index.json sem slug")
         elif slug in seen_slugs:
-            validation.warn(f"Slug duplicado em data/index.json: {slug}")
+            validation.error(f"Slug duplicado em data/index.json: relatorio #{idx}")
         else:
             seen_slugs.add(slug)
 
@@ -179,10 +181,10 @@ def validate_index(validation: Validation) -> list[dict[str, Any]]:
                     validation.warn(f"{slug or '#'+str(idx)} sem viewer_path")
                 continue
             path = path_from_data(value)
-            if path is not None and field != "viewer_path" and not path.exists():
-                validation.error(f"{field} referenciado nao existe: {value}")
-            if isinstance(value, str) and value.startswith("/"):
-                validation.error(f"{field} usa caminho absoluto: {value}")
+            if path is None:
+                validation.error(f"{field} inseguro ou invalido em relatorio #{idx}")
+            elif field != "viewer_path" and not path.is_file():
+                validation.error(f"{field} referenciado nao existe em relatorio #{idx}")
 
         report_date = first_present(item, ("date_iso", "data_iso", "generated_at"))
         if report_date and isinstance(report_date, str) and len(report_date) >= 10:
@@ -406,6 +408,11 @@ def validate_repository(strict: bool = False) -> Validation:
     if validate_required_data(validation, strict=strict):
         validate_index(validation)
         validate_all_jsons(validation)
+        if strict:
+            from publication_contract import audit_publication
+
+            for error in audit_publication(ROOT)["errors"]:
+                validation.error(f"Contrato de publicacao: {error['code']} (relatorio #{error['entry']})")
         validate_run_log_security(validation)
         validate_financial_reconciliation(validation)
     return validation
