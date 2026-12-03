@@ -1,5 +1,7 @@
 """Bounded, privacy-minimized observations of completed message ingestion."""
 
+from report_storage import STORAGE_OUTCOMES
+
 OUTCOMES = ("processed", "no_return", "skipped_other", "failed", "unclassified")
 
 
@@ -29,9 +31,14 @@ def build_ingestion_observation(details, known_slugs):
     totals = empty_counts()
     unknown_report = empty_counts()
     reports = {}
+    storage_counts = dict.fromkeys((*STORAGE_OUTCOMES, "unclassified"), 0)
     for detail in details:
         outcome = classify(detail)
         totals[outcome] += 1
+        if outcome == "processed":
+            storage = detail.get("storage_outcome")
+            key = storage if storage in STORAGE_OUTCOMES else "unclassified"
+            storage_counts[key] += 1
         slug = detail.get("slug") if isinstance(detail, dict) else None
         if isinstance(slug, str) and slug in known_slugs:
             reports.setdefault(slug, empty_counts())[outcome] += 1
@@ -41,6 +48,7 @@ def build_ingestion_observation(details, known_slugs):
         "scope": "ingestion_observation",
         "schema_version": 1,
         "counts": totals,
+        "storage_counts": storage_counts,
         "reports": dict(sorted(reports.items())),
         "unknown_report": unknown_report,
     }

@@ -106,7 +106,7 @@ def audit_history(root, before):
             years[str(date.year)] += 1
             first_date = date if first_date is None else min(first_date, date)
             last_date = date if last_date is None else max(last_date, date)
-            prior = date < before
+            prior = before is None or date < before
             if prior:
                 older += 1
                 months[date.isoformat()[:7]] += 1
@@ -158,7 +158,8 @@ def audit_history(root, before):
     if index.get("history_count") != count or not isinstance(summary, dict) or summary.get("retained_files") != count:
         errors["selected_count_mismatch"] += 1
     return {
-        "before_extraction_date": before.isoformat(), "selected_count": count,
+        "before_extraction_date": before.isoformat() if before is not None else None,
+        "scope": "all_selected" if before is None else "before_extraction_date", "selected_count": count,
         "unique_source_paths": len(selected), "unique_snapshot_paths": len(snapshots),
         "cache_entries": len(cache), "cache_unselected": len(set(cache) - selected),
         "selected_by_extraction_year": dict(sorted(years.items())),
@@ -175,12 +176,14 @@ def audit_history(root, before):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("--before", default=DEFAULT_SERIES_START, help="exclusive extraction-date threshold (YYYY-MM-DD)")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--before", default=DEFAULT_SERIES_START, help="exclusive extraction-date threshold (YYYY-MM-DD)")
+    selection.add_argument("--all-selected", action="store_true", help="read every retention-selected snapshot")
     args = parser.parse_args(argv)
     try:
-        if iso_date(args.before) is None:
+        if not args.all_selected and iso_date(args.before) is None:
             raise ValueError("invalid date")
-        result = audit_history(args.root, series_start_date(args.before))
+        result = audit_history(args.root, None if args.all_selected else series_start_date(args.before))
     except (AuditInputError, ValueError):
         print(json.dumps({"ok": False, "errors": {"invalid_input": 1}}))
         return 2

@@ -89,6 +89,14 @@ class RunLoggerPrivacyTests(unittest.TestCase):
         run_logger.add_run_error(state,"fetch",ValueError("secret text"))
         self.assertEqual(state["errors"],[{"stage":"fetch","message":"ValueError"}])
 
+    def test_storage_outcomes_are_allowlisted(self):
+        for value in ("created", "identical", "replaced_same_filename"):
+            detail = run_logger.safe_email_entry({"status": "processed", "storage_outcome": value})
+            self.assertEqual(detail["storage_outcome"], value)
+        for item in ({"status": "processed", "storage_outcome": "private@example.org"},
+                     {"status": "failed", "storage_outcome": "created"}):
+            self.assertNotIn("storage_outcome", run_logger.safe_email_entry(item))
+
 
 if __name__ == "__main__":
     unittest.main()
