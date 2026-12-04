@@ -3,9 +3,9 @@
   "parser_version": "2026-11-23.1",
   "slug": "recolhimento-proprio-gru",
   "title": "Recolhimento Próprio - GRU",
-  "date": "02/12/2026",
-  "date_iso": "2026-12-02",
-  "html_path": "emails/recolhimento-proprio-gru/recolhimento-proprio-gru_02-12-2026.html",
+  "date": "03/12/2026",
+  "date_iso": "2026-12-03",
+  "html_path": "emails/recolhimento-proprio-gru/recolhimento-proprio-gru_03-12-2026.html",
   "category": "Recolhimento Próprio - GRU",
   "columns": [
     "Cód. Recolhimento GRU",
@@ -223,6 +223,15 @@
       "Recolhedor Doc.": "PJ",
       "Conta Contábil / Doc - Valor": "1659,12",
       "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "1.659,12"
+    },
+    {
+      "Cód. Recolhimento GRU": "28808",
+      "Cód. Recolhimento GRU (2)": "REC DE CONCES DIREITO REAL USO AREA PUBLICA",
+      "Emissão - Mês": "DEZ/2026",
+      "Emissão - Dia": "02/12/2026",
+      "Recolhedor Doc.": "PJ",
+      "Conta Contábil / Doc - Valor": "5594,78",
+      "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "5.594,78"
     },
     {
       "Cód. Recolhimento GRU": "28812",
@@ -1728,6 +1737,15 @@
       "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "18,00"
     },
     {
+      "Cód. Recolhimento GRU": "28830",
+      "Cód. Recolhimento GRU (2)": "SERVICOS ADMINISTRATIVOS",
+      "Emissão - Mês": "DEZ/2026",
+      "Emissão - Dia": "01/12/2026",
+      "Recolhedor Doc.": "PF",
+      "Conta Contábil / Doc - Valor": "13",
+      "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "13,00"
+    },
+    {
       "Cód. Recolhimento GRU": "28832",
       "Cód. Recolhimento GRU (2)": "SERVICOS EDUCACIONAIS",
       "Emissão - Mês": "JAN/2026",
@@ -2104,6 +2122,15 @@
       "Recolhedor Doc.": "-8",
       "Conta Contábil / Doc - Valor": "775,93",
       "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "775,93"
+    },
+    {
+      "Cód. Recolhimento GRU": "28852",
+      "Cód. Recolhimento GRU (2)": "OUTRAS RESTITUICOES",
+      "Emissão - Mês": "DEZ/2026",
+      "Emissão - Dia": "02/12/2026",
+      "Recolhedor Doc.": "PJ",
+      "Conta Contábil / Doc - Valor": "1973,19",
+      "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "1.973,19"
     },
     {
       "Cód. Recolhimento GRU": "68888",
@@ -2540,7 +2567,23 @@
       "label": "28808",
       "values": {
         "Cód. Recolhimento GRU": 28808.0,
-        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": 66373.11
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": 5594.78
+      },
+      "raw": {
+        "Cód. Recolhimento GRU": "28808",
+        "Cód. Recolhimento GRU (2)": "REC DE CONCES DIREITO REAL USO AREA PUBLICA",
+        "Emissão - Mês": "DEZ/2026",
+        "Emissão - Dia": "Total",
+        "Recolhedor Doc.": "",
+        "Conta Contábil / Doc - Valor": "",
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "5.594,78"
+      }
+    },
+    {
+      "label": "28808",
+      "values": {
+        "Cód. Recolhimento GRU": 28808.0,
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": 71967.89
       },
       "raw": {
         "Cód. Recolhimento GRU": "28808",
@@ -2549,7 +2592,7 @@
         "Emissão - Dia": "",
         "Recolhedor Doc.": "",
         "Conta Contábil / Doc - Valor": "",
-        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "66.373,11"
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "71.967,89"
       }
     },
     {
@@ -2924,7 +2967,23 @@
       "label": "28830",
       "values": {
         "Cód. Recolhimento GRU": 28830.0,
-        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": 1532.0
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": 13.0
+      },
+      "raw": {
+        "Cód. Recolhimento GRU": "28830",
+        "Cód. Recolhimento GRU (2)": "SERVICOS ADMINISTRATIVOS",
+        "Emissão - Mês": "DEZ/2026",
+        "Emissão - Dia": "Total",
+        "Recolhedor Doc.": "",
+        "Conta Contábil / Doc - Valor": "",
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "13,00"
+      }
+    },
+    {
+      "label": "28830",
+      "values": {
+        "Cód. Recolhimento GRU": 28830.0,
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": 1545.0
       },
       "raw": {
         "Cód. Recolhimento GRU": "28830",
@@ -2933,7 +2992,7 @@
         "Emissão - Dia": "",
         "Recolhedor Doc.": "",
         "Conta Contábil / Doc - Valor": "",
-        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "1.532,00"
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "1.545,00"
       }
     },
     {
@@ -3196,7 +3255,23 @@
       "label": "28852",
       "values": {
         "Cód. Recolhimento GRU": 28852.0,
-        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": 32222.78
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": 1973.19
+      },
+      "raw": {
+        "Cód. Recolhimento GRU": "28852",
+        "Cód. Recolhimento GRU (2)": "OUTRAS RESTITUICOES",
+        "Emissão - Mês": "DEZ/2026",
+        "Emissão - Dia": "Total",
+        "Recolhedor Doc.": "",
+        "Conta Contábil / Doc - Valor": "",
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "1.973,19"
+      }
+    },
+    {
+      "label": "28852",
+      "values": {
+        "Cód. Recolhimento GRU": 28852.0,
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": 34195.97
       },
       "raw": {
         "Cód. Recolhimento GRU": "28852",
@@ -3205,7 +3280,7 @@
         "Emissão - Dia": "",
         "Recolhedor Doc.": "",
         "Conta Contábil / Doc - Valor": "",
-        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "32.222,78"
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "34.195,97"
       }
     },
     {
@@ -3323,7 +3398,7 @@
     {
       "label": "Total",
       "values": {
-        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": 263725.46
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": 271306.43
       },
       "raw": {
         "Cód. Recolhimento GRU": "Total",
@@ -3332,7 +3407,7 @@
         "Emissão - Dia": "",
         "Recolhedor Doc.": "",
         "Conta Contábil / Doc - Valor": "",
-        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "263.725,46"
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "271.306,43"
       }
     }
   ],
@@ -3794,6 +3869,30 @@
       }
     },
     {
+      "type": "data",
+      "raw": {
+        "Cód. Recolhimento GRU": "28808",
+        "Cód. Recolhimento GRU (2)": "REC DE CONCES DIREITO REAL USO AREA PUBLICA",
+        "Emissão - Mês": "DEZ/2026",
+        "Emissão - Dia": "02/12/2026",
+        "Recolhedor Doc.": "PJ",
+        "Conta Contábil / Doc - Valor": "5594,78",
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "5.594,78"
+      }
+    },
+    {
+      "type": "total",
+      "raw": {
+        "Cód. Recolhimento GRU": "28808",
+        "Cód. Recolhimento GRU (2)": "REC DE CONCES DIREITO REAL USO AREA PUBLICA",
+        "Emissão - Mês": "DEZ/2026",
+        "Emissão - Dia": "Total",
+        "Recolhedor Doc.": "",
+        "Conta Contábil / Doc - Valor": "",
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "5.594,78"
+      }
+    },
+    {
       "type": "total",
       "raw": {
         "Cód. Recolhimento GRU": "28808",
@@ -3802,7 +3901,7 @@
         "Emissão - Dia": "",
         "Recolhedor Doc.": "",
         "Conta Contábil / Doc - Valor": "",
-        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "66.373,11"
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "71.967,89"
       }
     },
     {
@@ -6086,6 +6185,30 @@
       }
     },
     {
+      "type": "data",
+      "raw": {
+        "Cód. Recolhimento GRU": "28830",
+        "Cód. Recolhimento GRU (2)": "SERVICOS ADMINISTRATIVOS",
+        "Emissão - Mês": "DEZ/2026",
+        "Emissão - Dia": "01/12/2026",
+        "Recolhedor Doc.": "PF",
+        "Conta Contábil / Doc - Valor": "13",
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "13,00"
+      }
+    },
+    {
+      "type": "total",
+      "raw": {
+        "Cód. Recolhimento GRU": "28830",
+        "Cód. Recolhimento GRU (2)": "SERVICOS ADMINISTRATIVOS",
+        "Emissão - Mês": "DEZ/2026",
+        "Emissão - Dia": "Total",
+        "Recolhedor Doc.": "",
+        "Conta Contábil / Doc - Valor": "",
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "13,00"
+      }
+    },
+    {
       "type": "total",
       "raw": {
         "Cód. Recolhimento GRU": "28830",
@@ -6094,7 +6217,7 @@
         "Emissão - Dia": "",
         "Recolhedor Doc.": "",
         "Conta Contábil / Doc - Valor": "",
-        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "1.532,00"
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "1.545,00"
       }
     },
     {
@@ -6794,6 +6917,30 @@
       }
     },
     {
+      "type": "data",
+      "raw": {
+        "Cód. Recolhimento GRU": "28852",
+        "Cód. Recolhimento GRU (2)": "OUTRAS RESTITUICOES",
+        "Emissão - Mês": "DEZ/2026",
+        "Emissão - Dia": "02/12/2026",
+        "Recolhedor Doc.": "PJ",
+        "Conta Contábil / Doc - Valor": "1973,19",
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "1.973,19"
+      }
+    },
+    {
+      "type": "total",
+      "raw": {
+        "Cód. Recolhimento GRU": "28852",
+        "Cód. Recolhimento GRU (2)": "OUTRAS RESTITUICOES",
+        "Emissão - Mês": "DEZ/2026",
+        "Emissão - Dia": "Total",
+        "Recolhedor Doc.": "",
+        "Conta Contábil / Doc - Valor": "",
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "1.973,19"
+      }
+    },
+    {
       "type": "total",
       "raw": {
         "Cód. Recolhimento GRU": "28852",
@@ -6802,7 +6949,7 @@
         "Emissão - Dia": "",
         "Recolhedor Doc.": "",
         "Conta Contábil / Doc - Valor": "",
-        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "32.222,78"
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "34.195,97"
       }
     },
     {
@@ -7150,18 +7297,18 @@
         "Emissão - Dia": "",
         "Recolhedor Doc.": "",
         "Conta Contábil / Doc - Valor": "",
-        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "263.725,46"
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "271.306,43"
       }
     }
   ],
   "metadata": {
-    "ultima_atualizacao": "2026-12-02T13:29:55.921959-03:00",
-    "idade_dias": 1,
+    "ultima_atualizacao": "2026-12-03T17:21:07.992836-03:00",
+    "idade_dias": 0,
     "periodicidade": "diaria",
     "exercicio": 2026,
     "fonte_email_uid": null,
-    "hash_conteudo": "5edb6e39e185b4c9993e00b3cdce253af0a46ffb6082c4d9ff24e3396bb8e381",
-    "row_count": 253,
+    "hash_conteudo": "ccff574276c3f202b7c912ac1d6a791086ddfe577505def4346ee078baa4b635",
+    "row_count": 256,
     "column_count": 7,
     "status": "atualizado",
     "limite_dias": 1,
@@ -7182,7 +7329,7 @@
     ]
   },
   "metrics": {
-    "gru_arrecadada": 263725.46
+    "gru_arrecadada": 271306.43
   },
   "metrics_meta": {
     "gru_arrecadada": {
@@ -7199,8 +7346,8 @@
       "filter_kind": "numeric_range",
       "confidence": "medium",
       "inferred_from": "values",
-      "sampled_rows": 253,
-      "nonempty_samples": 253,
+      "sampled_rows": 256,
+      "nonempty_samples": 256,
       "missing_samples": 0,
       "distinct_samples": 8,
       "valid_ratio": 1.0,
@@ -7212,8 +7359,8 @@
       "filter_kind": "multi_select",
       "confidence": "medium",
       "inferred_from": "values_cardinality",
-      "sampled_rows": 253,
-      "nonempty_samples": 253,
+      "sampled_rows": 256,
+      "nonempty_samples": 256,
       "missing_samples": 0,
       "distinct_samples": 8,
       "valid_ratio": 1.0,
@@ -7225,10 +7372,10 @@
       "filter_kind": "period",
       "confidence": "high",
       "inferred_from": "header_and_values",
-      "sampled_rows": 253,
-      "nonempty_samples": 253,
+      "sampled_rows": 256,
+      "nonempty_samples": 256,
       "missing_samples": 0,
-      "distinct_samples": 11,
+      "distinct_samples": 12,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -7238,10 +7385,10 @@
       "filter_kind": "date_range",
       "confidence": "medium",
       "inferred_from": "values",
-      "sampled_rows": 253,
-      "nonempty_samples": 253,
+      "sampled_rows": 256,
+      "nonempty_samples": 256,
       "missing_samples": 0,
-      "distinct_samples": 163,
+      "distinct_samples": 165,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -7251,8 +7398,8 @@
       "filter_kind": "multi_select",
       "confidence": "medium",
       "inferred_from": "values_cardinality",
-      "sampled_rows": 253,
-      "nonempty_samples": 253,
+      "sampled_rows": 256,
+      "nonempty_samples": 256,
       "missing_samples": 0,
       "distinct_samples": 3,
       "valid_ratio": 1.0,
@@ -7264,10 +7411,10 @@
       "filter_kind": "numeric_range",
       "confidence": "high",
       "inferred_from": "header_and_values",
-      "sampled_rows": 253,
-      "nonempty_samples": 253,
+      "sampled_rows": 256,
+      "nonempty_samples": 256,
       "missing_samples": 0,
-      "distinct_samples": 134,
+      "distinct_samples": 135,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -7277,10 +7424,10 @@
       "filter_kind": "numeric_range",
       "confidence": "high",
       "inferred_from": "header_and_values",
-      "sampled_rows": 253,
-      "nonempty_samples": 253,
+      "sampled_rows": 256,
+      "nonempty_samples": 256,
       "missing_samples": 0,
-      "distinct_samples": 135,
+      "distinct_samples": 136,
       "valid_ratio": 1.0,
       "aggregation": "none"
     }

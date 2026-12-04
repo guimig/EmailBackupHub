@@ -3,9 +3,9 @@
   "parser_version": "2026-11-23.1",
   "slug": "provisionamentos",
   "title": "Provisionamentos",
-  "date": "02/12/2026",
-  "date_iso": "2026-12-02",
-  "html_path": "emails/provisionamentos/provisionamentos_02-12-2026.html",
+  "date": "03/12/2026",
+  "date_iso": "2026-12-03",
+  "html_path": "emails/provisionamentos/provisionamentos_03-12-2026.html",
   "category": "Provisionamentos",
   "columns": [
     "Ação Governo",
@@ -106,6 +106,17 @@
       "Doc - Observação": "PROVISAO INVESTIMENTO - FUNCIONAMENTO PARA ATENDER DESPESAS COM AQUISICAO DE EQUIPAMENTO POR MEIO DE FUNDACAO DE APOIO.",
       "Transação - Mês": "DEZ/2026",
       "Saldo - Moeda Origem (Item Informação)": "200.000,00"
+    },
+    {
+      "Ação Governo": "FUNCIONAMENTO DAS INSTITUICOES DA REDE FEDERAL DE EDUCACAO P",
+      "Grupo Despesa": "4",
+      "Grupo Despesa (2)": "INVESTIMENTOS",
+      "PI": "-8",
+      "PI (2)": "SEM INFORMACAO",
+      "NC": "158459264222026NC000257",
+      "Doc - Observação": "DEVOLUCAO DE PROVISAO EM VIRTUDE DO ENCERRAMENTO DO PRAZO DE EMPENHO.",
+      "Transação - Mês": "DEZ/2026",
+      "Saldo - Moeda Origem (Item Informação)": "(94,89)"
     },
     {
       "Ação Governo": "FUNCIONAMENTO DAS INSTITUICOES DA REDE FEDERAL DE EDUCACAO P",
@@ -304,6 +315,17 @@
       "Doc - Observação": "PROVISAO-CUSTEIO, PARA CUSTEAR DESPESAS COM A XIX MICTI, CONFORME MEMORANDO ELETRONICO Nº 41/2026 - DG/GRAI",
       "Transação - Mês": "NOV/2026",
       "Saldo - Moeda Origem (Item Informação)": "9.635,00"
+    },
+    {
+      "Ação Governo": "FUNCIONAMENTO DAS INSTITUICOES DA REDE FEDERAL DE EDUCACAO P",
+      "Grupo Despesa": "3",
+      "Grupo Despesa (2)": "OUTRAS DESPESAS CORRENTES",
+      "PI": "L20RLP0198N",
+      "PI (2)": "FUNCIONAMENTO - MICTI",
+      "NC": "158125264222026NC000602",
+      "Doc - Observação": "PROVISAO - CUSTEIO, PARA CUSTEAR DESPESAS COM A XIX MICTI, CONFORME MEMORANDO ELETRONICO Nº 42/2026 - DG/GRAI (COMPLEMENTO).",
+      "Transação - Mês": "DEZ/2026",
+      "Saldo - Moeda Origem (Item Informação)": "5.535,00"
     },
     {
       "Ação Governo": "FOMENTO AS ACOES DE ENSINO, PESQUISA, EXTENSAO, INOVACAO E S",
@@ -751,7 +773,7 @@
     {
       "label": "FUNCIONAMENTO DAS INSTITUICOES DA REDE FEDERAL DE EDUCACAO P",
       "values": {
-        "Saldo - Moeda Origem (Item Informação)": 4695409.89
+        "Saldo - Moeda Origem (Item Informação)": 4700850.0
       },
       "raw": {
         "Ação Governo": "FUNCIONAMENTO DAS INSTITUICOES DA REDE FEDERAL DE EDUCACAO P",
@@ -762,7 +784,7 @@
         "NC": "",
         "Doc - Observação": "",
         "Transação - Mês": "",
-        "Saldo - Moeda Origem (Item Informação)": "4.695.409,89"
+        "Saldo - Moeda Origem (Item Informação)": "4.700.850,00"
       }
     },
     {
@@ -870,7 +892,7 @@
     {
       "label": "Total",
       "values": {
-        "Saldo - Moeda Origem (Item Informação)": 7817598.09
+        "Saldo - Moeda Origem (Item Informação)": 7823038.2
       },
       "raw": {
         "Ação Governo": "Total",
@@ -881,7 +903,7 @@
         "NC": "",
         "Doc - Observação": "",
         "Transação - Mês": "",
-        "Saldo - Moeda Origem (Item Informação)": "7.817.598,09"
+        "Saldo - Moeda Origem (Item Informação)": "7.823.038,20"
       }
     }
   ],
@@ -1024,6 +1046,20 @@
         "Doc - Observação": "PROVISAO INVESTIMENTO - FUNCIONAMENTO PARA ATENDER DESPESAS COM AQUISICAO DE EQUIPAMENTO POR MEIO DE FUNDACAO DE APOIO.",
         "Transação - Mês": "DEZ/2026",
         "Saldo - Moeda Origem (Item Informação)": "200.000,00"
+      }
+    },
+    {
+      "type": "data",
+      "raw": {
+        "Ação Governo": "FUNCIONAMENTO DAS INSTITUICOES DA REDE FEDERAL DE EDUCACAO P",
+        "Grupo Despesa": "4",
+        "Grupo Despesa (2)": "INVESTIMENTOS",
+        "PI": "-8",
+        "PI (2)": "SEM INFORMACAO",
+        "NC": "158459264222026NC000257",
+        "Doc - Observação": "DEVOLUCAO DE PROVISAO EM VIRTUDE DO ENCERRAMENTO DO PRAZO DE EMPENHO.",
+        "Transação - Mês": "DEZ/2026",
+        "Saldo - Moeda Origem (Item Informação)": "(94,89)"
       }
     },
     {
@@ -1279,6 +1315,20 @@
       }
     },
     {
+      "type": "data",
+      "raw": {
+        "Ação Governo": "FUNCIONAMENTO DAS INSTITUICOES DA REDE FEDERAL DE EDUCACAO P",
+        "Grupo Despesa": "3",
+        "Grupo Despesa (2)": "OUTRAS DESPESAS CORRENTES",
+        "PI": "L20RLP0198N",
+        "PI (2)": "FUNCIONAMENTO - MICTI",
+        "NC": "158125264222026NC000602",
+        "Doc - Observação": "PROVISAO - CUSTEIO, PARA CUSTEAR DESPESAS COM A XIX MICTI, CONFORME MEMORANDO ELETRONICO Nº 42/2026 - DG/GRAI (COMPLEMENTO).",
+        "Transação - Mês": "DEZ/2026",
+        "Saldo - Moeda Origem (Item Informação)": "5.535,00"
+      }
+    },
+    {
       "type": "total",
       "raw": {
         "Ação Governo": "FUNCIONAMENTO DAS INSTITUICOES DA REDE FEDERAL DE EDUCACAO P",
@@ -1289,7 +1339,7 @@
         "NC": "",
         "Doc - Observação": "",
         "Transação - Mês": "",
-        "Saldo - Moeda Origem (Item Informação)": "4.695.409,89"
+        "Saldo - Moeda Origem (Item Informação)": "4.700.850,00"
       }
     },
     {
@@ -1905,18 +1955,18 @@
         "NC": "",
         "Doc - Observação": "",
         "Transação - Mês": "",
-        "Saldo - Moeda Origem (Item Informação)": "7.817.598,09"
+        "Saldo - Moeda Origem (Item Informação)": "7.823.038,20"
       }
     }
   ],
   "metadata": {
-    "ultima_atualizacao": "2026-12-02T13:29:55.921959-03:00",
-    "idade_dias": 1,
+    "ultima_atualizacao": "2026-12-03T17:21:07.992836-03:00",
+    "idade_dias": 0,
     "periodicidade": "diaria",
     "exercicio": 2026,
     "fonte_email_uid": null,
-    "hash_conteudo": "374c8b22efd965b697f4051ec3dfa379885091b944d9f503eb98ea798ea4a408",
-    "row_count": 63,
+    "hash_conteudo": "d083ecd226374ab335640df843a7fe7b158b79f9239569947bdd7e80b9890804",
+    "row_count": 65,
     "column_count": 9,
     "status": "atualizado",
     "limite_dias": 1,
@@ -1937,7 +1987,7 @@
     ]
   },
   "metrics": {
-    "provisionado": 7817598.09
+    "provisionado": 7823038.2
   },
   "metrics_meta": {
     "provisionado": {
@@ -1954,8 +2004,8 @@
       "filter_kind": "multi_select",
       "confidence": "medium",
       "inferred_from": "values_cardinality",
-      "sampled_rows": 63,
-      "nonempty_samples": 63,
+      "sampled_rows": 65,
+      "nonempty_samples": 65,
       "missing_samples": 0,
       "distinct_samples": 9,
       "valid_ratio": 1.0,
@@ -1967,8 +2017,8 @@
       "filter_kind": "numeric_range",
       "confidence": "medium",
       "inferred_from": "values",
-      "sampled_rows": 63,
-      "nonempty_samples": 63,
+      "sampled_rows": 65,
+      "nonempty_samples": 65,
       "missing_samples": 0,
       "distinct_samples": 2,
       "valid_ratio": 1.0,
@@ -1980,8 +2030,8 @@
       "filter_kind": "multi_select",
       "confidence": "medium",
       "inferred_from": "values_cardinality",
-      "sampled_rows": 63,
-      "nonempty_samples": 63,
+      "sampled_rows": 65,
+      "nonempty_samples": 65,
       "missing_samples": 0,
       "distinct_samples": 2,
       "valid_ratio": 1.0,
@@ -1993,8 +2043,8 @@
       "filter_kind": "multi_select",
       "confidence": "medium",
       "inferred_from": "values_cardinality",
-      "sampled_rows": 63,
-      "nonempty_samples": 63,
+      "sampled_rows": 65,
+      "nonempty_samples": 65,
       "missing_samples": 0,
       "distinct_samples": 12,
       "valid_ratio": 1.0,
@@ -2006,8 +2056,8 @@
       "filter_kind": "multi_select",
       "confidence": "medium",
       "inferred_from": "values_cardinality",
-      "sampled_rows": 63,
-      "nonempty_samples": 63,
+      "sampled_rows": 65,
+      "nonempty_samples": 65,
       "missing_samples": 0,
       "distinct_samples": 12,
       "valid_ratio": 1.0,
@@ -2019,10 +2069,10 @@
       "filter_kind": "text",
       "confidence": "low",
       "inferred_from": "conservative_fallback",
-      "sampled_rows": 63,
-      "nonempty_samples": 63,
+      "sampled_rows": 65,
+      "nonempty_samples": 65,
       "missing_samples": 0,
-      "distinct_samples": 60,
+      "distinct_samples": 62,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -2032,10 +2082,10 @@
       "filter_kind": "text",
       "confidence": "low",
       "inferred_from": "conservative_fallback",
-      "sampled_rows": 63,
-      "nonempty_samples": 63,
+      "sampled_rows": 65,
+      "nonempty_samples": 65,
       "missing_samples": 0,
-      "distinct_samples": 59,
+      "distinct_samples": 61,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -2045,8 +2095,8 @@
       "filter_kind": "period",
       "confidence": "high",
       "inferred_from": "header_and_values",
-      "sampled_rows": 63,
-      "nonempty_samples": 63,
+      "sampled_rows": 65,
+      "nonempty_samples": 65,
       "missing_samples": 0,
       "distinct_samples": 12,
       "valid_ratio": 1.0,
@@ -2058,10 +2108,10 @@
       "filter_kind": "numeric_range",
       "confidence": "high",
       "inferred_from": "header_and_values",
-      "sampled_rows": 63,
-      "nonempty_samples": 63,
+      "sampled_rows": 65,
+      "nonempty_samples": 65,
       "missing_samples": 0,
-      "distinct_samples": 56,
+      "distinct_samples": 58,
       "valid_ratio": 1.0,
       "aggregation": "none"
     }
