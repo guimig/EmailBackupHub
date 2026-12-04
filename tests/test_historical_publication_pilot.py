@@ -1,0 +1,133 @@
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from historical_publication_pilot import selected_records, materialization_patterns, measure_profiles, ProjectionError
+from publication_candidate import mask_html
+
+
+class HistoricalPublicationPilotTests(unittest.TestCase):
+    def fixture(self, root, site):
+        def put(path, data):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data if isinstance(data, bytes) else json.dumps(data).encode())
+        slug = "teste"
+        raw = b"<html><p>synthetic</p></html>"
+        digest = hashlib.sha256(raw).hexdigest()
+        generated = "2026-12-03T08:00:00-03:00"
+        retained, cache = [], {}
+        for iso, reasons in (("2026-12-03", ["latest", "monthly_close"]),
+                             ("2025-12-31", ["year_end_provisional"]),
+                             ("2026-11-03", ["monthly_close"]),
+                             ("2026-11-20", ["weekly"])):
+            name = "-".join(reversed(iso.split("-")))
+            source = f"emails/{slug}/{slug}_{name}.html"
+            snapshot = f"data/snapshots/{slug}/{iso}-{digest[:12]}.json"
+            meta = {"hash_conteudo": digest, "fonte_email_uid": 999}
+            doc = {"slug": slug, "date_iso": iso, "html_path": source,
+                   "title": "Synthetic 2026", "parser_version": "fixture",
+                   "metadata": meta, "columns": ["Valor"], "rows": [{"Valor": "100,00"}],
+                   "totals": [], "row_types": [], "metrics": {"saldo": 100}}
+            retained.append({"path": source, "date_iso": iso, "closing_date_iso": iso, "reasons": reasons})
+            cache[source] = {"slug": slug, "date_iso": iso, "content_hash": digest,
+                             "parser_version": "fixture", "snapshot_path": snapshot}
+            put(root/source, raw)
+            put(root/snapshot, doc)
+            if "latest" in reasons:
+                current = {**doc, "json_path": "data/reports/teste.json",
+                           "series_path": "data/series/teste.json"}
+                put(site/source, mask_html(raw))
+        put(root/"data/index.json", {"generated_at": generated, "history_count": 4, "reports": [current]})
+        put(root/"data/retention-plan.json", {"generated_at": generated, "summary": {"retained_files": 4},
+            "reports": [{"slug": slug, "retained_files": 4, "retained": retained}]})
+        put(root/"data/cache-index.json", cache)
+        put(site/"index.html", b"baseline")
+        return cache, retained
+
+    def test_projection_counts_current_once_and_preserves_sources(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root, site = Path(temp)/"root", Path(temp)/"site"
+            cache, retained = self.fixture(root, site)
+            _, records = selected_records(root)
+            self.assertEqual(len(records), 3)
+            paths = materialization_patterns(root)
+            self.assertEqual(len(paths), 6)
+            self.assertNotIn("/" + retained[-1]["path"], paths)
+            before = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
+            baseline = {p: p.read_bytes() for p in site.rglob("*") if p.is_file()}
+            result = measure_profiles(root, site, records)
+            self.assertTrue(result["ok"])
+            monthly = result["profiles"]["monthly"]
+            wider = result["profiles"]["monthly_and_year_boundaries"]
+            self.assertEqual((monthly["selected"], monthly["additional_html_files"], monthly["snapshot_files"]), (2, 1, 2))
+            self.assertEqual((wider["selected"], wider["additional_html_files"], wider["snapshot_files"]), (3, 2, 3))
+            self.assertEqual(wider["projected_total_before_catalog"], result["operational_variant_bytes"]
+                             + wider["html_masked_additional"] + wider["snapshot_masked"])
+            self.assertEqual(wider["snapshot_content_masked"], 3)
+            self.assertEqual(result["historical_files_written"], 0)
+            self.assertEqual({p: p.read_bytes() for p in root.rglob("*") if p.is_file()}, before)
+            self.assertEqual({p: p.read_bytes() for p in site.rglob("*") if p.is_file()}, baseline)
+
+    def test_missing_snapshot_is_not_budget_approval(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root, site = Path(temp)/"root", Path(temp)/"site"
+            self.fixture(root, site)
+            _, records = selected_records(root)
+            record = next(x for x in records if "year_end_provisional" in x["reasons"])
+            (root/record["snapshot"]).unlink()
+            result = measure_profiles(root, site, records)
+            self.assertFalse(result["ok"])
+            self.assertTrue(result["profiles"]["monthly"]["projection_complete"])
+            wider = result["profiles"]["monthly_and_year_boundaries"]
+            self.assertEqual(wider["errors"], {"snapshot_missing": 1})
+            self.assertIsNone(wider["fits_1gb_before_catalog"])
+            self.assertIsNone(wider["projected_total_before_catalog"])
+
+    def test_full_hash_not_only_prefix_and_source_hash_required(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root, site = Path(temp)/"root", Path(temp)/"site"
+            self.fixture(root, site)
+            _, records = selected_records(root)
+            record = next(x for x in records if "year_end_provisional" in x["reasons"])
+            path = root/record["snapshot"]
+            doc = json.loads(path.read_text())
+            digest = doc["metadata"]["hash_conteudo"]
+            doc["metadata"]["hash_conteudo"] = digest[:12] + ("0" if digest[12] != "0" else "1") + digest[13:]
+            path.write_text(json.dumps(doc))
+            result = measure_profiles(root, site, records)
+            self.assertEqual(result["profiles"]["monthly_and_year_boundaries"]["errors"],
+                             {"snapshot_identity_or_structure_mismatch": 1})
+            (root/record["source"]).write_text("changed")
+            result = measure_profiles(root, site, records)
+            self.assertEqual(result["profiles"]["monthly_and_year_boundaries"]["errors"], {"source_hash_mismatch": 1})
+
+    def test_path_escape_and_stale_plan_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root, site = Path(temp)/"root", Path(temp)/"site"
+            cache, retained = self.fixture(root, site)
+            path = root/"data/cache-index.json"
+            cache[retained[0]["path"]]["snapshot_path"] = "../escape.json"
+            path.write_text(json.dumps(cache))
+            with self.assertRaisesRegex(ProjectionError, "invalid_or_duplicate_snapshot"):
+                materialization_patterns(root)
+            self.fixture(root, site)
+            path = root/"data/retention-plan.json"
+            plan = json.loads(path.read_text())
+            plan["generated_at"] = "other"
+            path.write_text(json.dumps(plan))
+            with self.assertRaisesRegex(ProjectionError, "invalid_plan_or_cache"):
+                selected_records(root)
+
+    def test_baseline_overlap_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root, site = Path(temp)/"root", Path(temp)/"site"
+            self.fixture(root, site)
+            _, records = selected_records(root)
+            with self.assertRaisesRegex(ProjectionError, "baseline_not_isolated"):
+                measure_profiles(root, root/"nested", records)
+
+
+if __name__ == "__main__":
+    unittest.main()
