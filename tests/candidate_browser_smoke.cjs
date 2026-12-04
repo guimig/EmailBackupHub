@@ -14,6 +14,9 @@ const summary = JSON.parse(fs.readFileSync(path.join(site,'data/dashboard-summar
 const viewerEntry = index.reports.find(r=>r.slug==='suprimento-de-fundos-liquidacoes-e-pagamentos');
 if(!viewerEntry) throw new Error('Required pilot viewer report unavailable');
 const viewerDoc = JSON.parse(fs.readFileSync(path.join(site,viewerEntry.json_path),'utf8'));
+const accessSlug=process.argv[3]==='--access-page'?process.argv[4]:null;
+const accessEntry=accessSlug?index.reports.find(r=>r.slug===accessSlug):null;
+if(accessSlug&&(!accessEntry||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(accessSlug)))throw new Error('Invalid access page sample');
 const expectations = {
   reportCount:index.reports.length,
   corePresent:fs.existsSync(path.join(site,'data/dashboard-core.json')),
@@ -99,6 +102,19 @@ function browserCheck(expect, mode) {
         qa.searchClears=countLinks()===expect.reportCount;
         qa.overviewRestored=el('dashboardTabOverview').getAttribute('aria-selected')==='true';
         qa.noHorizontalOverflow=document.documentElement.scrollWidth<=innerWidth+5;
+      }else if(mode==='access'){
+        const link=id=>el(id)?.getAttribute('href');
+        qa.accessPageMarker=document.documentElement.dataset.pilotAccessPage==='1';
+        qa.accessTitleVisible=Boolean(document.querySelector('main h1')?.textContent.trim());
+        qa.accessDateExact=document.querySelector('time')?.dateTime===expect.access.date;
+        qa.accessSourceLink=link('access-source')===expect.access.htmlPath;
+        qa.accessViewerLink=link('access-viewer')==='report-viewer.html?report='+encodeURIComponent(expect.access.jsonPath);
+        qa.accessNavigation=link('access-catalog')==='relatorios.html'&&link('access-dashboard')==='dashboard.html';
+        qa.accessNoEmbeddedSource=!document.querySelector('iframe,object,embed,form');
+        qa.accessNoAutomaticSourceLoad=!(window.__pilotRequests||[]).some(url=>String(url).includes('/emails/'));
+        el('access-viewer').focus();
+        qa.accessKeyboardFocus=document.activeElement===el('access-viewer');
+        qa.accessNoHorizontalOverflow=document.documentElement.scrollWidth<=innerWidth+5;
       }else{
         await wait(()=>el('meta')?.textContent.includes('Linhas: '+expect.viewer.rows) && !!document.querySelector('#table tbody tr') && !el('pageInfo')?.textContent.includes('Carregando'),'viewer');
         qa.viewerRowsVerified=expect.viewer.rows>0 && el('meta').textContent.includes('Linhas: '+expect.viewer.rows);
@@ -138,13 +154,29 @@ const boot='<script>(function(){window.__pilotRequests=[];window.__pilotErrors=0
 const server=http.createServer((req,res)=>{
   let requested;
   try{requested=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);}catch{res.writeHead(400).end();return;}
+  // Never execute or serve an imported HTML source to this browser harness.
+  if(requested.startsWith('/emails/')){res.writeHead(403).end();return;}
   const local=path.resolve(site,'.'+requested);
   if(!local.startsWith(site+path.sep)||!fs.existsSync(local)||!fs.statSync(local).isFile()){
     res.writeHead(404).end();return;
   }
   let body=fs.readFileSync(local);
-  const mode=requested==='/dashboard.html'?'dashboard':requested==='/report-viewer.html'?'viewer':null;
-  if(mode){
+  const mode=requested==='/dashboard.html'?'dashboard':requested==='/report-viewer.html'?'viewer':
+    accessEntry&&requested==='/'+accessEntry.slug+'.html'?'access':null;
+  if(mode==='access'){
+    // Only this loopback test response permits one nonce-bearing QA script.
+    // The staged file retains script-src 'none' and contains no scripts.
+    const raw=body.toString('utf8');
+    if(!raw.includes('data-pilot-access-page="1"')||!raw.includes("script-src 'none'")){
+      res.writeHead(500).end();return;
+    }
+    const expected={access:{date:accessEntry.date_iso,htmlPath:accessEntry.html_path,jsonPath:accessEntry.json_path}};
+    const script='<script nonce="pilotqa">('+browserCheck.toString()+')('+JSON.stringify(expected)+',"access");</script>';
+    const testBoot=boot.replace('<script>','<script nonce="pilotqa">');
+    // Inject after the CSP meta element, not before it.
+    body=Buffer.from(raw.replace("script-src 'none'","script-src 'nonce-pilotqa'")
+      .replace('</head>',testBoot+'</head>').replace('</body>',script+'</body>'));
+  }else if(mode){
     const script='<script>('+browserCheck.toString()+')('+JSON.stringify(expectations)+','+JSON.stringify(mode)+');</script>';
     body=Buffer.from(body.toString('utf8').replace('<head>','<head>'+boot).replace('</body>',script+'</body>'));
   }
@@ -190,6 +222,7 @@ async function main(){
     for(const [name,size] of [['desktop','1440,1100'],['mobile','440,1800']]){
       runs.push(await launch(chrome,origin+'/dashboard.html','dashboard-'+name,size));
       runs.push(await launch(chrome,origin+'/report-viewer.html?report='+encodeURIComponent(viewerEntry.json_path),'viewer-'+name,size));
+      if(accessEntry)runs.push(await launch(chrome,origin+'/'+accessEntry.slug+'.html','access-'+name,size));
     }
   }finally{await new Promise(resolve=>server.close(resolve));}
   const passed=runs.every(run=>run.passed);
