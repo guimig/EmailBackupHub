@@ -5,6 +5,7 @@ const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
 const {spawn, spawnSync} = require('node:child_process');
+const {gruExpectations} = require('./gru_chart_expectations.cjs');
 
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'artifacts', 'viewer-ui');
@@ -41,6 +42,13 @@ const fixture = {
  column_schema:names.map(name=>({name,type:name.includes('Saldo')?'money':name==='PTRES'?'identifier':'text'})),
  html_path:'credito-disponivel-mes-lancamento.html'
 };
+// Pass only emission labels, row counts and a refusal category into Chromium.
+// No financial amounts, identifiers, report contents or DOM are logged.
+const gruSource=JSON.parse(fs.readFileSync(path.join(root,'data/reports/recolhimento-proprio-gru.json'),'utf8'));
+const gruExpected=gruExpectations(gruSource);
+const gruBrowserExpected={labels:gruExpected.points.map(p=>p.key),
+  firstCount:gruExpected.firstCount,totalRows:gruExpected.totalRows,
+  sourceMonthCount:gruExpected.sourceMonthCount,pieRefusal:gruExpected.pieRefusal};
 const server = http.createServer((req,res)=>{
  let pathname;
  try { pathname = decodeURIComponent(new URL(req.url,'http://localhost').pathname); }
@@ -61,8 +69,10 @@ const server = http.createServer((req,res)=>{
   const script=name.includes('recolhimento-proprio-gru.json')||
     name.includes('saldo-de-empenhos-a-liquidar-mes-a-mes.json')
     ? 'smart_chart_browser.js' : 'viewer_smoke_browser.js';
+  const expectation=name==='data/reports/recolhimento-proprio-gru.json'
+    ? '<script>window.__gruChartExpected='+JSON.stringify(gruBrowserExpected)+'</script>' : '';
   content=Buffer.from(content.toString('utf8').replace('</body>',
-    '<script src="/tests/'+script+'"></script></body>'));
+    expectation+'<script src="/tests/'+script+'"></script></body>'));
  }
  const mime=filename.endsWith('.js')?'text/javascript':filename.endsWith('.css')?'text/css':'text/html';
  res.writeHead(200,{'Content-Type':mime+'; charset=utf-8'}).end(content);

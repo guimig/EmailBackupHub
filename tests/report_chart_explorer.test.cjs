@@ -5,6 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const Charts=require('../assets/js/report-chart-explorer.js');
 const Filters=require('../assets/js/report-viewer-filters.js');
+const {gruExpectations}=require('./gru_chart_expectations.cjs');
 const root=path.resolve(__dirname,'..');
 function file(name){return JSON.parse(fs.readFileSync(path.join(root,'data','reports',name+'.json'),'utf8'));}
 const rap=file('restos-a-pagar-rap');
@@ -14,20 +15,57 @@ const saldo=file('saldo-de-empenhos-a-liquidar-mes-a-mes');
 const expense=file('despesas-empenhadas-liquidadas-e-pagas-mes-lancamento');
 const docs=report=>report.rows.map(raw=>({type:'data',raw}));
 
-test('GRU 2026: suggests emission-month line using net movements, not extraction date',()=>{
+test('GRU: monthly chart covers actual emission periods and net movements, not extraction date',()=>{
+  const expected=gruExpectations(gru);
   const suggestion=Charts.suggest(gru,docs(gru),Filters);
+  if(expected.sourceMonthCount>=3&&expected.sourceMonthCount<=24){
+    assert.equal(suggestion.mode,'sum');
+    assert.equal(suggestion.type,expected.sourceMonthCount>=5?'line':'bar');
+    assert.equal(suggestion.dimension,'Emissão - Mês');
+    assert.equal(suggestion.measure,expected.measure);
+  }
+  // Early-year reports may recommend a different view. Test the explicitly
+  // selected monthly line independently from that recommendation.
+  const result=Charts.build(gru,docs(gru),{...suggestion,mode:'sum',type:'line',
+    dimension:'Emissão - Mês',measure:expected.measure,limit:30},Filters);
+  assert.equal(result.ok,true,result.reason);
+  assert.deepEqual(result.points.map(p=>p.key),expected.points.map(p=>p.key));
+  assert.deepEqual(result.points.map(p=>p.count),expected.points.map(p=>p.count));
+  assert.ok(result.points.every((p,i)=>Math.round(p.value*100)===expected.points[i].cents),
+    'Each source emission month must reconcile in cents');
+  const cents=result.points.reduce((sum,item)=>sum+Math.round(item.value*100),0);
+  assert.ok(cents===Math.round(gru.metrics.gru_arrecadada*100),'GRU total must reconcile in cents');
+  assert.match(result.warning,/Movimentações agrupadas/);
+});
+
+test('GRU monthly chart: synthetic gaps, December and year rollover remain source-based',()=>{
+  const month='Emissão - Mês', measure='Movim. Líquido - R$';
+  const fixture={slug:'recolhimento-proprio-gru',date_iso:'2027-02-01',
+    columns:[month,measure],column_schema:[{name:month,type:'period'},{name:measure,type:'money'}],
+    rows:[
+      {[month]:'JAN/2027',[measure]:'5,00'},
+      {[month]:'AGO/2026',[measure]:'100,00'},
+      {[month]:'DEZ/2026',[measure]:'1.234,56'},
+      {[month]:'OUT/2026',[measure]:'10,00'},
+      {[month]:'NOV/2026',[measure]:'20,00'},
+      {[month]:'DEZ/2026',[measure]:'(34,56)'}
+    ]};
+  const expected=gruExpectations(fixture);
+  const labels=['AGO/2026','OUT/2026','NOV/2026','DEZ/2026','JAN/2027'];
+  assert.deepEqual(expected.points.map(p=>p.key),labels);
+  assert.deepEqual(expected.points.map(p=>p.cents),[10000,1000,2000,120000,500]);
+  const suggestion=Charts.suggest(fixture,docs(fixture),Filters);
   assert.equal(suggestion.mode,'sum');
   assert.equal(suggestion.type,'line');
-  assert.equal(suggestion.dimension,'Emissão - Mês');
-  assert.match(suggestion.measure,/Movim\. Líquido/);
-  const result=Charts.build(gru,docs(gru),suggestion,Filters);
+  const result=Charts.build(fixture,docs(fixture),suggestion,Filters);
   assert.equal(result.ok,true,result.reason);
-  assert.equal(result.points.length,11);
-  assert.deepEqual(result.points.map(item=>item.key).slice(0,2),['JAN/2026','FEV/2026']);
-  assert.deepEqual(result.points.map(item=>item.key).slice(-1),['NOV/2026']);
-  const cents=result.points.reduce((sum,item)=>sum+Math.round(item.value*100),0);
-  assert.equal(cents,Math.round(gru.metrics.gru_arrecadada*100));
-  assert.match(result.warning,/Movimentações agrupadas/);
+  assert.deepEqual(result.points.map(p=>p.key),labels);
+  assert.deepEqual(result.points.map(p=>Math.round(p.value*100)),[10000,1000,2000,120000,500]);
+  const sparse={...fixture,rows:[fixture.rows[0]]};
+  const single=Charts.build(sparse,docs(sparse),{mode:'sum',type:'line',
+    dimension:month,measure,limit:30},Filters);
+  assert.equal(single.ok,true,single.reason);
+  assert.deepEqual(single.points.map(p=>p.key),['JAN/2027']);
 });
 
 test('GRU: code-like columns and type number are not financial measures',()=>{

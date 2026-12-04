@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from dashboard_summary import build_dashboard_core, compact_report
-from publication_candidate import prepare_candidate, source_patterns, mask_html, catalog, redact_json, package_footprint
+from publication_candidate import prepare_candidate, source_patterns, mask_html, catalog, redact_json, package_footprint, audit_root_html_equivalence
 
 # Synthetic fixture only; never copies personal data from repository reports.
 CPF = "529.982.247-25"
@@ -185,6 +185,53 @@ class PublicationCandidateTests(unittest.TestCase):
             (site/"link").symlink_to(other)
             with self.assertRaisesRegex(ValueError, "Unsafe candidate entry"):
                 package_footprint(site)
+
+    def test_root_html_equivalence_exact_footer_and_different(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root, site = Path(temp)/"repo", Path(temp)/"site"
+            _, _, source = self.fixture(root)
+            prepare_candidate(root, site)
+            current = site/source
+            alias = site/"teste.html"
+            data = current.read_text(encoding="utf-8")
+            result = audit_root_html_equivalence(site)
+            self.assertEqual(result["groups"]["identical"]["files"], 1)
+            self.assertEqual(result["raw_byte_ceiling_before_alias_overhead"], alias.stat().st_size)
+            self.assertFalse(result["relative_resources_and_browser_behavior_verified"])
+            self.assertFalse(result["deployment_authorized"])
+            footer = (
+                '\n        <div style="margin-top: 40px; color: #8b949e; border-top: 1px solid #30363d; padding-top: 20px;">\n'
+                '            <p>Relatório gerado em: 28/11/2026</p>\n'
+                '        </div>\n        '
+            )
+            alias.write_bytes((data + footer).replace("\n", "\r\n").encode("utf-8"))
+            before = alias.read_bytes()
+            result = audit_root_html_equivalence(site)
+            self.assertEqual(result["groups"]["generated_footer"]["files"], 1)
+            self.assertEqual(result["content_match_files"], 1)
+            self.assertEqual(alias.read_bytes(), before)
+            alias.write_text(data + footer.replace("28/11/2026", "27/11/2026"), encoding="utf-8")
+            result = audit_root_html_equivalence(site)
+            self.assertEqual(result["groups"]["different"]["files"], 1)
+            self.assertEqual(result["raw_byte_ceiling_before_alias_overhead"], 0)
+            alias.write_text(data.replace("1.234,56", "9.999,00") + footer, encoding="utf-8")
+            self.assertEqual(audit_root_html_equivalence(site)["groups"]["different"]["files"], 1)
+
+    def test_root_html_equivalence_requires_date_identity(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root, site = Path(temp)/"repo", Path(temp)/"site"
+            self.fixture(root)
+            prepare_candidate(root, site)
+            path = site/"data/index.json"
+            index = json.loads(path.read_text(encoding="utf-8"))
+            for bad_date in ("2026-11-27", "20261128", "invalid", None):
+                with self.subTest(date=bad_date):
+                    index["reports"][0]["date_iso"] = bad_date
+                    path.write_text(json.dumps(index), encoding="utf-8")
+                    result = audit_root_html_equivalence(site)
+                    self.assertEqual(result["groups"]["date_unverified"]["files"], 1)
+                    self.assertEqual(result["content_match_files"], 0)
+                    self.assertEqual(result["raw_byte_ceiling_before_alias_overhead"], 0)
 
     def test_stage_cannot_overwrite_repo(self):
         with tempfile.TemporaryDirectory() as temp:
