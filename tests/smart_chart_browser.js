@@ -18,26 +18,51 @@
     let gruTotalRows = 0;
     if (gru) {
       const vis=$('reportChartVisual');
-      results.suggestsActualEmissionMonths=$('chartMode').value==='sum' &&
-        $('chartType').value==='line' && $('chartDimension').value==='Emissão - Mês';
-      results.actualMonthsAndNetData=vis.querySelectorAll('.smart-chart-point').length===11 &&
-        vis.textContent.includes('JAN/2026') && vis.textContent.includes('NOV/2026') &&
-        $('chartMeasure').value.includes('Movim. Líquido');
+      const expected=window.__gruChartExpected;
+      const hasExpectation=Boolean(expected?.labels?.length&&expected.firstCount>0&&expected.totalRows>0);
+      if(!hasExpectation){
+        document.documentElement.dataset.viewerQa=encodeURIComponent(JSON.stringify({sourceExpectation:false}));
+        return;
+      }
+      results.suggestsActualEmissionMonths=expected.sourceMonthCount<3||expected.sourceMonthCount>24
+        ? $('chartSuggestedTitle').textContent.includes('Sugestão:')
+        : $('chartMode').value==='sum' &&
+          $('chartType').value===(expected.sourceMonthCount>=5?'line':'bar') &&
+          $('chartDimension').value==='Emissão - Mês'&&$('chartMeasure').value.includes('Movim. Líquido');
+      // Explicit monthly selection also works when early-year coverage makes
+      // a different automatic suggestion more appropriate.
+      $('chartMode').value='sum';
+      $('chartDimension').value='Emissão - Mês';
+      const measure=[...$('chartMeasure').options].find(option=>option.value.includes('Movim. Líquido'));
+      if(measure)$('chartMeasure').value=measure.value;
+      $('chartType').value='line';
+      $('chartLimit').value='30';
+      $('chartMode').dispatchEvent(new Event('change',{bubbles:true}));
+      const matchesPeriods=()=>{
+        const points=[...vis.querySelectorAll('.smart-chart-point')];
+        return points.length===expected.labels.length&&
+          points.every((p,i)=>(p.getAttribute('aria-label')||'').startsWith(expected.labels[i]+':'));
+      };
+      results.actualMonthsAndNetData=matchesPeriods()&&$('chartMeasure').value.includes('Movim. Líquido');
       results.notHtmlOriginalChanged=$('htmlLink').href.includes('/emails/');
       const first=vis.querySelector('.smart-chart-point');
       if(first) first.dispatchEvent(new MouseEvent('click',{bubbles:true}));
-      results.clickActualMonthFiltersTable=$('pageInfo').textContent.includes(' de 20 registros') &&
+      results.clickActualMonthFiltersTable=$('pageInfo').textContent.includes(' de '+expected.firstCount+' registros') &&
         $('chartSummary').textContent.includes('Filtro aplicado');
       $('clearFilters').click();
       const restoredCount = /de (\d+) registros/.exec($('pageInfo').textContent);
       gruTotalRows = Number(restoredCount?.[1] || 0);
-      results.clearingFilterRestoresData = gruTotalRows > 0;
+      results.clearingFilterRestoresData = gruTotalRows === expected.totalRows;
       $('chartType').value='pie';
       $('chartType').dispatchEvent(new Event('change',{bubbles:true}));
-      results.pieDoesNotHide11Months=$('chartSummary').textContent.includes('até 10 categorias');
+      results.pieRespectsSourceCoverage=expected.pieRefusal==='categories'
+        ? $('chartSummary').textContent.includes('até 10 categorias')
+        : expected.pieRefusal==='signed'
+          ? $('chartSummary').textContent.includes('negativos ou total nulo')
+          : vis.querySelector('.smart-chart-pie')!==null;
       $('chartType').value='line';
       $('chartType').dispatchEvent(new Event('change',{bubbles:true}));
-      results.restoredLine=vis.querySelectorAll('.smart-chart-point').length===11;
+      results.restoredLine=matchesPeriods();
     } else {
       const vis=$('reportChartVisual');
       results.suggestsOneEmpenho=$('chartMode').value==='wide'&&$('chartType').value==='bar';
