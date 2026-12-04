@@ -46,7 +46,7 @@ jobs:
           python publication_candidate.py --source-patterns > "$RUNNER_TEMP/current-source-patterns.txt"
           git sparse-checkout add --stdin < "$RUNNER_TEMP/current-source-patterns.txt"
       - name: Build and audit temporary candidate (never upload site contents)
-        run: python publication_candidate.py --browser-check --measure-package --report "$RUNNER_TEMP/candidate-result.json"
+        run: python publication_candidate.py --browser-check --measure-package --measure-access-pages --report "$RUNNER_TEMP/candidate-result.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

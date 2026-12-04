@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from dashboard_summary import build_dashboard_core, compact_report
-from publication_candidate import prepare_candidate, source_patterns, mask_html, catalog, redact_json, package_footprint, audit_root_html_equivalence
+from publication_candidate import prepare_candidate, source_patterns, mask_html, catalog, redact_json, package_footprint, audit_root_html_equivalence, prepare_access_variant, stage_file_hashes, verify_access_page, access_page_html
 
 # Synthetic fixture only; never copies personal data from repository reports.
 CPF = "529.982.247-25"
@@ -232,6 +232,80 @@ class PublicationCandidateTests(unittest.TestCase):
                     self.assertEqual(result["groups"]["date_unverified"]["files"], 1)
                     self.assertEqual(result["content_match_files"], 0)
                     self.assertEqual(result["raw_byte_ceiling_before_alias_overhead"], 0)
+
+    def test_access_variant_changes_only_eligible_root_and_preserves_baseline(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root, site, variant = (Path(temp)/name for name in ("repo", "site", "variant"))
+            _, _, source = self.fixture(root)
+            prepare_candidate(root, site)
+            before = stage_file_hashes(site)
+            result, sample = prepare_access_variant(site, variant)
+            self.assertEqual(sample, "teste")
+            self.assertEqual(result["access_pages"], 1)
+            self.assertEqual(result["verified_routes"], 1)
+            self.assertTrue(result["baseline_unchanged"])
+            self.assertFalse(result["deployment_authorized"])
+            self.assertFalse(result["same_presentation_print_or_download_contract_verified"])
+            after = stage_file_hashes(variant)
+            self.assertEqual(set(after), set(before))
+            self.assertEqual({p for p in before if before[p] != after[p]}, {"teste.html"})
+            self.assertEqual(stage_file_hashes(site), before)
+            page = (variant/"teste.html").read_text(encoding="utf-8")
+            self.assertIn('datetime="2026-11-28"', page)
+            self.assertIn('href="' + source + '"', page)
+            self.assertIn('report-viewer.html?report=data%2Freports%2Fteste.json', page)
+            self.assertNotIn("<script", page)
+            self.assertNotIn("<iframe", page)
+            self.assertNotIn(CPF, page)
+            self.assertIn(CPF, (root/source).read_text(encoding="utf-8"))
+
+    def test_access_variant_retains_divergent_and_unverified_pairs(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root, site = Path(temp)/"repo", Path(temp)/"site"
+            self.fixture(root)
+            prepare_candidate(root, site)
+            root_html = site/"teste.html"
+            root_html.write_text("different content", encoding="utf-8")
+            for kind in ("different", "date"):
+                if kind == "date":
+                    idx = json.loads((site/"data/index.json").read_text())
+                    idx["reports"][0]["date_iso"] = "2026-11-27"
+                    (site/"data/index.json").write_text(json.dumps(idx))
+                out = Path(temp)/kind
+                result, sample = prepare_access_variant(site, out)
+                self.assertIsNone(sample)
+                self.assertEqual(result["access_pages"], 0)
+                self.assertEqual(result["unmodified_root_reports"], 1)
+                self.assertEqual(stage_file_hashes(site), stage_file_hashes(out))
+
+    def test_access_page_escapes_title_and_rejects_active_or_missing_links(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root, site = Path(temp)/"repo", Path(temp)/"site"
+            self.fixture(root)
+            prepare_candidate(root, site)
+            report = catalog(site)["reports"][0]
+            report["title"] = '<script>alert(1)</script> & "Teste"'
+            payload = access_page_html(report)
+            self.assertIn(b"&lt;script&gt;", payload)
+            verify_access_page(site, report, payload)
+            for unsafe in (payload.replace(b"</main>", b"<script></script></main>"),
+                           payload.replace(b'href="dashboard.html"', b'href="https://example.org/"'),
+                           payload.replace(b'id="access-source"', b'id="access-source" onclick="alert(1)"')):
+                with self.assertRaisesRegex(ValueError, "Invalid static access page"):
+                    verify_access_page(site, report, unsafe)
+            (site/report["json_path"]).unlink()
+            with self.assertRaisesRegex(ValueError, "destination unavailable"):
+                verify_access_page(site, report, payload)
+
+    def test_access_variant_rejects_source_and_overlapping_destination(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root, site = Path(temp)/"repo", Path(temp)/"site"
+            self.fixture(root)
+            with self.assertRaisesRegex(ValueError, "disposable operational candidate"):
+                prepare_access_variant(root, site)
+            prepare_candidate(root, site)
+            with self.assertRaisesRegex(ValueError, "separate"):
+                prepare_access_variant(site, site/"nested")
 
     def test_stage_cannot_overwrite_repo(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -17,6 +17,7 @@ import subprocess
 import tarfile
 import tempfile
 from datetime import date
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote
 
@@ -318,43 +319,41 @@ def prepare_candidate(root, destination):
     return result
 
 
-def audit_root_html_equivalence(site):
-    """Read-only content comparison of staged root/source HTML pairs.
+def root_html_pair(site, report):
+    """Classify only exact text or the known footer; no fuzzy match."""
+    source = checked_path(site, report["html_path"])
+    root = checked_path(site, report["slug"] + ".html")
+    try:
+        day = date.fromisoformat(report["date_iso"])
+        if day.isoformat() != report["date_iso"] or not source.name.endswith(
+                "_" + day.strftime("%d-%m-%Y") + ".html"):
+            raise ValueError("Date identity not verified")
+    except (KeyError, TypeError, ValueError):
+        return "date_unverified"
+    source_text = source.read_text(encoding="utf-8")
+    root_text = root.read_text(encoding="utf-8")
+    footer = (
+        "\n        <div style=\"margin-top: 40px; color: #8b949e; border-top: 1px solid #30363d; padding-top: 20px;\">\n"
+        "            <p>Relatório gerado em: " + day.strftime("%d/%m/%Y") + "</p>\n"
+        "        </div>\n        "
+    )
+    if root_text == source_text:
+        return "identical"
+    if root_text == source_text + footer:
+        return "generated_footer"
+    return "different"
 
-    The root generator reads text with universal newlines, masks it and adds
-    a fixed date footer. Match that exact format, not a fuzzy HTML comparison.
-    Content equality is only a prerequisite for evaluating alternative URLs.
-    """
+
+def audit_root_html_equivalence(site):
+    """Read-only comparison of staged root/source HTML pairs."""
     groups = {key: {"files": 0, "root_bytes": 0} for key in (
         "identical", "generated_footer", "different", "date_unverified"
     )}
     for report in catalog(site)["reports"]:
-        source = checked_path(site, report["html_path"])
         root = checked_path(site, report["slug"] + ".html")
-        root_bytes = root.stat().st_size
-        try:
-            day = date.fromisoformat(report["date_iso"])
-            if day.isoformat() != report["date_iso"] or not source.name.endswith(
-                    "_" + day.strftime("%d-%m-%Y") + ".html"):
-                raise ValueError("Date identity not verified")
-        except (KeyError, TypeError, ValueError):
-            status = "date_unverified"
-        else:
-            source_text = source.read_text(encoding="utf-8")
-            root_text = root.read_text(encoding="utf-8")
-            footer = (
-                "\n        <div style=\"margin-top: 40px; color: #8b949e; border-top: 1px solid #30363d; padding-top: 20px;\">\n"
-                "            <p>Relatório gerado em: " + day.strftime("%d/%m/%Y") + "</p>\n"
-                "        </div>\n        "
-            )
-            if root_text == source_text:
-                status = "identical"
-            elif root_text == source_text + footer:
-                status = "generated_footer"
-            else:
-                status = "different"
+        status = root_html_pair(site, report)
         groups[status]["files"] += 1
-        groups[status]["root_bytes"] += root_bytes
+        groups[status]["root_bytes"] += root.stat().st_size
     return {
         "scope": "staged_root_html_content_only_read_only",
         "groups": groups,
@@ -366,6 +365,172 @@ def audit_root_html_equivalence(site):
         "relative_resources_and_browser_behavior_verified": False,
         "deployment_authorized": False,
     }
+
+
+ACCESS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+
+
+def access_links(report):
+    return {
+        "access-source": report["html_path"],
+        "access-viewer": "report-viewer.html?report=" + quote(report["json_path"], safe=""),
+        "access-catalog": "relatorios.html",
+        "access-dashboard": "dashboard.html",
+    }
+
+
+def access_page_html(report):
+    title = html.escape(str(report.get("title") or report["slug"]))
+    day = date.fromisoformat(report["date_iso"])
+    links = access_links(report)
+    def link(key, label):
+        return f'<a id="{key}" href="{html.escape(links[key], quote=True)}">{label}</a>'
+    return f"""<!doctype html>
+<html lang="pt-BR" data-pilot-access-page="1">
+<head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{ACCESS_CSP}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} — acesso ao relatório</title>
+<style>
+:root {{color-scheme: light dark; font-family: system-ui, sans-serif;}}
+body {{margin: 0; line-height: 1.6;}}
+main {{max-width: 46rem; padding: 1.5rem; margin: 2rem auto; overflow-wrap: anywhere;}}
+h1 {{font-size: clamp(1.4rem, 4vw, 2rem); line-height: 1.3;}}
+nav {{display: flex; flex-wrap: wrap; gap: .75rem 1.25rem;}}
+a {{display: inline-block; padding: .35rem 0; text-underline-offset: .2em;}}
+a:focus-visible {{outline: 2px solid currentColor; outline-offset: 4px;}}
+</style></head>
+<body><main>
+<h1>{title}</h1>
+<p>Data de referência: <time datetime="{day.isoformat()}">{day.strftime("%d/%m/%Y")}</time></p>
+<p>Esta página de acesso faz parte de um piloto operacional. Não contém uma cópia do relatório.
+Para consultar ou imprimir os dados, abra o HTML da fonte com mascaramento aplicado ou utilize o visualizador.</p>
+<nav aria-label="Acessos ao relatório">
+{link("access-source", "Abrir HTML da fonte")}
+{link("access-viewer", "Abrir visualizador")}
+{link("access-catalog", "Listagem de relatórios")}
+{link("access-dashboard", "Painel financeiro")}
+</nav></main></body></html>
+""".encode("utf-8")
+
+
+class AccessPageInspection(HTMLParser):
+    """Validate the generated static link page; never open source HTML."""
+    ALLOWED_TAGS = {"html", "head", "meta", "title", "style", "body", "main",
+                    "h1", "p", "time", "nav", "a"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.links = {}
+        self.dates = []
+        self.csp = []
+        self.invalid = False
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if (tag not in self.ALLOWED_TAGS or len(values) != len(attrs)
+                or any(k.startswith("on") or k in ("src", "srcdoc", "action", "target", "download")
+                       for k in values) or ("href" in values and tag != "a")):
+            self.invalid = True
+        if tag == "meta" and "http-equiv" in values:
+            if values["http-equiv"].lower() != "content-security-policy":
+                self.invalid = True
+            else:
+                self.csp.append(values.get("content"))
+        if tag == "time":
+            self.dates.append(values.get("datetime"))
+        if tag == "a":
+            key = values.get("id")
+            if not key or key in self.links:
+                self.invalid = True
+            self.links[key] = values.get("href")
+
+
+def verify_access_page(site, report, payload):
+    inspect = AccessPageInspection()
+    inspect.feed(payload.decode("utf-8"))
+    inspect.close()
+    links = access_links(report)
+    if (inspect.invalid or inspect.links != links or inspect.csp != [ACCESS_CSP]
+            or inspect.dates != [report["date_iso"]]):
+        raise ValueError("Invalid static access page")
+    for relative in (report["html_path"], report["json_path"], "report-viewer.html",
+                     "relatorios.html", "dashboard.html"):
+        if not checked_path(site, relative).is_file():
+            raise ValueError("Access page destination unavailable")
+    if any(identifier_counts(html.unescape(payload.decode("utf-8"))).values()):
+        raise ValueError("Recognized identifier in access page")
+
+
+def stage_file_hashes(site):
+    """An in-memory file manifest; never log paths or hashes."""
+    site = Path(site).resolve()
+    result = {}
+    for path in sorted(site.rglob("*")):
+        if path.is_symlink() or not path.resolve().is_relative_to(site):
+            raise ValueError("Unsafe access variant entry")
+        if path.is_dir():
+            continue
+        if not path.is_file():
+            raise ValueError("Unsupported access variant entry")
+        with path.open("rb") as handle:
+            result[path.relative_to(site).as_posix()] = hashlib.file_digest(handle, "sha256").hexdigest()
+    return result
+
+
+def prepare_access_variant(site, destination):
+    """Copy only a disposable staged site and replace proven pairs in the copy."""
+    site, destination = Path(site).resolve(), Path(destination).resolve()
+    if site == destination or destination.is_relative_to(site) or site.is_relative_to(destination):
+        raise ValueError("Access variant must be separate from its baseline")
+    if destination.exists():
+        raise ValueError("Access variant destination must not exist")
+    index = catalog(site)
+    marker = index.get("publication") or {}
+    if marker.get("profile") != "operational_candidate" or marker.get("deployment_authorized") is not False:
+        raise ValueError("Access variant requires a disposable operational candidate")
+    before = stage_file_hashes(site)
+    shutil.copytree(site, destination)
+    changed = set()
+    eligible = []
+    for report in index["reports"]:
+        root_name = report["slug"] + ".html"
+        if root_name in (*ENTRY, "relatorios.html"):
+            raise ValueError("Access page collides with an entry route")
+        if root_html_pair(site, report) not in ("identical", "generated_footer"):
+            continue
+        payload = access_page_html(report)
+        verify_access_page(destination, report, payload)
+        write_bytes(destination, root_name, payload)
+        changed.add(root_name)
+        eligible.append(report["slug"])
+    after = stage_file_hashes(destination)
+    if (set(before) != set(after) or {p for p in before if before[p] != after[p]} != changed
+            or stage_file_hashes(site) != before):
+        raise ValueError("Unexpected access variant file change")
+    audit = audit_tree(destination)
+    if audit["files_with_findings"] or audit["unreadable_files"]:
+        raise ValueError("Access variant privacy pattern audit failed")
+    sample = "suprimento-de-fundos-liquidacoes-e-pagamentos"
+    if sample not in eligible:
+        sample = eligible[0] if eligible else None
+    return {
+        "scope": "disposable_static_access_page_variant_not_deployed",
+        "deployment_authorized": False,
+        "catalog_reports": len(index["reports"]),
+        "access_pages": len(changed),
+        "verified_routes": len(changed),
+        "unmodified_root_reports": len(index["reports"]) - len(changed),
+        "unchanged_files_verified": len(before) - len(changed),
+        "same_file_set": True,
+        "baseline_unchanged": True,
+        "recognized_identifier_occurrences": audit["occurrences"],
+        "files_with_recognized_identifiers": audit["files_with_findings"],
+        "unreadable_files": audit["unreadable_files"],
+        "external_html_executed": False,
+        "same_presentation_print_or_download_contract_verified": False,
+        "historical_routes_included": False,
+    }, sample
 
 
 class ByteCounter:
@@ -427,10 +592,13 @@ def package_footprint(site):
     }
 
 
-def browser_audit(site):
+def browser_audit(site, access_slug=None):
     script = Path(__file__).resolve().parent / "tests" / "candidate_browser_smoke.cjs"
     try:
-        run = subprocess.run(["node", str(script), str(site)], capture_output=True, text=True, timeout=240)
+        command = ["node", str(script), str(site)]
+        if access_slug:
+            command.extend(["--access-page", access_slug])
+        run = subprocess.run(command, capture_output=True, text=True, timeout=360)
         result = json.loads(run.stdout)
         if not isinstance(result, dict) or not isinstance(result.get("runs"), list):
             raise ValueError("Invalid browser result")
@@ -449,7 +617,10 @@ def main():
     parser.add_argument("--report", type=Path)
     parser.add_argument("--browser-check", action="store_true")
     parser.add_argument("--measure-package", action="store_true")
+    parser.add_argument("--measure-access-pages", action="store_true")
     args = parser.parse_args()
+    if args.measure_access_pages and not (args.measure_package and args.browser_check):
+        parser.error("--measure-access-pages requires --measure-package and --browser-check")
     if args.source_patterns:
         print("\n".join(source_patterns(args.root)))
         return 0
@@ -467,6 +638,20 @@ def main():
             if args.browser_check and result["technical_gate_passed"]:
                 result["browser"] = browser_audit(site)
                 result["technical_gate_passed"] = result["browser"]["passed"]
+            if args.measure_access_pages and result["technical_gate_passed"]:
+                variant_dir = Path(temp) / "access-variant"
+                variant, sample = prepare_access_variant(site, variant_dir)
+                measured = package_footprint(variant_dir)
+                variant["package_footprint"] = measured
+                variant["raw_bytes_saved"] = footprint["file_bytes"] - measured["file_bytes"]
+                variant["simulated_gzip_bytes_saved"] = footprint["gzip_bytes"] - measured["gzip_bytes"]
+                variant["fits_planning_budget"] = measured["file_bytes"] <= BUDGET
+                variant["browser"] = browser_audit(variant_dir, sample) if sample else {
+                    "passed": False, "checks": 0, "runs": [], "error": "no_eligible_pairs"}
+                variant["technical_gate_passed"] = bool(
+                    sample and variant["fits_planning_budget"] and variant["browser"]["passed"])
+                result["access_pages_variant"] = variant
+                result["technical_gate_passed"] = variant["technical_gate_passed"]
     except (OSError, ValueError, TypeError, KeyError) as error:
         # Avoid printing filenames or content from the source documents.
         print(json.dumps({"scope": "candidate_not_deployed", "technical_gate_passed": False,
