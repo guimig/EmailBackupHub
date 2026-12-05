@@ -17,8 +17,16 @@ const viewerDoc = JSON.parse(fs.readFileSync(path.join(site,viewerEntry.json_pat
 const accessSlug=process.argv[3]==='--access-page'?process.argv[4]:null;
 const accessEntry=accessSlug?index.reports.find(r=>r.slug===accessSlug):null;
 if(accessSlug&&(!accessEntry||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(accessSlug)))throw new Error('Invalid access page sample');
+const historyPath=process.argv[3]==='--history-snapshot'?process.argv[4]:null;
+if(historyPath&&(!/^data\/snapshots\/[a-z0-9]+(?:-[a-z0-9]+)*\/\d{4}-\d{2}-\d{2}-[a-f0-9]{12}\.json$/.test(historyPath)
+  ||index.publication?.profile!=='historical_candidate'))throw new Error('Invalid history sample');
+const historyDoc=historyPath?JSON.parse(fs.readFileSync(path.join(site,historyPath),'utf8')):null;
+const historyExpected=historyDoc?{jsonPath:historyPath,htmlPath:historyDoc.html_path,
+  rows:historyDoc.rows.length,date:historyDoc.date_iso.split('-').reverse().join('/'),
+  selected:index.history_count,retained:index.archive_history_count}:null;
 const expectations = {
   reportCount:index.reports.length,
+  history:historyExpected,
   corePresent:fs.existsSync(path.join(site,'data/dashboard-core.json')),
   searchTerm:viewerEntry.slug,
   kpis:{
@@ -102,6 +110,36 @@ function browserCheck(expect, mode) {
         qa.searchClears=countLinks()===expect.reportCount;
         qa.overviewRestored=el('dashboardTabOverview').getAttribute('aria-selected')==='true';
         qa.noHorizontalOverflow=document.documentElement.scrollWidth<=innerWidth+5;
+      }else if(mode==='catalog'){
+        qa.catalogMarker=document.documentElement.dataset.pilotHistoricalCatalog==='1';
+        qa.catalogCurrentCoverage=document.querySelectorAll('[data-current-row]').length===expect.reportCount;
+        qa.catalogSelectedCoverage=document.querySelectorAll('[data-history-row]').length===expect.history.selected;
+        qa.catalogCounts=el('catalogSelected').textContent===String(expect.history.selected)
+          &&el('catalogRetained').textContent===String(expect.history.retained)
+          &&el('catalogOmitted').textContent===String(expect.history.retained-expect.history.selected);
+        const href='report-viewer.html?report='+encodeURIComponent(expect.history.jsonPath);
+        const anchor=[...document.querySelectorAll('[data-history-row] a')].find(a=>a.getAttribute('href')===href);
+        const group=anchor?.closest('details');
+        qa.catalogSampleLink=Boolean(anchor&&group);
+        if(group&&!group.open)group.querySelector('summary').click();
+        qa.catalogExpandable=Boolean(group?.open);
+        anchor?.focus();
+        qa.catalogKeyboardFocus=document.activeElement===anchor;
+        qa.catalogNoEmbeddedSource=!document.querySelector('iframe,object,embed,form');
+        qa.catalogNoAutomaticHistoryLoad=(window.__pilotRequests||[]).every(url=>!String(url).includes('/emails/')&&!String(url).includes('/data/snapshots/'));
+        qa.catalogNoHorizontalOverflow=document.documentElement.scrollWidth<=innerWidth+5;
+      }else if(mode==='history-viewer'){
+        await wait(()=>el('meta')?.textContent.includes('Linhas: '+expect.history.rows)
+          &&!!document.querySelector('#table tbody tr:not(.empty-row)')
+          &&!el('pageInfo')?.textContent.includes('Carregando'),'history_viewer');
+        qa.historyRowsVerified=expect.history.rows>0&&el('meta').textContent.includes('Linhas: '+expect.history.rows);
+        qa.historyDateVerified=el('meta').textContent.includes('Data informada: '+expect.history.date);
+        qa.historyExactSnapshot=requestCount('/'+expect.history.jsonPath)===1
+          &&requestCount('/data/reports/'+expect.history.jsonPath.split('/')[2]+'.json')===0;
+        qa.historyLocalLinks=new URL(el('htmlLink').href).pathname==='/'+expect.history.htmlPath
+          &&new URL(el('jsonLink').href).pathname==='/'+expect.history.jsonPath;
+        qa.historyBackToCatalog=!!document.querySelector('a[href="relatorios.html"]');
+        qa.historyNoAutomaticSourceLoad=(window.__pilotRequests||[]).every(url=>!String(url).includes('/emails/'));
       }else if(mode==='access'){
         const link=id=>el(id)?.getAttribute('href');
         qa.accessPageMarker=document.documentElement.dataset.pilotAccessPage==='1';
@@ -161,17 +199,21 @@ const server=http.createServer((req,res)=>{
     res.writeHead(404).end();return;
   }
   let body=fs.readFileSync(local);
-  const mode=requested==='/dashboard.html'?'dashboard':requested==='/report-viewer.html'?'viewer':
+  const url=new URL(req.url,'http://127.0.0.1');
+  const mode=requested==='/dashboard.html'?'dashboard':requested==='/report-viewer.html'?
+    (historyPath&&url.searchParams.get('report')===historyPath?'history-viewer':'viewer'):
+    historyPath&&requested==='/relatorios.html'?'catalog':
     accessEntry&&requested==='/'+accessEntry.slug+'.html'?'access':null;
-  if(mode==='access'){
+  if(mode==='access'||mode==='catalog'){
     // Only this loopback test response permits one nonce-bearing QA script.
     // The staged file retains script-src 'none' and contains no scripts.
     const raw=body.toString('utf8');
-    if(!raw.includes('data-pilot-access-page="1"')||!raw.includes("script-src 'none'")){
+    const marker=mode==='catalog'?'data-pilot-historical-catalog="1"':'data-pilot-access-page="1"';
+    if(!raw.includes(marker)||!raw.includes("script-src 'none'")){
       res.writeHead(500).end();return;
     }
-    const expected={access:{date:accessEntry.date_iso,htmlPath:accessEntry.html_path,jsonPath:accessEntry.json_path}};
-    const script='<script nonce="pilotqa">('+browserCheck.toString()+')('+JSON.stringify(expected)+',"access");</script>';
+    const expected=mode==='catalog'?expectations:{access:{date:accessEntry.date_iso,htmlPath:accessEntry.html_path,jsonPath:accessEntry.json_path}};
+    const script='<script nonce="pilotqa">('+browserCheck.toString()+')('+JSON.stringify(expected)+','+JSON.stringify(mode)+');</script>';
     const testBoot=boot.replace('<script>','<script nonce="pilotqa">');
     // Inject after the CSP meta element, not before it.
     body=Buffer.from(raw.replace("script-src 'none'","script-src 'nonce-pilotqa'")
@@ -223,6 +265,10 @@ async function main(){
       runs.push(await launch(chrome,origin+'/dashboard.html','dashboard-'+name,size));
       runs.push(await launch(chrome,origin+'/report-viewer.html?report='+encodeURIComponent(viewerEntry.json_path),'viewer-'+name,size));
       if(accessEntry)runs.push(await launch(chrome,origin+'/'+accessEntry.slug+'.html','access-'+name,size));
+      if(historyPath){
+        runs.push(await launch(chrome,origin+'/relatorios.html','catalog-'+name,size));
+        runs.push(await launch(chrome,origin+'/report-viewer.html?report='+encodeURIComponent(historyPath),'history-viewer-'+name,size));
+      }
     }
   }finally{await new Promise(resolve=>server.close(resolve));}
   const passed=runs.every(run=>run.passed);
