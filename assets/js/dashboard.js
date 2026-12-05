@@ -643,7 +643,7 @@ let indexData = null;
           : '';
         const newLabel = unread ? '<span class="catalog-new">Novo neste catálogo</span>' : '';
         const htmlPath = safeCatalogLink(report.html_path);
-        const sourcePresentation = EmailBackupHub.describeSource(report);
+        const sourcePresentation = EmailBackupHub.describeSource?.(report) || {catalogLabel: 'Fonte HTML', notice: ''};
         const jsonPath = safeCatalogLink(report.json_path);
         const seriesPath = safeCatalogLink(report.series_path);
         return `

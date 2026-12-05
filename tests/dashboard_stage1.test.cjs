@@ -54,6 +54,9 @@ function fixture() {
       throw new Error('Fetch inesperado: ' + url);
     }
   });
+  // Use the real shared presentation helper; retain network-isolated definition stubs.
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'assets/js/common.js'), 'utf8'), context);
+  context.EmailBackupHub = {...context.window.EmailBackupHub, ...context.EmailBackupHub};
   vm.runInContext(source.slice(0, cut) + `
     globalThis.expose = {
       loadData, renderReportCatalog, handleSearchInput, handleSearchMode, latestFinancialDate, applyTheme,
@@ -96,6 +99,26 @@ test('novo tipo de relatorio surge no catalogo sem codigo especifico e antes do 
   resolveFinance();
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(painted, 1);
+});
+
+test('catálogo preserva identidade, distingue fonte derivada e tolera common.js legado', () => {
+  const { api, el, context } = fixture();
+  const doc = {...fakeReport('sintetico', 'Sintetico'), displayTitle:'Sintetico', searchText:''};
+  api.getReports().push(doc);
+  api.renderReportCatalog();
+  assert.match(el('rows').innerHTML, /href="sintetico.html">HTML<\/a>/);
+  doc.html_path = 'emails/sintetico/sintetico_17-11-2026.html';
+  doc.publication_source = {
+    source_html_available:false, source_path_representation:'unavailable_interstitial',
+    passive_view_is_original:false, passive_view_path:'data/views/sintetico/sintetico_17-11-2026.html'
+  };
+  api.renderReportCatalog();
+  assert.match(el('rows').innerHTML, /Disponibilidade da fonte/);
+  assert.match(el('rows').innerHTML, /href="emails\/sintetico\/sintetico_17-11-2026.html"/);
+  assert.doesNotMatch(el('rows').innerHTML, /href="data\/views\//);
+  delete context.EmailBackupHub.describeSource;
+  api.renderReportCatalog();
+  assert.match(el('rows').innerHTML, />Fonte HTML<\/a>/);
 });
 
 test('filtragem nao recalcula financeiro e tema continua repintando os graficos', () => {
