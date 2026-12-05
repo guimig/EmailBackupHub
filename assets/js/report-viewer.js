@@ -140,6 +140,12 @@ let report = null;
       return null;
     }
 
+    // Older cached common.js assets must not break the viewer or claim originality.
+    function describeViewerSource() {
+      return window.EmailBackupHub?.describeSource?.(report) ||
+        {viewerLabel: 'Fonte HTML', notice: '', exportPathLabel: 'Caminho de origem'};
+    }
+
     function safeOriginalHtmlPath(value) {
       if (typeof value !== 'string' || /[\s%\\?#:]/u.test(value)) return null;
       if (/^[\p{L}\p{N}_-]+\.html$/u.test(value)) return value;
@@ -192,7 +198,7 @@ let report = null;
       byId('title').textContent = friendlyReportTitle();
       const htmlPath = safeOriginalHtmlPath(report.html_path);
       const htmlLink = byId('htmlLink');
-      const sourcePresentation = window.EmailBackupHub.describeSource(report);
+      const sourcePresentation = describeViewerSource();
       htmlLink.textContent = sourcePresentation.viewerLabel;
       if (sourcePresentation.notice) htmlLink.title = sourcePresentation.notice;
       else htmlLink.removeAttribute('title');
@@ -1292,8 +1298,8 @@ let report = null;
       const title = friendlyReportTitle();
       const metadata = [
         ['Fonte', 'Tesouro Gerencial'],
-        ['Fonte documental', window.EmailBackupHub.describeSource(report).viewerLabel],
-        [window.EmailBackupHub.describeSource(report).exportPathLabel, report.html_path || '-'],
+        ['Fonte documental', describeViewerSource().viewerLabel],
+        [describeViewerSource().exportPathLabel, report.html_path || '-'],
         ['Data informada', report.date || '-'],
         ['Origem da data', Exercise?.dateEvidence?.(report).label || 'Origem da data não comprovada'],
         ['Periodicidade', report.metadata?.periodicidade || '-'],
