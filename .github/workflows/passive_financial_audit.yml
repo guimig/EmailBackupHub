@@ -1,0 +1,52 @@
+name: Assess Passive Financial Equivalence
+
+on:
+  pull_request:
+    paths:
+      - 'passive_financial_audit.py'
+      - 'passive_table_pilot.py'
+      - 'tests/test_passive_financial_audit.py'
+      - 'tests/passive_projection_browser.py'
+      - 'data_generator.py'
+      - 'rap_metrics.py'
+      - 'report_definitions.py'
+      - 'exercise_context.py'
+      - '.github/workflows/passive_financial_audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*.py
+            /requirements.txt
+            /tests/test_passive_financial_audit.py
+            /tests/passive_projection_browser.py
+            /data/index.json
+            /data/retention-plan.json
+            /data/cache-index.json
+            /data/series/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install existing dependencies
+        run: pip install -r requirements.txt
+      - name: Synthetic parser comparisons
+        run: python -m unittest discover -s tests -p 'test_passive_financial_audit.py'
+      - name: Synthetic browser and print smoke, no artifacts
+        run: PYTHONPATH=. python tests/passive_projection_browser.py
+      - name: Materialize selected source paths only
+        run: |
+          python audit_migration_readiness.py --source-patterns > "$RUNNER_TEMP/passive-financial-patterns.txt"
+          git sparse-checkout add --stdin < "$RUNNER_TEMP/passive-financial-patterns.txt"
+      - name: Compare selected source and passive financial models, counts only
+        run: python passive_financial_audit.py
