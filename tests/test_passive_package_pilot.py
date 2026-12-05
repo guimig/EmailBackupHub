@@ -1,0 +1,102 @@
+"""Synthetic source/derived representations and financial identity."""
+import hashlib
+from pathlib import Path
+import tempfile
+import unittest
+
+from historical_catalog_pilot import historical_catalog_html
+from historical_publication_pilot import ProjectionError
+from passive_package_pilot import (
+    MANIFEST, PROFILE, interstitial, transform_site, updated_document, view_path,
+)
+from publication_candidate import access_page_html, read_json, write_bytes, write_json
+
+
+class PassivePackageTests(unittest.TestCase):
+    def fixture(self, site):
+        source = "emails/synthetic/synthetic_05-12-2026.html"
+        historic = "emails/synthetic/synthetic_30-11-2026.html"
+        snapshot = "data/snapshots/synthetic/2026-11-30-" + "a"*12 + ".json"
+        content = b"<html><body><table><tr><td>R$ 1.234,56</td></tr></table></body></html>"
+        digest = hashlib.sha256(content).hexdigest()
+        marker = {"source_hash_basis": "original_html_before_publication_masking",
+                  "original_blob_sha256": digest, "candidate_html_sha256": digest,
+                  "masked": False}
+        common = {"slug": "synthetic", "title": "Relatorio sintetico",
+                  "metadata": {"hash_conteudo": digest, "row_count": 1},
+                  "publication_source": marker}
+        report = {**common, "date_iso": "2026-12-05", "html_path": source,
+                  "json_path": "data/reports/synthetic.json", "series_path": "data/series/synthetic.json"}
+        old = {**common, "date_iso": "2026-11-30", "date": "30/11/2026",
+               "html_path": historic, "rows": [{"Valor": "1.234,56"}],
+               "metrics": {"test": 1234.56}}
+        record = {"slug": "synthetic", "date_iso": "2026-11-30", "source": historic,
+                  "snapshot": snapshot, "digest": digest, "reasons": {"monthly_close"},
+                  "current": False, "exercise": {"status": "unconfirmed"}}
+        index = {"generated_at": "2026-12-05T12:00:00-03:00", "reports": [report],
+                 "history_count": 1, "archive_history_count": 2, "api": {},
+                 "publication": {"profile": "historical_candidate",
+                                 "historical_profile": PROFILE, "deployment_authorized": False}}
+        write_json(site, "data/index.json", index)
+        write_json(site, report["json_path"], {**report, "metrics": {"test": 1234.56}})
+        write_json(site, report["series_path"], {"series": []})
+        write_json(site, snapshot, old)
+        write_bytes(site, source, content)
+        write_bytes(site, historic, content)
+        write_bytes(site, "synthetic.html", access_page_html(report))
+        write_bytes(site, "relatorios.html", historical_catalog_html(index, PROFILE, [record]))
+        for name in ("dashboard.html", "index.html", "report-viewer.html"):
+            write_bytes(site, name, b"<html></html>")
+        return index, record, old
+
+    def test_complete_stage_separates_source_and_view(self):
+        with tempfile.TemporaryDirectory() as temp:
+            scratch = Path(temp)
+            site = scratch/"stage"
+            index, record, old = self.fixture(site)
+            before = read_json(site, "data/reports/synthetic.json")
+            result = transform_site(site, scratch, [record])
+            self.assertTrue(result["ok"])
+            self.assertEqual(result["source_interstitials"], 2)
+            self.assertEqual(result["separate_passive_views"], 2)
+            self.assertFalse(result["source_html_available"])
+            self.assertFalse(result["deployment_authorized"])
+            manifest = read_json(site, MANIFEST)
+            self.assertEqual(len(manifest["entries"]), 2)
+            for entry in manifest["entries"]:
+                source, view = entry["source_path"], entry["view_path"]
+                self.assertEqual(view, view_path(source))
+                self.assertEqual((site/source).read_bytes(), interstitial(source, view))
+                self.assertIn("R$ 1.234,56", (site/view).read_text())
+                self.assertNotIn("R$ 1.234,56", (site/source).read_text())
+            for path, original in (("data/reports/synthetic.json", before),
+                                   (record["snapshot"], old)):
+                actual = read_json(site, path)
+                marker = actual.pop("publication_source")
+                self.assertEqual(actual, {k:v for k,v in original.items() if k != "publication_source"})
+                self.assertFalse(marker["source_html_available"])
+                self.assertFalse(marker["passive_view_is_original"])
+                self.assertNotIn("candidate_html_sha256", marker)
+            with self.assertRaises(ProjectionError):
+                transform_site(site, scratch, [record])
+
+    def test_refuses_non_disposable_and_missing_identity(self):
+        with tempfile.TemporaryDirectory() as temp:
+            scratch = Path(temp)
+            site = scratch/"stage"
+            _, record, old = self.fixture(site)
+            with self.assertRaisesRegex(ProjectionError, "site_not_disposable"):
+                transform_site(site, site, [record])
+            with self.assertRaisesRegex(ProjectionError, "document_projection_identity_mismatch"):
+                updated_document(old, {"source_path": old["html_path"],
+                                       "source_hash": "0"*64, "masked_source_sha256": "0"*64})
+
+    def test_invalid_view_paths(self):
+        for path in ("../emails/x/a.html", "emails/../a.html", "emails/a/b/c.html",
+                     "emails/a/b.json", "emails/a/b\\c.html"):
+            with self.subTest(path=path), self.assertRaises(ProjectionError):
+                view_path(path)
+
+
+if __name__ == "__main__":
+    unittest.main()
