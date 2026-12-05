@@ -131,24 +131,25 @@ def updated_document(doc, entry):
     return {**doc, "publication_source": marker}
 
 
-def transform_site(site, scratch, records, *, check_browser=False):
+def transform_site(site, scratch, records, *, profile=PROFILE, check_browser=False):
     site, scratch = Path(site).resolve(), Path(scratch).resolve()
     require(site.is_relative_to(scratch) and site != scratch
             and site.is_dir() and scratch.is_dir(), "site_not_disposable")
+    require(profile in PROFILES, "unknown_historical_profile")
     index = catalog(site)
     marker = index.get("publication") or {}
     require(marker.get("profile") == "historical_candidate"
-            and marker.get("historical_profile") == PROFILE
+            and marker.get("historical_profile") == profile
             and marker.get("deployment_authorized") is False
             and "source_representation" not in marker, "invalid_historical_stage")
-    chosen = [row for row in records if PROFILES[PROFILE].intersection(row["reasons"])]
+    chosen = [row for row in records if PROFILES[profile].intersection(row["reasons"])]
     require(len(chosen) == index.get("history_count") and bool(chosen), "invalid_snapshot_scope")
     paths, snapshots, hashes = selected_paths(index, records)
-    source_set = paths[PROFILE]
+    source_set = paths[profile]
     before = stage_file_hashes(site)
     expected = dict(before)
     require({p for p in before if p.startswith("emails/")} == source_set
-            and {p for p in before if p.startswith("data/snapshots/")} == snapshots[PROFILE]
+            and {p for p in before if p.startswith("data/snapshots/")} == snapshots[profile]
             and not any(p.startswith("data/views/") for p in before)
             and MANIFEST not in before, "unexpected_stage_scope")
     for report in index["reports"]:
@@ -256,7 +257,7 @@ def transform_site(site, scratch, records, *, check_browser=False):
         browser = browser_audit(site, history_snapshot=sample)
     return {
         "scope": "disposable_passive_historical_package_not_deployed",
-        "deployment_authorized": False, "profile": PROFILE,
+        "deployment_authorized": False, "profile": profile,
         "current_reports": len(current), "historical_snapshots": len(chosen),
         "source_interstitials": len(entries), "separate_passive_views": len(entries),
         "source_html_available": False, "source_html_executed": False,

@@ -80,6 +80,20 @@ class PassivePackageTests(unittest.TestCase):
             with self.assertRaises(ProjectionError):
                 transform_site(site, scratch, [record])
 
+    def test_monthly_profile_and_unknown_profile(self):
+        with tempfile.TemporaryDirectory() as temp:
+            scratch = Path(temp)
+            site = scratch/"stage"
+            index, record, _ = self.fixture(site)
+            with self.assertRaisesRegex(ProjectionError, "unknown_historical_profile"):
+                transform_site(site, scratch, [record], profile="unknown")
+            index["publication"]["historical_profile"] = "monthly"
+            write_json(site, "data/index.json", index)
+            write_bytes(site, "relatorios.html", historical_catalog_html(index, "monthly", [record]))
+            result = transform_site(site, scratch, [record], profile="monthly")
+            self.assertTrue(result["ok"])
+            self.assertEqual(result["profile"], "monthly")
+
     def test_refuses_non_disposable_and_missing_identity(self):
         with tempfile.TemporaryDirectory() as temp:
             scratch = Path(temp)
