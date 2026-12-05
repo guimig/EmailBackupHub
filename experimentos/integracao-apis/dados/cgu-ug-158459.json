@@ -1,24 +1,24 @@
 {
   "schema_version": 1,
   "origem": "CGU - Portal da Transparência",
-  "gerado_em": "2026-12-04T18:20:20.366Z",
+  "gerado_em": "2026-12-05T18:23:53.502Z",
   "unidade_gestora": "158459",
   "unidade_orcamentaria_referencia": "26422",
   "criterio": "Documentos por data de emissão da UG 158459; não são saldos contábeis do Tesouro.",
-  "data_inicial": "27/11/2026",
-  "data_final": "03/12/2026",
+  "data_inicial": "28/11/2026",
+  "data_final": "04/12/2026",
   "qualidade": {
     "completo": true,
     "valores_invalidos": 0,
-    "valores_recuperados_impactos": 15,
+    "valores_recuperados_impactos": 0,
     "observacao": "Valores das NS recuperados de empenhos impactados quando disponíveis. Sem paginação completa e cobertura monetária total, não divulgar somas. Não equivale aos saldos contábeis do SIAFI."
   },
   "fases": [
     {
       "fase": 1,
       "etapa": "Empenho",
-      "quantidade": 7,
-      "total": 728502.5,
+      "quantidade": 0,
+      "total": 0,
       "valores_invalidos": 0,
       "valores_recuperados_impactos": 0,
       "completo": true
@@ -26,16 +26,16 @@
     {
       "fase": 2,
       "etapa": "Liquidação",
-      "quantidade": 15,
-      "total": 105011.6,
+      "quantidade": 0,
+      "total": 0,
       "valores_invalidos": 0,
-      "valores_recuperados_impactos": 15,
+      "valores_recuperados_impactos": 0,
       "completo": true
     },
     {
       "fase": 3,
       "etapa": "Pagamento",
-      "quantidade": 2,
+      "quantidade": 0,
       "total": 0,
       "valores_invalidos": 0,
       "valores_recuperados_impactos": 0,
@@ -44,153 +44,6 @@
   ],
   "dias": [
     {
-      "data": "27/11/2026",
-      "fase": 1,
-      "etapa": "Empenho",
-      "quantidade": 7,
-      "total": 728502.5,
-      "completo": true,
-      "valores_invalidos": 0,
-      "valores_recuperados_impactos": 0,
-      "consultas_impactos_sem_valor": 0,
-      "paginas_impactos": 0,
-      "paginas_consultadas": 2,
-      "amostra": [
-        {
-          "data": "27/11/2026",
-          "fase": 1,
-          "documento": "158459264222026NE000020",
-          "valor": 167.5
-        },
-        {
-          "data": "27/11/2026",
-          "fase": 1,
-          "documento": "158459264222026NE000103",
-          "valor": 344600
-        },
-        {
-          "data": "27/11/2026",
-          "fase": 1,
-          "documento": "158459264222026NE000139",
-          "valor": 237300
-        },
-        {
-          "data": "27/11/2026",
-          "fase": 1,
-          "documento": "158459264222026NE000258",
-          "valor": 91100
-        },
-        {
-          "data": "27/11/2026",
-          "fase": 1,
-          "documento": "158459264222026NE000259",
-          "valor": 45700
-        },
-        {
-          "data": "27/11/2026",
-          "fase": 1,
-          "documento": "158459264222026NE000281",
-          "valor": 0
-        },
-        {
-          "data": "27/11/2026",
-          "fase": 1,
-          "documento": "158459264222026NE000297",
-          "valor": 9635
-        }
-      ]
-    },
-    {
-      "data": "27/11/2026",
-      "fase": 2,
-      "etapa": "Liquidação",
-      "quantidade": 15,
-      "total": 105011.6,
-      "completo": true,
-      "valores_invalidos": 0,
-      "valores_recuperados_impactos": 15,
-      "consultas_impactos_sem_valor": 0,
-      "paginas_impactos": 30,
-      "paginas_consultadas": 2,
-      "amostra": [
-        {
-          "data": "27/11/2026",
-          "fase": 2,
-          "documento": "158459264222026NS006989",
-          "valor": 101296.8
-        },
-        {
-          "data": "27/11/2026",
-          "fase": 2,
-          "documento": "158459264222026NS006990",
-          "valor": 0
-        },
-        {
-          "data": "27/11/2026",
-          "fase": 2,
-          "documento": "158459264222026NS006991",
-          "valor": 0
-        },
-        {
-          "data": "27/11/2026",
-          "fase": 2,
-          "documento": "158459264222026NS006992",
-          "valor": 1129.8
-        },
-        {
-          "data": "27/11/2026",
-          "fase": 2,
-          "documento": "158459264222026NS006994",
-          "valor": 235
-        },
-        {
-          "data": "27/11/2026",
-          "fase": 2,
-          "documento": "158459264222026NS006995",
-          "valor": 235
-        },
-        {
-          "data": "27/11/2026",
-          "fase": 2,
-          "documento": "158459264222026NS006996",
-          "valor": 235
-        },
-        {
-          "data": "27/11/2026",
-          "fase": 2,
-          "documento": "158459264222026NS006997",
-          "valor": 235
-        }
-      ]
-    },
-    {
-      "data": "27/11/2026",
-      "fase": 3,
-      "etapa": "Pagamento",
-      "quantidade": 2,
-      "total": 0,
-      "completo": true,
-      "valores_invalidos": 0,
-      "valores_recuperados_impactos": 0,
-      "consultas_impactos_sem_valor": 0,
-      "paginas_impactos": 0,
-      "paginas_consultadas": 2,
-      "amostra": [
-        {
-          "data": "27/11/2026",
-          "fase": 3,
-          "documento": "158459264222026NS006990",
-          "valor": 0
-        },
-        {
-          "data": "27/11/2026",
-          "fase": 3,
-          "documento": "158459264222026NS006991",
-          "valor": 0
-        }
-      ]
-    },
-    {
       "data": "28/11/2026",
       "fase": 1,
       "etapa": "Empenho",
@@ -430,6 +283,48 @@
     },
     {
       "data": "03/12/2026",
+      "fase": 3,
+      "etapa": "Pagamento",
+      "quantidade": 0,
+      "total": 0,
+      "completo": true,
+      "valores_invalidos": 0,
+      "valores_recuperados_impactos": 0,
+      "consultas_impactos_sem_valor": 0,
+      "paginas_impactos": 0,
+      "paginas_consultadas": 1,
+      "amostra": []
+    },
+    {
+      "data": "04/12/2026",
+      "fase": 1,
+      "etapa": "Empenho",
+      "quantidade": 0,
+      "total": 0,
+      "completo": true,
+      "valores_invalidos": 0,
+      "valores_recuperados_impactos": 0,
+      "consultas_impactos_sem_valor": 0,
+      "paginas_impactos": 0,
+      "paginas_consultadas": 1,
+      "amostra": []
+    },
+    {
+      "data": "04/12/2026",
+      "fase": 2,
+      "etapa": "Liquidação",
+      "quantidade": 0,
+      "total": 0,
+      "completo": true,
+      "valores_invalidos": 0,
+      "valores_recuperados_impactos": 0,
+      "consultas_impactos_sem_valor": 0,
+      "paginas_impactos": 0,
+      "paginas_consultadas": 1,
+      "amostra": []
+    },
+    {
+      "data": "04/12/2026",
       "fase": 3,
       "etapa": "Pagamento",
       "quantidade": 0,
