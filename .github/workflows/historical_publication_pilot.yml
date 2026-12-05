@@ -1,0 +1,48 @@
+name: Assess Historical Publication Budget
+
+on:
+  pull_request:
+    paths:
+      - 'historical_publication_pilot.py'
+      - 'tests/test_historical_publication_pilot.py'
+      - 'publication_candidate.py'
+      - '.github/workflows/historical_publication_pilot.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  projection:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*.py
+            /*.html
+            /assets/
+            /tests/test_historical_publication_pilot.py
+            /data/index.json
+            /data/retention-plan.json
+            /data/cache-index.json
+            /data/dashboard-summary.json
+            /data/dashboard-core.json
+            /data/report-definitions.json
+            /data/search-index.json
+            /data/reports/
+            /data/series/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Synthetic projection tests
+        run: python -m unittest discover -s tests -p 'test_historical_publication_pilot.py'
+      - name: Materialize only approved candidate and selected historical paths
+        run: |
+          python historical_publication_pilot.py --source-patterns > "$RUNNER_TEMP/selected-historical-patterns.txt"
+          git sparse-checkout add --stdin < "$RUNNER_TEMP/selected-historical-patterns.txt"
+      - name: Measure and validate selected pairs (counts only)
+        run: python historical_publication_pilot.py
