@@ -21,6 +21,8 @@ class IndependentRestoreTests(unittest.TestCase):
         self.source.mkdir()
         self.dest = self.root/"restored"
         self.dest.mkdir()
+        self.scratch = self.root/"scratch"
+        self.scratch.mkdir(mode=0o700)
         self.bundle = self.root/"archive.bundle"
         self.manifest = self.root/"manifest.json"
         self.git(self.source, "init", "-q", "-b", "main")
@@ -42,7 +44,7 @@ class IndependentRestoreTests(unittest.TestCase):
         self.git(self.source, "bundle", "create", str(self.bundle), "--all", "HEAD")
         self.kwargs = {"revision": info["revision"], "manifest_sha256": info["manifest_sha256"],
                        "bundle_sha256": hashlib.sha256(self.bundle.read_bytes()).hexdigest(),
-                       "refs_sha256": refs["refs_sha256"]}
+                       "refs_sha256": refs["refs_sha256"], "private_scratch": self.scratch}
         self.git(self.dest, "init", "-q", "-b", "restore")
         self.git(self.dest, "config", "core.autocrlf", "false")
         self.git(self.dest, "fetch", "-q", "--no-tags", str(self.bundle), "refs/*:refs/*", "HEAD")
@@ -65,6 +67,8 @@ class IndependentRestoreTests(unittest.TestCase):
         self.assertEqual(result["files"], 2)
         self.assertEqual(result["refs"], 3)
         self.assertTrue(result["git_fsck_passed"])
+        self.assertTrue(result["bundle_payload_unpacked_and_fsck_passed"])
+        self.assertEqual(list(self.scratch.iterdir()), [])
         self.assertFalse(result["original_checkout_required"])
         self.assertFalse(result["deployment_authorized"])
         self.assertEqual(self.git(self.dest, "show", self.first+":report.html"),
@@ -94,6 +98,28 @@ class IndependentRestoreTests(unittest.TestCase):
         self.bundle.write_bytes(self.bundle.read_bytes()+b"changed")
         with self.assertRaisesRegex(ValueError, "bundle checksum mismatch"):
             self.verify()
+
+    def test_truncated_pack_with_matching_recorded_digest_rejected(self):
+        # Git verifies the header even when the payload was lost before the
+        # checksum was independently recorded. A healthy checkout is not
+        # sufficient evidence that this particular bundle can be restored.
+        raw = self.bundle.read_bytes()
+        boundary = raw.index(b"\n\nPACK") + 2
+        self.bundle.write_bytes(raw[:boundary] + b"PACK")
+        self.git(self.dest, "bundle", "verify", str(self.bundle))
+        self.git(self.dest, "bundle", "list-heads", str(self.bundle))
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.verify(bundle_sha256=hashlib.sha256(self.bundle.read_bytes()).hexdigest())
+        self.assertEqual(list(self.scratch.iterdir()), [])
+
+    def test_scratch_isolation_and_permissions(self):
+        with self.assertRaisesRegex(ValueError, "scratch must be separate"):
+            self.verify(private_scratch=self.dest)
+        if os.name == "posix":
+            self.scratch.chmod(0o755)
+            with self.assertRaisesRegex(ValueError, "private scratch must be owned"):
+                self.verify()
+        self.assertEqual(list(self.scratch.iterdir()), [])
 
     def test_thin_bundle_and_external_object_store_rejected(self):
         thin = self.root/"thin.bundle"
