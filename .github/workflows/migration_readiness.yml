@@ -1,0 +1,44 @@
+name: Audit Selective Publication Migration Readiness
+
+on:
+  pull_request:
+    paths:
+      - 'audit_migration_readiness.py'
+      - 'tests/test_migration_readiness.py'
+      - 'historical_publication_pilot.py'
+      - 'publication_candidate.py'
+      - 'publication_plan.py'
+      - '.github/workflows/migration_readiness.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  readiness:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*.py
+            /relatorios.html
+            /tests/test_migration_readiness.py
+            /data/index.json
+            /data/retention-plan.json
+            /data/cache-index.json
+            /data/series/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Synthetic migration impact and feature tests
+        run: python -m unittest discover -s tests -p 'test_migration_readiness.py'
+      - name: Materialize selected HTML sources only
+        run: |
+          python audit_migration_readiness.py --source-patterns > "$RUNNER_TEMP/migration-source-patterns.txt"
+          git sparse-checkout add --stdin < "$RUNNER_TEMP/migration-source-patterns.txt"
+      - name: Audit legacy route impact and static source features (counts only)
+        run: python audit_migration_readiness.py
