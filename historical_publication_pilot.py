@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
-from datetime import date
+from datetime import date, datetime
 import json
 from pathlib import Path
 import tempfile
@@ -44,6 +44,44 @@ def civil(value):
         raise ProjectionError("invalid_civil_date") from None
 
 
+def valid_generation(value):
+    if not isinstance(value, str) or "T" not in value:
+        return False
+    try:
+        return datetime.fromisoformat(value).utcoffset() is not None
+    except ValueError:
+        return False
+
+
+def verify_series_selection(root, slug, identities, latest):
+    """The generator independently versions index and retention plan.
+
+    Match the full published extraction identity multiset inside its horizon;
+    before the horizon only the omission count is published. Older selected
+    pairs still undergo the separate source and snapshot verification.
+    """
+    series = read_json(root, f"data/series/{slug}.json")
+    require(isinstance(series, dict) and series.get("slug") == slug
+            and series.get("series_date_basis") == "report_extraction"
+            and isinstance(series.get("series"), list), "invalid_published_series")
+    cutoff = civil(series.get("series_min_date"))
+    require(cutoff >= date(2024, 1, 1), "invalid_series_cutoff")
+    require(bool(identities) and max(day for day, _ in identities) == latest,
+            "retention_latest_date_mismatch")
+    expected = Counter((day, digest) for day, digest in identities if day >= cutoff)
+    omitted = sum(day < cutoff for day, _ in identities)
+    actual = Counter()
+    for point in series["series"]:
+        require(isinstance(point, dict), "invalid_series_identity")
+        day = civil(point.get("date_iso"))
+        digest = point.get("hash_conteudo")
+        require(isinstance(digest, str) and HEX.fullmatch(digest),
+                "invalid_series_identity")
+        actual[(day, digest)] += 1
+    require(actual == expected and type(series.get("omitted_before_min_date")) is int
+            and series["omitted_before_min_date"] == omitted, "series_selection_mismatch")
+
+
 def strict_path(root, relative):
     path = checked_path(root, relative)
     require(path.resolve() == path, "unsafe_path")
@@ -56,10 +94,12 @@ def selected_records(root):
     plan = read_json(root, "data/retention-plan.json")
     cache = read_json(root, "data/cache-index.json")
     require(isinstance(plan, dict) and isinstance(cache, dict)
-            and plan.get("generated_at") == index["generated_at"]
+            and valid_generation(plan.get("generated_at"))
+            and valid_generation(index["generated_at"])
             and isinstance(plan.get("reports"), list), "invalid_plan_or_cache")
     current = {r["html_path"]: r for r in index["reports"]}
-    current_slugs = {r["slug"] for r in index["reports"]}
+    current_by_slug = {r["slug"]: r for r in index["reports"]}
+    current_slugs = set(current_by_slug)
     sources, snapshots, slugs = set(), set(), set()
     records = []
     for group in plan["reports"]:
@@ -70,6 +110,7 @@ def selected_records(root):
                 and isinstance(retained, list)
                 and group.get("retained_files") == len(retained), "invalid_plan_group")
         slugs.add(slug)
+        identities = []
         for entry in retained:
             require(isinstance(entry, dict), "invalid_plan_entry")
             day = civil(entry.get("date_iso"))
@@ -95,6 +136,7 @@ def selected_records(root):
                     "invalid_or_duplicate_snapshot")
             strict_path(root, snapshot)
             snapshots.add(snapshot)
+            identities.append((day, digest))
             if source in current:
                 active = current[source]
                 require(active["date_iso"] == day.isoformat()
@@ -104,6 +146,7 @@ def selected_records(root):
                                 "source": source, "snapshot": snapshot,
                                 "digest": digest, "parser_version": parser,
                                 "reasons": frozenset(reasons), "current": source in current})
+        verify_series_selection(root, slug, identities, civil(current_by_slug[slug]["date_iso"]))
     require(slugs == current_slugs and set(current) <= sources, "current_retention_coverage_mismatch")
     require(len(sources) == index.get("history_count") == plan.get("summary", {}).get("retained_files"),
             "selection_count_mismatch")
@@ -268,6 +311,8 @@ def main():
             access, _ = prepare_access_variant(site, variant)
             result = measure_profiles(root, variant, records)
             result["operational_access_pages"] = access["access_pages"]
+            result["published_series_selection_verified"] = True
+            result["pre_horizon_selection_verified_by_count_only"] = True
     except ProjectionError as error:
         result = {"scope": "read_only_historical_profile_projection_not_deployed",
                   "ok": False, "error": str(error), "deployment_authorized": False}

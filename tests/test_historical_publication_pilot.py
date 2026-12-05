@@ -43,6 +43,10 @@ class HistoricalPublicationPilotTests(unittest.TestCase):
         put(root/"data/retention-plan.json", {"generated_at": generated, "summary": {"retained_files": 4},
             "reports": [{"slug": slug, "retained_files": 4, "retained": retained}]})
         put(root/"data/cache-index.json", cache)
+        put(root/"data/series/teste.json", {"slug": slug, "series_date_basis": "report_extraction",
+            "series_min_date": "2026-01-01", "omitted_before_min_date": 1,
+            "series": [{"date_iso": x["date_iso"], "hash_conteudo": digest}
+                       for x in retained if x["date_iso"] >= "2026-01-01"]})
         put(site/"index.html", b"baseline")
         return cache, retained
 
@@ -103,7 +107,7 @@ class HistoricalPublicationPilotTests(unittest.TestCase):
             result = measure_profiles(root, site, records)
             self.assertEqual(result["profiles"]["monthly_and_year_boundaries"]["errors"], {"source_hash_mismatch": 1})
 
-    def test_path_escape_and_stale_plan_rejected(self):
+    def test_path_escape_and_invalid_generation_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             root, site = Path(temp)/"root", Path(temp)/"site"
             cache, retained = self.fixture(root, site)
@@ -119,6 +123,42 @@ class HistoricalPublicationPilotTests(unittest.TestCase):
             path.write_text(json.dumps(plan))
             with self.assertRaisesRegex(ProjectionError, "invalid_plan_or_cache"):
                 selected_records(root)
+
+    def test_independent_generation_timestamps_match_by_series_identity(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root, site = Path(temp)/"root", Path(temp)/"site"
+            self.fixture(root, site)
+            path = root/"data/retention-plan.json"
+            plan = json.loads(path.read_text())
+            # Either artifact can keep its previous timestamp if unchanged.
+            for stamp in ("2026-12-02T08:00:00-03:00", "2026-12-04T08:00:00-03:00"):
+                plan["generated_at"] = stamp
+                path.write_text(json.dumps(plan))
+                _, records = selected_records(root)
+                self.assertEqual(len(records), 3)
+            plan["generated_at"] = "2026-12-04T08:00:00"
+            path.write_text(json.dumps(plan))
+            with self.assertRaisesRegex(ProjectionError, "invalid_plan_or_cache"):
+                selected_records(root)
+
+    def test_series_identity_and_omission_count_mismatch_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root, site = Path(temp)/"root", Path(temp)/"site"
+            self.fixture(root, site)
+            path = root/"data/series/teste.json"
+            original = json.loads(path.read_text())
+            for failure in ("same_count_wrong_hash", "same_count_wrong_date", "omitted_count"):
+                changed = json.loads(json.dumps(original))
+                if failure == "same_count_wrong_hash":
+                    digest = changed["series"][0]["hash_conteudo"]
+                    changed["series"][0]["hash_conteudo"] = digest[:12] + ("0" if digest[12] != "0" else "1") + digest[13:]
+                elif failure == "same_count_wrong_date":
+                    changed["series"][0]["date_iso"] = "2026-11-04"
+                else:
+                    changed["omitted_before_min_date"] = 0
+                path.write_text(json.dumps(changed))
+                with self.subTest(failure=failure), self.assertRaisesRegex(ProjectionError, "series_selection_mismatch"):
+                    selected_records(root)
 
     def test_baseline_overlap_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
