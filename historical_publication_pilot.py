@@ -162,7 +162,7 @@ def materialization_patterns(root):
     return ["/" + path for path in sorted(paths)]
 
 
-def measure_pair(root, operational, record):
+def measure_pair(root, operational, record, *, on_verified=None):
     source = strict_path(root, record["source"])
     snapshot = strict_path(root, record["snapshot"])
     require(source.is_file(), "source_missing")
@@ -210,11 +210,17 @@ def measure_pair(root, operational, record):
             "snapshot_already_in_baseline")
     reference = exercise_reference(doc.get("title") or doc.get("category"),
                                    civil(record["date_iso"]), doc["columns"])
+    payload_bytes = payload.encode("utf-8")
+    if on_verified is not None:
+        sample_eligible = (not record["current"] and len(doc["rows"]) > 0
+                           and doc["metadata"].get("row_count") == len(doc["rows"])
+                           and doc.get("date") == civil(record["date_iso"]).strftime("%d/%m/%Y"))
+        on_verified(masked, payload_bytes, reference, sample_eligible)
     return {
         "html_raw_additional": 0 if record["current"] else len(raw),
         "html_masked_additional": 0 if record["current"] else len(masked),
         "snapshot_raw": len(raw_doc),
-        "snapshot_masked": len(payload.encode("utf-8")),
+        "snapshot_masked": len(payload_bytes),
         "additional_html_files": int(not record["current"]),
         "snapshot_files": 1,
         "html_files_with_masking": int(masked != raw),

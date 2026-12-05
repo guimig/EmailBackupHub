@@ -1,0 +1,55 @@
+name: Assess Disposable Historical Catalog
+
+on:
+  pull_request:
+    paths:
+      - 'historical_catalog_pilot.py'
+      - 'historical_publication_pilot.py'
+      - 'publication_candidate.py'
+      - 'tests/test_historical_catalog_pilot.py'
+      - 'tests/test_historical_publication_pilot.py'
+      - 'tests/candidate_browser_smoke.cjs'
+      - '.github/workflows/historical_catalog_pilot.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  catalog:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*.py
+            /*.html
+            /assets/
+            /tests/test_historical_catalog_pilot.py
+            /tests/test_historical_publication_pilot.py
+            /tests/candidate_browser_smoke.cjs
+            /data/index.json
+            /data/retention-plan.json
+            /data/cache-index.json
+            /data/dashboard-summary.json
+            /data/dashboard-core.json
+            /data/report-definitions.json
+            /data/search-index.json
+            /data/reports/
+            /data/series/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Synthetic catalog tests and browser syntax
+        run: |
+          python -m unittest discover -s tests -p 'test_historical_catalog_pilot.py'
+          node --check tests/candidate_browser_smoke.cjs
+      - name: Materialize only verified profile input paths
+        run: |
+          python historical_publication_pilot.py --source-patterns > "$RUNNER_TEMP/selected-historical-patterns.txt"
+          git sparse-checkout add --stdin < "$RUNNER_TEMP/selected-historical-patterns.txt"
+      - name: Build and verify temporary catalogs (counts only)
+        run: python historical_catalog_pilot.py

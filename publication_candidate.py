@@ -592,12 +592,16 @@ def package_footprint(site):
     }
 
 
-def browser_audit(site, access_slug=None):
+def browser_audit(site, access_slug=None, *, history_snapshot=None):
     script = Path(__file__).resolve().parent / "tests" / "candidate_browser_smoke.cjs"
     try:
         command = ["node", str(script), str(site)]
+        if access_slug and history_snapshot:
+            raise ValueError("Choose only one optional browser mode")
         if access_slug:
             command.extend(["--access-page", access_slug])
+        if history_snapshot:
+            command.extend(["--history-snapshot", history_snapshot])
         run = subprocess.run(command, capture_output=True, text=True, timeout=360)
         result = json.loads(run.stdout)
         if not isinstance(result, dict) or not isinstance(result.get("runs"), list):
