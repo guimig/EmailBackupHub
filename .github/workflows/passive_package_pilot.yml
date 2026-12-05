@@ -10,6 +10,12 @@ on:
       - 'historical_publication_pilot.py'
       - 'publication_candidate.py'
       - 'tests/candidate_browser_smoke.cjs'
+      - 'tests/test_source_representation.cjs'
+      - 'tests/passive_package_navigation.py'
+      - 'assets/js/common.js'
+      - 'assets/js/dashboard.js'
+      - 'assets/js/report-viewer.js'
+      - 'report-viewer.html'
       - '.github/workflows/passive_package_pilot.yml'
   workflow_dispatch:
 
@@ -31,6 +37,8 @@ jobs:
             /assets/
             /tests/test_passive_package_pilot.py
             /tests/candidate_browser_smoke.cjs
+            /tests/test_source_representation.cjs
+            /tests/passive_package_navigation.py
             /data/index.json
             /data/retention-plan.json
             /data/cache-index.json
@@ -45,6 +53,10 @@ jobs:
           python-version: '3.11'
       - name: Synthetic representation and financial identity tests
         run: python -m unittest discover -s tests -p 'test_passive_package_pilot.py'
+      - name: Source labels and synthetic interstitial navigation
+        run: |
+          node --test tests/test_source_representation.cjs
+          PYTHONPATH=. python tests/passive_package_navigation.py
       - name: Materialize only selected source and snapshot paths
         run: |
           python historical_publication_pilot.py --source-patterns > "$RUNNER_TEMP/passive-package-patterns.txt"
