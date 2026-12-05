@@ -1,0 +1,44 @@
+name: Assess Passive Table Projection
+
+on:
+  pull_request:
+    paths:
+      - 'passive_table_pilot.py'
+      - 'tests/test_passive_table_pilot.py'
+      - 'audit_migration_readiness.py'
+      - 'historical_publication_pilot.py'
+      - 'publication_candidate.py'
+      - 'privacy_redaction.py'
+      - '.github/workflows/passive_table_pilot.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  projection:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*.py
+            /tests/test_passive_table_pilot.py
+            /data/index.json
+            /data/retention-plan.json
+            /data/cache-index.json
+            /data/series/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Synthetic passive projection tests
+        run: python -m unittest discover -s tests -p 'test_passive_table_pilot.py'
+      - name: Materialize selected HTML sources only
+        run: |
+          python audit_migration_readiness.py --source-patterns > "$RUNNER_TEMP/passive-source-patterns.txt"
+          git sparse-checkout add --stdin < "$RUNNER_TEMP/passive-source-patterns.txt"
+      - name: Assess passive projection and roundtrip (aggregate counts only)
+        run: python passive_table_pilot.py
