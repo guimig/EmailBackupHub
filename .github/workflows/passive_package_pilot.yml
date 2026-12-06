@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'passive_package_pilot.py'
+      - 'compare_passive_profiles.py'
+      - 'tests/test_compare_passive_profiles.py'
       - 'tests/test_passive_package_pilot.py'
       - 'passive_table_pilot.py'
       - 'historical_catalog_pilot.py'
@@ -36,6 +38,7 @@ jobs:
             /*.html
             /assets/
             /tests/test_passive_package_pilot.py
+            /tests/test_compare_passive_profiles.py
             /tests/candidate_browser_smoke.cjs
             /tests/test_source_representation.cjs
             /tests/passive_package_navigation.py
@@ -52,7 +55,9 @@ jobs:
         with:
           python-version: '3.11'
       - name: Synthetic representation and financial identity tests
-        run: python -m unittest discover -s tests -p 'test_passive_package_pilot.py'
+        run: |
+          python -m unittest discover -s tests -p 'test_passive_package_pilot.py'
+          python -m unittest discover -s tests -p 'test_compare_passive_profiles.py'
       - name: Source labels and synthetic interstitial navigation
         run: |
           node --test tests/test_source_representation.cjs
@@ -61,5 +66,5 @@ jobs:
         run: |
           python historical_publication_pilot.py --source-patterns > "$RUNNER_TEMP/passive-package-patterns.txt"
           git sparse-checkout add --stdin < "$RUNNER_TEMP/passive-package-patterns.txt"
-      - name: Assemble and verify disposable passive historical package
-        run: python passive_package_pilot.py
+      - name: Assemble and compare both disposable passive historical profiles
+        run: python compare_passive_profiles.py
