@@ -140,6 +140,12 @@ let report = null;
       return null;
     }
 
+    // Older cached common.js assets must not break the viewer or claim originality.
+    function describeViewerSource() {
+      return window.EmailBackupHub?.describeSource?.(report) ||
+        {viewerLabel: 'Fonte HTML', notice: '', exportPathLabel: 'Caminho de origem'};
+    }
+
     function safeOriginalHtmlPath(value) {
       if (typeof value !== 'string' || /[\s%\\?#:]/u.test(value)) return null;
       if (/^[\p{L}\p{N}_-]+\.html$/u.test(value)) return value;
@@ -192,6 +198,10 @@ let report = null;
       byId('title').textContent = friendlyReportTitle();
       const htmlPath = safeOriginalHtmlPath(report.html_path);
       const htmlLink = byId('htmlLink');
+      const sourcePresentation = describeViewerSource();
+      htmlLink.textContent = sourcePresentation.viewerLabel;
+      if (sourcePresentation.notice) htmlLink.title = sourcePresentation.notice;
+      else htmlLink.removeAttribute('title');
       htmlLink.hidden = !htmlPath;
       if (htmlPath) htmlLink.href = htmlPath;
       else htmlLink.removeAttribute('href');
@@ -202,8 +212,9 @@ let report = null;
         `Status: ${report.metadata?.status || '-'}`,
         `Idade: ${report.metadata?.idade_dias ?? '-'} dias`,
         Exercise?.reference(report).label || 'Exercício não confirmado',
-        `Linhas: ${report.metadata?.row_count ?? 0}`
-      ].map(text => `<span class="tag">${escapeHtml(text)}</span>`).join('');
+        `Linhas: ${report.metadata?.row_count ?? 0}`,
+        sourcePresentation.notice
+      ].filter(Boolean).map(text => `<span class="tag">${escapeHtml(text)}</span>`).join('');
       const quality = qualitySummary(report);
       byId('quality').textContent = quality.text;
       byId('quality').className = quality.ok ? 'quality' : 'quality bad';
@@ -1287,7 +1298,8 @@ let report = null;
       const title = friendlyReportTitle();
       const metadata = [
         ['Fonte', 'Tesouro Gerencial'],
-        ['Arquivo est\u00e1tico', report.html_path || '-'],
+        ['Fonte documental', describeViewerSource().viewerLabel],
+        [describeViewerSource().exportPathLabel, report.html_path || '-'],
         ['Data informada', report.date || '-'],
         ['Origem da data', Exercise?.dateEvidence?.(report).label || 'Origem da data não comprovada'],
         ['Periodicidade', report.metadata?.periodicidade || '-'],

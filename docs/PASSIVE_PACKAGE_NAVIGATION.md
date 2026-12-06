@@ -1,0 +1,11 @@
+# E06q — Identificação e navegação da representação passiva
+
+Base: PR #136, E06p, revisão 850e923c; PR #135 integrada em 1401bc83. E06p mediu 762.838.215 bytes na referência e 286.010.014 bytes no pacote (gzip: 20.764.269 e 15.874.765 bytes), 22 relatórios, 321 snapshots, 337 fontes/visualizações, 343 documentos financeiros preservados exceto metadados, 1.053 links e 86 verificações de navegador. Execução 47569419561.
+
+E06q mantém html_path como identidade de origem; a interface identifica indisponibilidade em vez de afirmar HTML original, inclusive na exportação do visualizador. Metadados incompletos não afirmam existência de derivada; a navegação segue apenas o caminho de origem já validado, sem construir links a partir de metadados. Cópia mascarada tem rótulo próprio; documentos legados preservam rótulos.
+
+A regressão de navegador verifica os rótulos de todos os caminhos atuais e de amostras do visualizador atual/histórico. Bloqueia explicitamente emails/ e data/views/ reais. A navegação sintética abre a página intermediária em Chromium, verifica ausência de carregamento automático, segue o destino observado e verifica modelo de células, CSP, identificação e ausência de conteúdo ativo em dois tamanhos de janela. Não é teste de clique físico, equivalência de impressão, privacidade integral ou semântica financeira. Somente fixtures são servidas na segunda verificação; nenhuma fonte real é executada, nenhum pacote é exportado.
+
+Gates: Unit Tests e Assess Disposable Passive Package na revisão exata; revalidar base após #136. Não publicar o pacote reduzido, alterar custódia, excluir arquivos ou alterar configurações. Reversão por revert do commit. Próxima etapa: comparar perfis de cobertura e custo efetivamente montados, e definir gates de custódia, compatibilidade e promoção.
+
+Correção de homologação: Unit Tests 47570491709 identificou 10 falhas do harness dashboard_stage1, cujo objeto simulado não expunha o novo helper. O navegador sintético de navegação e testes do helper passaram na mesma revisão. O harness passa a carregar common.js real com stubs de rede preservados; foi incluída regressão de identidade/representação e compatibilidade com asset comum legado. Dashboard e visualizador adotam rótulo neutro se o helper estiver ausente, sem falhar nem afirmar originalidade. Reexecutar CI na nova revisão.

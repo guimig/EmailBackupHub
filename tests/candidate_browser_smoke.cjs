@@ -21,11 +21,13 @@ const historyPath=process.argv[3]==='--history-snapshot'?process.argv[4]:null;
 if(historyPath&&(!/^data\/snapshots\/[a-z0-9]+(?:-[a-z0-9]+)*\/\d{4}-\d{2}-\d{2}-[a-f0-9]{12}\.json$/.test(historyPath)
   ||index.publication?.profile!=='historical_candidate'))throw new Error('Invalid history sample');
 const historyDoc=historyPath?JSON.parse(fs.readFileSync(path.join(site,historyPath),'utf8')):null;
+const unavailable=doc=>doc?.publication_source?.source_html_available===false;
 const historyExpected=historyDoc?{jsonPath:historyPath,htmlPath:historyDoc.html_path,
-  rows:historyDoc.rows.length,date:historyDoc.date_iso.split('-').reverse().join('/'),
+  unavailable:unavailable(historyDoc),rows:historyDoc.rows.length,date:historyDoc.date_iso.split('-').reverse().join('/'),
   selected:index.history_count,retained:index.archive_history_count}:null;
 const expectations = {
   reportCount:index.reports.length,
+  unavailablePaths:index.reports.filter(unavailable).map(r=>r.html_path),
   history:historyExpected,
   corePresent:fs.existsSync(path.join(site,'data/dashboard-core.json')),
   searchTerm:viewerEntry.slug,
@@ -35,7 +37,7 @@ const expectations = {
     rapTotal:summary.reports['restos-a-pagar-rap']?.metrics?.rap_a_pagar,
     gruCollected:summary.reports['recolhimento-proprio-gru']?.metrics?.gru_arrecadada
   },
-  viewer:{jsonPath:viewerEntry.json_path,htmlPath:viewerEntry.html_path,rows:viewerDoc.rows.length}
+  viewer:{jsonPath:viewerEntry.json_path,htmlPath:viewerEntry.html_path,unavailable:unavailable(viewerDoc),rows:viewerDoc.rows.length}
 };
 
 function browserCheck(expect, mode) {
@@ -71,6 +73,12 @@ function browserCheck(expect, mode) {
       if(mode==='dashboard'){
         await wait(()=>countLinks()===expect.reportCount && Object.keys(expect.kpis).every(id=>normalizeSpace(el(id)?.textContent)===normalizeSpace(money(expect.kpis[id]))),'dashboard');
         qa.catalogComplete=countLinks()===expect.reportCount;
+        if(expect.unavailablePaths.length){
+          const links=[...document.querySelectorAll('#rows a')];
+          qa.dashboardSourceRepresentation=expect.unavailablePaths.every(path=>links.some(a=>
+            a.getAttribute('href')===path&&a.textContent==='Disponibilidade da fonte'&&a.title.includes('indisponível')))
+            &&!links.some(a=>a.getAttribute('href')?.startsWith('data/views/'));
+        }
         qa.currentKpisMatch=Object.keys(expect.kpis).every(id=>Number.isFinite(expect.kpis[id]) && normalizeSpace(el(id)?.textContent)===normalizeSpace(money(expect.kpis[id])));
         qa.initialSearchDoesNotFetchText=requestCount('/data/search-index.json')===0;
         qa.expectedInitialFinancialPayload=expect.corePresent
@@ -138,6 +146,7 @@ function browserCheck(expect, mode) {
           &&requestCount('/data/reports/'+expect.history.jsonPath.split('/')[2]+'.json')===0;
         qa.historyLocalLinks=new URL(el('htmlLink').href).pathname==='/'+expect.history.htmlPath
           &&new URL(el('jsonLink').href).pathname==='/'+expect.history.jsonPath;
+        if(expect.history.unavailable)qa.historySourceRepresentation=el('htmlLink').textContent==='Disponibilidade da fonte'&&el('meta').textContent.includes('visualização derivada separada');
         qa.historyBackToCatalog=!!document.querySelector('a[href="relatorios.html"]');
         qa.historyNoAutomaticSourceLoad=(window.__pilotRequests||[]).every(url=>!String(url).includes('/emails/'));
       }else if(mode==='access'){
@@ -157,6 +166,7 @@ function browserCheck(expect, mode) {
         await wait(()=>el('meta')?.textContent.includes('Linhas: '+expect.viewer.rows) && !!document.querySelector('#table tbody tr') && !el('pageInfo')?.textContent.includes('Carregando'),'viewer');
         qa.viewerRowsVerified=expect.viewer.rows>0 && el('meta').textContent.includes('Linhas: '+expect.viewer.rows);
         qa.viewerLocalLinks=new URL(el('htmlLink').href).pathname==='/'+expect.viewer.htmlPath && new URL(el('jsonLink').href).pathname==='/'+expect.viewer.jsonPath;
+        if(expect.viewer.unavailable)qa.viewerSourceRepresentation=el('htmlLink').textContent==='Disponibilidade da fonte'&&el('meta').textContent.includes('visualização derivada separada');
         qa.viewerTableRendered=!!document.querySelector('#table tbody tr:not(.empty-row)');
         if(!el('nextPage').disabled){
           const first=el('pageNumber').textContent;
@@ -193,7 +203,7 @@ const server=http.createServer((req,res)=>{
   let requested;
   try{requested=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);}catch{res.writeHead(400).end();return;}
   // Never execute or serve an imported HTML source to this browser harness.
-  if(requested.startsWith('/emails/')){res.writeHead(403).end();return;}
+  if(requested.startsWith('/emails/')||requested.startsWith('/data/views/')){res.writeHead(403).end();return;}
   const local=path.resolve(site,'.'+requested);
   if(!local.startsWith(site+path.sep)||!fs.existsSync(local)||!fs.statSync(local).isFile()){
     res.writeHead(404).end();return;

@@ -643,6 +643,7 @@ let indexData = null;
           : '';
         const newLabel = unread ? '<span class="catalog-new">Novo neste catálogo</span>' : '';
         const htmlPath = safeCatalogLink(report.html_path);
+        const sourcePresentation = EmailBackupHub.describeSource?.(report) || {catalogLabel: 'Fonte HTML', notice: ''};
         const jsonPath = safeCatalogLink(report.json_path);
         const seriesPath = safeCatalogLink(report.series_path);
         return `
@@ -655,7 +656,7 @@ let indexData = null;
           <td class="${reportStatus(report) === 'atualizado' ? 'ok' : reportStatus(report) === 'historico' ? '' : 'bad'}">${escapeHtml(({ historico: 'histórico (sem prazo)', indisponivel: 'indisponível' })[reportStatus(report)] || reportStatus(report))}</td>
           <td>${reportAge(report) === null ? '—' : escapeHtml(reportAge(report)) + ' dias'}${reportLimit(report) != null ? ` / limite ${escapeHtml(reportLimit(report))}` : ''}</td>
           <td>${qualityBadges(report)}</td>
-          <td><a href="${escapeHtml(htmlPath)}">HTML</a> | <a href="${escapeHtml(jsonPath)}">JSON</a> | <a href="${escapeHtml(seriesPath)}">Série</a></td>
+          <td><a href="${escapeHtml(htmlPath)}"${sourcePresentation.notice ? ` title="${escapeHtml(sourcePresentation.notice)}"` : ''}>${escapeHtml(sourcePresentation.catalogLabel)}</a> | <a href="${escapeHtml(jsonPath)}">JSON</a> | <a href="${escapeHtml(seriesPath)}">Série</a></td>
         </tr>`;
       }).join('');
     }
