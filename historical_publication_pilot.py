@@ -25,7 +25,10 @@ MONTHLY = frozenset({"monthly_close"})
 BOUNDARY = MONTHLY | {"year_end_provisional", "year_open_provisional"}
 PROFILES = {"monthly": MONTHLY, "monthly_and_year_boundaries": BOUNDARY}
 WEEKLY_PROFILE = "monthly_year_boundaries_and_weekly"
-MEASUREMENT_PROFILES = {**PROFILES, WEEKLY_PROFILE: BOUNDARY | {"weekly"}}
+FULL_RETENTION_PROFILE = "all_retained_positions"
+MEASUREMENT_PROFILES = {**PROFILES, WEEKLY_PROFILE: BOUNDARY | {"weekly"},
+                        FULL_RETENTION_PROFILE: BOUNDARY | {"weekly", "recent_daily", "latest"}}
+EXPLORATORY_PROFILES = frozenset({WEEKLY_PROFILE, FULL_RETENTION_PROFILE})
 
 
 class ProjectionError(ValueError):
@@ -90,7 +93,7 @@ def strict_path(root, relative):
     return path
 
 
-def selected_records(root, *, include_weekly=False):
+def selected_records(root, *, include_weekly=False, include_all_retained=False):
     root = Path(root).resolve()
     index = catalog(root)
     plan = read_json(root, "data/retention-plan.json")
@@ -104,7 +107,8 @@ def selected_records(root, *, include_weekly=False):
     current_slugs = set(current_by_slug)
     sources, snapshots, slugs = set(), set(), set()
     records = []
-    reasons_for_selection = MEASUREMENT_PROFILES[WEEKLY_PROFILE] if include_weekly else BOUNDARY
+    selection = FULL_RETENTION_PROFILE if include_all_retained else (WEEKLY_PROFILE if include_weekly else "monthly_and_year_boundaries")
+    reasons_for_selection = MEASUREMENT_PROFILES[selection]
     for group in plan["reports"]:
         require(isinstance(group, dict), "invalid_plan_group")
         slug, retained = group.get("slug"), group.get("retained")
@@ -126,6 +130,8 @@ def selected_records(root, *, include_weekly=False):
             reasons = entry.get("reasons")
             require(isinstance(reasons, list) and reasons and all(isinstance(x, str) for x in reasons)
                     and len(set(reasons)) == len(reasons), "invalid_retention_reasons")
+            if include_all_retained:
+                require(set(reasons) <= reasons_for_selection, "unknown_full_retention_reason")
             cached = cache.get(source)
             require(isinstance(cached, dict) and cached.get("slug") == slug
                     and cached.get("date_iso") == day.isoformat(), "cache_identity_mismatch")
@@ -154,11 +160,14 @@ def selected_records(root, *, include_weekly=False):
     require(len(sources) == index.get("history_count") == plan.get("summary", {}).get("retained_files"),
             "selection_count_mismatch")
     require(bool(records), "empty_historical_selection")
+    if include_all_retained:
+        require(len(records) == len(sources), "incomplete_full_retention_selection")
     return index, records
 
 
-def materialization_patterns(root, *, include_weekly=False):
-    index, records = selected_records(root, include_weekly=include_weekly)
+def materialization_patterns(root, *, include_weekly=False, include_all_retained=False):
+    index, records = selected_records(root, include_weekly=include_weekly,
+                                      include_all_retained=include_all_retained)
     paths = {r["html_path"] for r in index["reports"]}
     paths.update(r["source"] for r in records)
     paths.update(r["snapshot"] for r in records)
@@ -306,13 +315,15 @@ def main():
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent)
     parser.add_argument("--source-patterns", action="store_true")
     parser.add_argument("--include-weekly", action="store_true", help="Include weekly pairs in sparse materialization only")
+    parser.add_argument("--include-all-retained", action="store_true", help="Materialize every retained position")
     args = parser.parse_args()
-    if args.include_weekly and not args.source_patterns:
-        parser.error("--include-weekly requires --source-patterns; use compare_passive_profiles.py for measurement")
+    if (args.include_weekly or args.include_all_retained) and not args.source_patterns:
+        parser.error("Expanded profiles require --source-patterns; use compare_passive_profiles.py for measurement")
     root = args.root.resolve()
     try:
         if args.source_patterns:
-            print("\n".join(materialization_patterns(root, include_weekly=args.include_weekly)))
+            print("\n".join(materialization_patterns(root, include_weekly=args.include_weekly,
+                                                     include_all_retained=args.include_all_retained)))
             return 0
         _, records = selected_records(root)
         with tempfile.TemporaryDirectory(prefix="ebh-historical-budget-") as temp:

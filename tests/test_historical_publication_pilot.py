@@ -93,6 +93,29 @@ class HistoricalPublicationPilotTests(unittest.TestCase):
             self.assertIn("/" + cache[retained[-1]["path"]]["snapshot_path"], paths)
             self.assertNotIn("/" + retained[-1]["path"], materialization_patterns(root))
 
+    def test_full_selection_includes_daily_and_latest_and_rejects_unknown_reason(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root, site = Path(temp)/"root", Path(temp)/"site"
+            cache, retained = self.fixture(root, site)
+            plan_path = root/"data/retention-plan.json"
+            plan = json.loads(plan_path.read_text())
+            rows = plan["reports"][0]["retained"]
+            rows[0]["reasons"] = ["latest"]
+            rows[-1]["reasons"] = ["recent_daily"]
+            plan_path.write_text(json.dumps(plan))
+            _, weekly = selected_records(root, include_weekly=True)
+            _, full = selected_records(root, include_all_retained=True)
+            self.assertEqual(len(weekly), 2)
+            self.assertEqual(len(full), 4)
+            self.assertEqual(len({r["snapshot"] for r in full}), 4)
+            self.assertEqual(len(materialization_patterns(root, include_all_retained=True)), 8)
+            self.assertIn("/" + cache[retained[0]["path"]]["snapshot_path"],
+                          materialization_patterns(root, include_all_retained=True))
+            rows[-1]["reasons"].append("unrecognized")
+            plan_path.write_text(json.dumps(plan))
+            with self.assertRaisesRegex(ProjectionError, "unknown_full_retention_reason"):
+                selected_records(root, include_all_retained=True)
+
     def test_missing_snapshot_is_not_budget_approval(self):
         with tempfile.TemporaryDirectory() as temp:
             root, site = Path(temp)/"root", Path(temp)/"site"

@@ -32,7 +32,7 @@ permissions:
 jobs:
   package:
     runs-on: ubuntu-22.04
-    timeout-minutes: 55
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
         with:
@@ -75,7 +75,7 @@ jobs:
           PYTHONPATH=. python tests/passive_package_navigation.py
       - name: Materialize only selected source and snapshot paths
         run: |
-          python historical_publication_pilot.py --source-patterns --include-weekly > "$RUNNER_TEMP/passive-package-patterns.txt"
+          python historical_publication_pilot.py --source-patterns --include-all-retained > "$RUNNER_TEMP/passive-package-patterns.txt"
           git sparse-checkout add --stdin < "$RUNNER_TEMP/passive-package-patterns.txt"
-      - name: Assemble and compare three disposable passive historical profiles
-        run: python compare_passive_profiles.py --include-weekly --audit-routes
+      - name: Assemble and compare four disposable passive historical profiles
+        run: python compare_passive_profiles.py --include-all-retained --audit-routes

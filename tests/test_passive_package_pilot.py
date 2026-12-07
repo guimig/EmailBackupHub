@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from historical_catalog_pilot import historical_catalog_html
-from historical_publication_pilot import WEEKLY_PROFILE, ProjectionError
+from historical_publication_pilot import FULL_RETENTION_PROFILE, WEEKLY_PROFILE, ProjectionError
 from passive_package_pilot import (
     MANIFEST, PROFILE, interstitial, transform_site, updated_document, view_path,
 )
@@ -117,6 +117,33 @@ class PassivePackageTests(unittest.TestCase):
             self.assertEqual(result["source_interstitials"], 2)
             actual = read_json(site, record["snapshot"])
             self.assertEqual(actual["metrics"], old["metrics"])
+
+    def test_full_scope_requires_snapshot_for_current_and_daily_source(self):
+        with tempfile.TemporaryDirectory() as temp:
+            scratch = Path(temp)
+            site = scratch/"stage"
+            index, record, old = self.fixture(site)
+            index["publication"]["historical_profile"] = FULL_RETENTION_PROFILE
+            record["reasons"] = {"recent_daily"}
+            write_json(site, "data/index.json", index)
+            with self.assertRaisesRegex(ProjectionError, "incomplete_full_retention_profile"):
+                transform_site(site, scratch, [record], profile=FULL_RETENTION_PROFILE)
+            current = index["reports"][0]
+            snapshot = "data/snapshots/synthetic/2026-12-05-" + record["digest"][:12] + ".json"
+            current_record = {**record, "source": current["html_path"], "snapshot": snapshot,
+                              "date_iso": current["date_iso"], "reasons": {"latest"}, "current": True}
+            write_json(site, snapshot, {**old, "html_path": current["html_path"],
+                                        "date_iso": current["date_iso"], "date": "05/12/2026"})
+            index["history_count"] = 2
+            write_json(site, "data/index.json", index)
+            rows = [record, current_record]
+            write_bytes(site, "relatorios.html", historical_catalog_html(index, FULL_RETENTION_PROFILE, rows))
+            result = transform_site(site, scratch, rows, profile=FULL_RETENTION_PROFILE,
+                                    allow_oversize_measurement=True)
+            self.assertTrue(result["ok"])
+            self.assertEqual(result["historical_snapshots"], 2)
+            self.assertEqual(result["source_interstitials"], 2)
+            self.assertFalse(result["deployment_authorized"])
 
     def test_refuses_non_disposable_and_missing_identity(self):
         with tempfile.TemporaryDirectory() as temp:

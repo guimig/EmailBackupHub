@@ -18,7 +18,8 @@ from urllib.parse import parse_qs, quote, urlsplit
 
 from dashboard_summary import build_dashboard_core
 from historical_publication_pilot import (
-    MEASUREMENT_PROFILES, PROFILES, WEEKLY_PROFILE, ProjectionError, civil, measure_pair,
+    EXPLORATORY_PROFILES, FULL_RETENTION_PROFILE, MEASUREMENT_PROFILES, PROFILES,
+    WEEKLY_PROFILE, ProjectionError, civil, measure_pair,
     require, selected_records, strict_path,
 )
 from privacy_audit import audit_tree
@@ -30,7 +31,8 @@ from publication_candidate import (
 
 PROFILE_LABELS = {"monthly": "Seleção mensal provisória",
                   "monthly_and_year_boundaries": "Seleção mensal e transições de exercício",
-                  WEEKLY_PROFILE: "Seleção mensal, transições de exercício e semanal"}
+                  WEEKLY_PROFILE: "Seleção mensal, transições de exercício e semanal",
+                  FULL_RETENTION_PROFILE: "Todas as posições do plano de retenção"}
 REASON_LABELS = {"monthly_close": "Seleção mensal provisória",
                  "year_end_provisional": "Encerramento provisório",
                  "year_open_provisional": "Abertura provisória"}
@@ -89,8 +91,13 @@ def historical_catalog_html(index, profile, rows):
         for row in sorted(entries, key=lambda x: x["date_iso"], reverse=True):
             day = civil(row["date_iso"])
             labels = [label for reason, label in REASON_LABELS.items() if reason in row["reasons"]]
-            if profile == WEEKLY_PROFILE and "weekly" in row["reasons"]:
+            if profile in EXPLORATORY_PROFILES and "weekly" in row["reasons"]:
                 labels.append("Seleção semanal provisória")
+            if profile == FULL_RETENTION_PROFILE:
+                if "recent_daily" in row["reasons"]:
+                    labels.append("Seleção diária recente")
+                if "latest" in row["reasons"]:
+                    labels.append("Última versão selecionada")
             require(bool(labels), "missing_historical_selection_reason")
             if row["current"]:
                 labels.append("Também disponível como atual")
@@ -201,7 +208,7 @@ def stage_profile(root, baseline, site, records, profile, *, check_browser=False
                 for a, b in ((root, baseline), (root, site), (baseline, site)))
             and not site.exists(), "stage_not_isolated")
     require(profile in MEASUREMENT_PROFILES, "unknown_historical_profile")
-    require(not allow_oversize_measurement or profile == WEEKLY_PROFILE, "oversize_measurement_not_allowed")
+    require(not allow_oversize_measurement or profile in EXPLORATORY_PROFILES, "oversize_measurement_not_allowed")
     index = catalog(baseline)
     marker = index.get("publication") or {}
     require(marker.get("profile") == "operational_candidate" and marker.get("deployment_authorized") is False
@@ -213,6 +220,10 @@ def stage_profile(root, baseline, site, records, profile, *, check_browser=False
     shutil.copytree(baseline, site)
     chosen = [r for r in records if MEASUREMENT_PROFILES[profile].intersection(r["reasons"])]
     require(bool(chosen), "empty_historical_profile")
+    if profile == FULL_RETENTION_PROFILE:
+        require(len(chosen) == len(records) == index["archive_history_count"]
+                and {r["source"] for r in chosen if r["current"]} == {r["html_path"] for r in index["reports"]},
+                "incomplete_full_retention_profile")
     rows, additional_bytes, sample = [], 0, None
 
     def store(relative, payload, *, replace_existing=False):

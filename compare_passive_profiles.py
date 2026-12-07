@@ -1,4 +1,4 @@
-"""E06r/E06s: compare measured disposable historical representations, not deploys."""
+"""E06r/E06s/E06w: compare measured disposable historical representations, not deploys."""
 from __future__ import annotations
 
 import argparse
@@ -9,7 +9,8 @@ import tempfile
 
 from historical_catalog_pilot import stage_profile
 from historical_publication_pilot import (
-    MEASUREMENT_PROFILES, WEEKLY_PROFILE, ProjectionError, require, selected_records, strict_path,
+    EXPLORATORY_PROFILES, FULL_RETENTION_PROFILE, MEASUREMENT_PROFILES, WEEKLY_PROFILE,
+    ProjectionError, require, selected_records, strict_path,
 )
 from passive_package_pilot import MANIFEST, PROFILE, sha, transform_site
 from publication_candidate import BUDGET, catalog, prepare_access_variant, prepare_candidate, read_json
@@ -101,8 +102,10 @@ def marginal_cost(monthly, expanded):
     }
 
 
-def evaluate(root, scratch, *, include_weekly=False, audit_routes=False):
-    original_index, records = selected_records(root, include_weekly=include_weekly)
+def evaluate(root, scratch, *, include_weekly=False, include_all_retained=False, audit_routes=False):
+    include_weekly = include_weekly or include_all_retained
+    original_index, records = selected_records(root, include_weekly=include_weekly,
+                                               include_all_retained=include_all_retained)
     legacy_context = load_legacy_context(root) if audit_routes else None
     original, baseline, site = (scratch/p for p in ("operational", "access", "historical"))
     operational = prepare_candidate(root, original)
@@ -114,8 +117,10 @@ def evaluate(root, scratch, *, include_weekly=False, audit_routes=False):
     results = {}
     inventories = {}
     profiles = (MONTHLY, PROFILE, WEEKLY_PROFILE) if include_weekly else (MONTHLY, PROFILE)
+    if include_all_retained:
+        profiles += (FULL_RETENTION_PROFILE,)
     for profile in profiles:
-        exploratory = profile == WEEKLY_PROFILE
+        exploratory = profile in EXPLORATORY_PROFILES
         historical = stage_profile(root, baseline, site, records, profile,
                                    allow_oversize_measurement=exploratory)
         require(historical["ok"], "historical_baseline_failed")
@@ -144,6 +149,17 @@ def evaluate(root, scratch, *, include_weekly=False, audit_routes=False):
         }
         # Report the measured footprint even if the expanded passive tree is over budget.
         result["ok"] = result["weekly_expansion"]["passive_budget_gate_passed"]
+    if include_all_retained:
+        full = results[FULL_RETENTION_PROFILE]
+        require(full["individual_snapshots"] == full["retention_selected_positions"]
+                and full["positions_without_individual_snapshot"] == 0,
+                "incomplete_full_retention_measurement")
+        result["full_retention_expansion"] = {
+            "overlap": verify_overlap(inventories[WEEKLY_PROFILE], inventories[FULL_RETENTION_PROFILE]),
+            "marginal": marginal_cost(results[WEEKLY_PROFILE], full),
+            "passive_budget_gate_passed": full["passive_fits_1gb_planning_budget"],
+        }
+        result["ok"] = result["ok"] and result["full_retention_expansion"]["passive_budget_gate_passed"]
     return result
 
 
@@ -151,12 +167,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent)
     parser.add_argument("--include-weekly", action="store_true", help="Also measure the experimental weekly expansion")
+    parser.add_argument("--include-all-retained", action="store_true", help="Also measure every position in the retention plan")
     parser.add_argument("--audit-routes", action="store_true", help="Compare actual staged routes against tracked legacy paths")
     args = parser.parse_args()
     try:
         with tempfile.TemporaryDirectory(prefix="ebh-passive-comparison-") as directory:
             result = evaluate(args.root.resolve(), Path(directory), include_weekly=args.include_weekly,
-                              audit_routes=args.audit_routes)
+                              include_all_retained=args.include_all_retained, audit_routes=args.audit_routes)
     except ProjectionError as error:
         result = {"scope": "disposable_passive_profile_comparison_not_deployed",
                   "deployment_authorized": False, "ok": False, "error": str(error)}
