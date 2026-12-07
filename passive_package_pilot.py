@@ -19,7 +19,7 @@ from audit_migration_readiness import selected_paths
 from dashboard_summary import build_dashboard_core
 from historical_catalog_pilot import stage_profile, verify_catalog
 from historical_publication_pilot import (
-    PROFILES, ProjectionError, require, selected_records, strict_path,
+    MEASUREMENT_PROFILES, WEEKLY_PROFILE, ProjectionError, require, selected_records, strict_path,
 )
 from passive_table_pilot import project
 from privacy_audit import audit_tree
@@ -131,20 +131,22 @@ def updated_document(doc, entry):
     return {**doc, "publication_source": marker}
 
 
-def transform_site(site, scratch, records, *, profile=PROFILE, check_browser=False):
+def transform_site(site, scratch, records, *, profile=PROFILE, check_browser=False,
+                   allow_oversize_measurement=False):
     site, scratch = Path(site).resolve(), Path(scratch).resolve()
     require(site.is_relative_to(scratch) and site != scratch
             and site.is_dir() and scratch.is_dir(), "site_not_disposable")
-    require(profile in PROFILES, "unknown_historical_profile")
+    require(profile in MEASUREMENT_PROFILES, "unknown_historical_profile")
+    require(not allow_oversize_measurement or profile == WEEKLY_PROFILE, "oversize_measurement_not_allowed")
     index = catalog(site)
     marker = index.get("publication") or {}
     require(marker.get("profile") == "historical_candidate"
             and marker.get("historical_profile") == profile
             and marker.get("deployment_authorized") is False
             and "source_representation" not in marker, "invalid_historical_stage")
-    chosen = [row for row in records if PROFILES[profile].intersection(row["reasons"])]
+    chosen = [row for row in records if MEASUREMENT_PROFILES[profile].intersection(row["reasons"])]
     require(len(chosen) == index.get("history_count") and bool(chosen), "invalid_snapshot_scope")
-    paths, snapshots, hashes = selected_paths(index, records)
+    paths, snapshots, hashes = selected_paths(index, records, profiles=MEASUREMENT_PROFILES)
     source_set = paths[profile]
     before = stage_file_hashes(site)
     expected = dict(before)
@@ -272,7 +274,10 @@ def transform_site(site, scratch, records, *, profile=PROFILE, check_browser=Fal
         "recognized_identifier_occurrences": audit["occurrences"],
         "files_with_recognized_identifiers": audit["files_with_findings"],
         "package_footprint": footprint, "browser": browser,
-        "ok": footprint["file_bytes"] <= BUDGET and (not check_browser or browser["passed"]),
+        "fits_1gb_planning_budget": footprint["file_bytes"] <= BUDGET,
+        "budget_gate_enforced": not allow_oversize_measurement,
+        "ok": (allow_oversize_measurement or footprint["file_bytes"] <= BUDGET)
+              and (not check_browser or browser["passed"]),
     }
 
 

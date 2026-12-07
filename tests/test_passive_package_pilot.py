@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from historical_catalog_pilot import historical_catalog_html
-from historical_publication_pilot import ProjectionError
+from historical_publication_pilot import WEEKLY_PROFILE, ProjectionError
 from passive_package_pilot import (
     MANIFEST, PROFILE, interstitial, transform_site, updated_document, view_path,
 )
@@ -93,6 +93,30 @@ class PassivePackageTests(unittest.TestCase):
             result = transform_site(site, scratch, [record], profile="monthly")
             self.assertTrue(result["ok"])
             self.assertEqual(result["profile"], "monthly")
+
+    def test_weekly_only_pair_and_measured_oversize(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as temp:
+            scratch = Path(temp)
+            site = scratch/"stage"
+            index, record, old = self.fixture(site)
+            record["reasons"] = {"weekly"}
+            index["publication"]["historical_profile"] = WEEKLY_PROFILE
+            write_json(site, "data/index.json", index)
+            write_bytes(site, "relatorios.html", historical_catalog_html(index, WEEKLY_PROFILE, [record]))
+            with self.assertRaisesRegex(ProjectionError, "oversize_measurement_not_allowed"):
+                transform_site(site, scratch, [record], profile=PROFILE, allow_oversize_measurement=True)
+            with patch("passive_package_pilot.BUDGET", 1):
+                result = transform_site(site, scratch, [record], profile=WEEKLY_PROFILE,
+                                        allow_oversize_measurement=True)
+            self.assertTrue(result["ok"])
+            self.assertFalse(result["fits_1gb_planning_budget"])
+            self.assertFalse(result["budget_gate_enforced"])
+            self.assertFalse(result["deployment_authorized"])
+            self.assertEqual(result["historical_snapshots"], 1)
+            self.assertEqual(result["source_interstitials"], 2)
+            actual = read_json(site, record["snapshot"])
+            self.assertEqual(actual["metrics"], old["metrics"])
 
     def test_refuses_non_disposable_and_missing_identity(self):
         with tempfile.TemporaryDirectory() as temp:

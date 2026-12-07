@@ -24,6 +24,8 @@ from publication_candidate import (
 MONTHLY = frozenset({"monthly_close"})
 BOUNDARY = MONTHLY | {"year_end_provisional", "year_open_provisional"}
 PROFILES = {"monthly": MONTHLY, "monthly_and_year_boundaries": BOUNDARY}
+WEEKLY_PROFILE = "monthly_year_boundaries_and_weekly"
+MEASUREMENT_PROFILES = {**PROFILES, WEEKLY_PROFILE: BOUNDARY | {"weekly"}}
 
 
 class ProjectionError(ValueError):
@@ -88,7 +90,7 @@ def strict_path(root, relative):
     return path
 
 
-def selected_records(root):
+def selected_records(root, *, include_weekly=False):
     root = Path(root).resolve()
     index = catalog(root)
     plan = read_json(root, "data/retention-plan.json")
@@ -102,6 +104,7 @@ def selected_records(root):
     current_slugs = set(current_by_slug)
     sources, snapshots, slugs = set(), set(), set()
     records = []
+    reasons_for_selection = MEASUREMENT_PROFILES[WEEKLY_PROFILE] if include_weekly else BOUNDARY
     for group in plan["reports"]:
         require(isinstance(group, dict), "invalid_plan_group")
         slug, retained = group.get("slug"), group.get("retained")
@@ -141,7 +144,7 @@ def selected_records(root):
                 active = current[source]
                 require(active["date_iso"] == day.isoformat()
                         and active["metadata"]["hash_conteudo"] == digest, "current_cache_mismatch")
-            if BOUNDARY.intersection(reasons):
+            if reasons_for_selection.intersection(reasons):
                 records.append({"slug": slug, "date_iso": day.isoformat(),
                                 "source": source, "snapshot": snapshot,
                                 "digest": digest, "parser_version": parser,
@@ -154,8 +157,8 @@ def selected_records(root):
     return index, records
 
 
-def materialization_patterns(root):
-    index, records = selected_records(root)
+def materialization_patterns(root, *, include_weekly=False):
+    index, records = selected_records(root, include_weekly=include_weekly)
     paths = {r["html_path"] for r in index["reports"]}
     paths.update(r["source"] for r in records)
     paths.update(r["snapshot"] for r in records)
@@ -302,11 +305,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent)
     parser.add_argument("--source-patterns", action="store_true")
+    parser.add_argument("--include-weekly", action="store_true", help="Include weekly pairs in sparse materialization only")
     args = parser.parse_args()
+    if args.include_weekly and not args.source_patterns:
+        parser.error("--include-weekly requires --source-patterns; use compare_passive_profiles.py for measurement")
     root = args.root.resolve()
     try:
         if args.source_patterns:
-            print("\n".join(materialization_patterns(root)))
+            print("\n".join(materialization_patterns(root, include_weekly=args.include_weekly)))
             return 0
         _, records = selected_records(root)
         with tempfile.TemporaryDirectory(prefix="ebh-historical-budget-") as temp:
