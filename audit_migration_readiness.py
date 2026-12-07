@@ -53,13 +53,14 @@ class LegacyLinks(HTMLParser):
             self.root_paths.add(path)
 
 
-def selected_paths(index, records):
+def selected_paths(index, records, *, profiles=PROFILES):
     current = {r["html_path"]: r["metadata"]["hash_conteudo"] for r in index["reports"]}
-    sources = {name: set(current) for name in ALL_PROFILES}
-    snapshots = {name: set() for name in ALL_PROFILES}
+    names = ("operational", *profiles)
+    sources = {name: set(current) for name in names}
+    snapshots = {name: set() for name in names}
     expected = dict(current)
     for record in records:
-        for name, reasons in PROFILES.items():
+        for name, reasons in profiles.items():
             if reasons.intersection(record["reasons"]):
                 sources[name].add(record["source"])
                 snapshots[name].add(record["snapshot"])

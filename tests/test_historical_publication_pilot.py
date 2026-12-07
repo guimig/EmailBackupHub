@@ -74,6 +74,25 @@ class HistoricalPublicationPilotTests(unittest.TestCase):
             self.assertEqual({p: p.read_bytes() for p in root.rglob("*") if p.is_file()}, before)
             self.assertEqual({p: p.read_bytes() for p in site.rglob("*") if p.is_file()}, baseline)
 
+    def test_weekly_selection_is_opt_in_and_deduplicated(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root, site = Path(temp)/"root", Path(temp)/"site"
+            cache, retained = self.fixture(root, site)
+            plan_path = root/"data/retention-plan.json"
+            plan = json.loads(plan_path.read_text())
+            plan["reports"][0]["retained"][0]["reasons"].append("weekly")
+            plan_path.write_text(json.dumps(plan))
+            _, standard = selected_records(root)
+            _, expanded = selected_records(root, include_weekly=True)
+            self.assertEqual(len(standard), 3)
+            self.assertEqual(len(expanded), 4)
+            self.assertEqual(len({r["snapshot"] for r in expanded}), 4)
+            paths = materialization_patterns(root, include_weekly=True)
+            self.assertEqual(len(paths), 8)
+            self.assertIn("/" + retained[-1]["path"], paths)
+            self.assertIn("/" + cache[retained[-1]["path"]]["snapshot_path"], paths)
+            self.assertNotIn("/" + retained[-1]["path"], materialization_patterns(root))
+
     def test_missing_snapshot_is_not_budget_approval(self):
         with tempfile.TemporaryDirectory() as temp:
             root, site = Path(temp)/"root", Path(temp)/"site"

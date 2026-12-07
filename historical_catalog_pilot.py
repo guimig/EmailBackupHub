@@ -18,7 +18,8 @@ from urllib.parse import parse_qs, quote, urlsplit
 
 from dashboard_summary import build_dashboard_core
 from historical_publication_pilot import (
-    PROFILES, ProjectionError, civil, measure_pair, require, selected_records, strict_path,
+    MEASUREMENT_PROFILES, PROFILES, WEEKLY_PROFILE, ProjectionError, civil, measure_pair,
+    require, selected_records, strict_path,
 )
 from privacy_audit import audit_tree
 from privacy_redaction import identifier_counts
@@ -28,7 +29,8 @@ from publication_candidate import (
 )
 
 PROFILE_LABELS = {"monthly": "Seleção mensal provisória",
-                  "monthly_and_year_boundaries": "Seleção mensal e transições de exercício"}
+                  "monthly_and_year_boundaries": "Seleção mensal e transições de exercício",
+                  WEEKLY_PROFILE: "Seleção mensal, transições de exercício e semanal"}
 REASON_LABELS = {"monthly_close": "Seleção mensal provisória",
                  "year_end_provisional": "Encerramento provisório",
                  "year_open_provisional": "Abertura provisória"}
@@ -87,6 +89,8 @@ def historical_catalog_html(index, profile, rows):
         for row in sorted(entries, key=lambda x: x["date_iso"], reverse=True):
             day = civil(row["date_iso"])
             labels = [label for reason, label in REASON_LABELS.items() if reason in row["reasons"]]
+            if profile == WEEKLY_PROFILE and "weekly" in row["reasons"]:
+                labels.append("Seleção semanal provisória")
             require(bool(labels), "missing_historical_selection_reason")
             if row["current"]:
                 labels.append("Também disponível como atual")
@@ -190,12 +194,14 @@ def verify_catalog(site, index, rows, payload):
     return sum(expected.values())
 
 
-def stage_profile(root, baseline, site, records, profile, *, check_browser=False):
+def stage_profile(root, baseline, site, records, profile, *, check_browser=False,
+                  allow_oversize_measurement=False):
     root, baseline, site = (Path(x).resolve() for x in (root, baseline, site))
     require(all(a != b and not a.is_relative_to(b) and not b.is_relative_to(a)
                 for a, b in ((root, baseline), (root, site), (baseline, site)))
             and not site.exists(), "stage_not_isolated")
-    require(profile in PROFILES, "unknown_historical_profile")
+    require(profile in MEASUREMENT_PROFILES, "unknown_historical_profile")
+    require(not allow_oversize_measurement or profile == WEEKLY_PROFILE, "oversize_measurement_not_allowed")
     index = catalog(baseline)
     marker = index.get("publication") or {}
     require(marker.get("profile") == "operational_candidate" and marker.get("deployment_authorized") is False
@@ -205,7 +211,7 @@ def stage_profile(root, baseline, site, records, profile, *, check_browser=False
     expected = dict(before)
     baseline_bytes = sum(strict_path(baseline, p).stat().st_size for p in before)
     shutil.copytree(baseline, site)
-    chosen = [r for r in records if PROFILES[profile].intersection(r["reasons"])]
+    chosen = [r for r in records if MEASUREMENT_PROFILES[profile].intersection(r["reasons"])]
     require(bool(chosen), "empty_historical_profile")
     rows, additional_bytes, sample = [], 0, None
 
@@ -273,6 +279,7 @@ def stage_profile(root, baseline, site, records, profile, *, check_browser=False
         "catalog_and_index_net_overhead": overhead,
         "package_footprint": footprint,
         "fits_1gb_planning_budget": footprint["file_bytes"] <= BUDGET,
+        "budget_gate_enforced": not allow_oversize_measurement,
         "recognized_identifier_occurrences": audit["occurrences"],
         "files_with_recognized_identifiers": audit["files_with_findings"],
         "unreadable_files": audit["unreadable_files"],
@@ -280,7 +287,8 @@ def stage_profile(root, baseline, site, records, profile, *, check_browser=False
         "complete_snapshots_api_restored": False,
         "historical_html_executed": False,
         "browser": browser,
-        "ok": footprint["file_bytes"] <= BUDGET and (not check_browser or browser["passed"]),
+        "ok": (allow_oversize_measurement or footprint["file_bytes"] <= BUDGET)
+              and (not check_browser or browser["passed"]),
     }
 
 

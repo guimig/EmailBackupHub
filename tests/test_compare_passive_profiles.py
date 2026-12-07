@@ -1,7 +1,7 @@
 """Nested coverage, overlap integrity and marginal cost on synthetic metadata."""
 import unittest
 
-from compare_passive_profiles import marginal_cost, verify_overlap
+from compare_passive_profiles import marginal_cost, verify_overlap, summarize
 from historical_publication_pilot import ProjectionError
 
 
@@ -17,6 +17,20 @@ class CompareProfilesTests(unittest.TestCase):
             verify_overlap(monthly, {**expanded, "docs": {**expanded["docs"], "s1": "changed"}})
         with self.assertRaisesRegex(ProjectionError, "profiles_not_nested"):
             verify_overlap(monthly, {**expanded, "snapshots": {"s2"}})
+
+    def test_oversize_measurement_reports_negative_headroom(self):
+        from publication_candidate import BUDGET
+        historical = {"ok": True, "retention_selected_positions": 2, "selected_individual_snapshots": 1,
+                      "package_footprint": {"file_bytes": BUDGET+100, "gzip_bytes": 500}}
+        passive = {"ok": True, "deployment_authorized": False, "historical_snapshots": 1,
+                   "current_reports": 1, "source_interstitials": 2, "catalog_links_verified": 9,
+                   "package_footprint": {"file_bytes": BUDGET+1, "gzip_bytes": 300, "files": 12},
+                   "browser": {"checks": 2, "passed": True}, "source_link_labels_in_js_reviewed": True,
+                   "recognized_identifier_occurrences": 0}
+        result = summarize(historical, passive)
+        self.assertFalse(result["baseline_fits_1gb_planning_budget"])
+        self.assertFalse(result["passive_fits_1gb_planning_budget"])
+        self.assertEqual(result["planning_budget_headroom_bytes"], -1)
 
     def test_marginal_cost(self):
         monthly = {"retention_selected_positions": 100, "current_reports": 10,

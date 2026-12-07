@@ -5,7 +5,7 @@ import unittest
 
 import test_historical_publication_pilot as fixtures
 from historical_catalog_pilot import stage_profile, verify_catalog
-from historical_publication_pilot import selected_records, ProjectionError
+from historical_publication_pilot import WEEKLY_PROFILE, selected_records, ProjectionError
 from publication_candidate import current_catalog, current_catalog_html, stage_file_hashes, write_json, write_bytes
 
 
@@ -50,6 +50,25 @@ class HistoricalCatalogPilotTests(unittest.TestCase):
                     self.assertEqual(stage_file_hashes(site)[relative], before[relative])
             self.assertEqual(stage_file_hashes(baseline), before)
             self.assertEqual(stage_file_hashes(root), source_before)
+
+    def test_weekly_catalog_is_explicit_and_oversize_bypass_is_isolated(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as temp:
+            root, baseline, site = (Path(temp)/p for p in ("root", "base", "site"))
+            self.fixture(root, baseline)
+            _, records = selected_records(root, include_weekly=True)
+            with self.assertRaisesRegex(ProjectionError, "oversize_measurement_not_allowed"):
+                stage_profile(root, baseline, site, records, "monthly", allow_oversize_measurement=True)
+            with patch("historical_catalog_pilot.BUDGET", 1):
+                result = stage_profile(root, baseline, site, records, WEEKLY_PROFILE,
+                                       allow_oversize_measurement=True)
+            self.assertTrue(result["ok"])
+            self.assertFalse(result["fits_1gb_planning_budget"])
+            self.assertFalse(result["budget_gate_enforced"])
+            self.assertFalse(result["deployment_authorized"])
+            self.assertEqual(result["selected_individual_snapshots"], 4)
+            self.assertEqual(result["retention_positions_without_individual_snapshot"], 0)
+            self.assertIn("Seleção semanal provisória", (site/"relatorios.html").read_text())
 
     def test_tampered_catalog_rejected(self):
         with tempfile.TemporaryDirectory() as temp:

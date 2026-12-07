@@ -9,6 +9,9 @@ on:
       - 'tests/test_passive_package_pilot.py'
       - 'passive_table_pilot.py'
       - 'historical_catalog_pilot.py'
+      - 'audit_migration_readiness.py'
+      - 'tests/test_historical_publication_pilot.py'
+      - 'tests/test_historical_catalog_pilot.py'
       - 'historical_publication_pilot.py'
       - 'publication_candidate.py'
       - 'tests/candidate_browser_smoke.cjs'
@@ -39,6 +42,8 @@ jobs:
             /assets/
             /tests/test_passive_package_pilot.py
             /tests/test_compare_passive_profiles.py
+            /tests/test_historical_publication_pilot.py
+            /tests/test_historical_catalog_pilot.py
             /tests/candidate_browser_smoke.cjs
             /tests/test_source_representation.cjs
             /tests/passive_package_navigation.py
@@ -58,13 +63,15 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_passive_package_pilot.py'
           python -m unittest discover -s tests -p 'test_compare_passive_profiles.py'
+          python -m unittest discover -s tests -p 'test_historical_publication_pilot.py'
+          python -m unittest discover -s tests -p 'test_historical_catalog_pilot.py'
       - name: Source labels and synthetic interstitial navigation
         run: |
           node --test tests/test_source_representation.cjs
           PYTHONPATH=. python tests/passive_package_navigation.py
       - name: Materialize only selected source and snapshot paths
         run: |
-          python historical_publication_pilot.py --source-patterns > "$RUNNER_TEMP/passive-package-patterns.txt"
+          python historical_publication_pilot.py --source-patterns --include-weekly > "$RUNNER_TEMP/passive-package-patterns.txt"
           git sparse-checkout add --stdin < "$RUNNER_TEMP/passive-package-patterns.txt"
-      - name: Assemble and compare both disposable passive historical profiles
-        run: python compare_passive_profiles.py
+      - name: Assemble and compare three disposable passive historical profiles
+        run: python compare_passive_profiles.py --include-weekly
