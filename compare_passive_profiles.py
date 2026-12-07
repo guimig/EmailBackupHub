@@ -13,6 +13,7 @@ from historical_publication_pilot import (
 )
 from passive_package_pilot import MANIFEST, PROFILE, sha, transform_site
 from publication_candidate import BUDGET, catalog, prepare_access_variant, prepare_candidate, read_json
+from passive_route_compatibility import classify_routes, load_legacy_context
 
 MONTHLY = "monthly"
 
@@ -100,8 +101,9 @@ def marginal_cost(monthly, expanded):
     }
 
 
-def evaluate(root, scratch, *, include_weekly=False):
-    _, records = selected_records(root, include_weekly=include_weekly)
+def evaluate(root, scratch, *, include_weekly=False, audit_routes=False):
+    original_index, records = selected_records(root, include_weekly=include_weekly)
+    legacy_context = load_legacy_context(root) if audit_routes else None
     original, baseline, site = (scratch/p for p in ("operational", "access", "historical"))
     operational = prepare_candidate(root, original)
     require(operational["technical_gate_passed"], "operational_baseline_failed")
@@ -122,6 +124,9 @@ def evaluate(root, scratch, *, include_weekly=False):
         require(passive["ok"], "passive_profile_failed")
         results[profile] = summarize(historical, passive)
         inventories[profile] = inventory(site, records, profile)
+        if audit_routes:
+            results[profile]["route_compatibility"] = classify_routes(
+                site, original_index, *legacy_context, inventories[profile])
         shutil.rmtree(site)
     overlap = verify_overlap(inventories[MONTHLY], inventories[PROFILE])
     result = {"scope": "disposable_passive_profile_comparison_not_deployed",
@@ -146,10 +151,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent)
     parser.add_argument("--include-weekly", action="store_true", help="Also measure the experimental weekly expansion")
+    parser.add_argument("--audit-routes", action="store_true", help="Compare actual staged routes against tracked legacy paths")
     args = parser.parse_args()
     try:
         with tempfile.TemporaryDirectory(prefix="ebh-passive-comparison-") as directory:
-            result = evaluate(args.root.resolve(), Path(directory), include_weekly=args.include_weekly)
+            result = evaluate(args.root.resolve(), Path(directory), include_weekly=args.include_weekly,
+                              audit_routes=args.audit_routes)
     except ProjectionError as error:
         result = {"scope": "disposable_passive_profile_comparison_not_deployed",
                   "deployment_authorized": False, "ok": False, "error": str(error)}
