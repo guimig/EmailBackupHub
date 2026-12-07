@@ -19,8 +19,8 @@ from audit_migration_readiness import selected_paths
 from dashboard_summary import build_dashboard_core
 from historical_catalog_pilot import stage_profile, verify_catalog
 from historical_publication_pilot import (
-    EXPLORATORY_PROFILES, FULL_RETENTION_PROFILE, MEASUREMENT_PROFILES,
-    ProjectionError, require, selected_records, strict_path,
+    EXPLORATORY_PROFILES, FULL_RETENTION_PROFILE, MEASUREMENT_PROFILES, RECENT_PROFILE,
+    ProjectionError, profile_includes, report_dates, require, selected_records, strict_path,
 )
 from passive_table_pilot import project
 from privacy_audit import audit_tree
@@ -145,12 +145,16 @@ def transform_site(site, scratch, records, *, profile=PROFILE, check_browser=Fal
             and marker.get("historical_profile") == profile
             and marker.get("deployment_authorized") is False
             and "source_representation" not in marker, "invalid_historical_stage")
-    chosen = [row for row in records if MEASUREMENT_PROFILES[profile].intersection(row["reasons"])]
+    current_dates = report_dates(index)
+    chosen = [row for row in records if profile_includes(profile, row, current_dates=current_dates)]
     require(len(chosen) == index.get("history_count") and bool(chosen), "invalid_snapshot_scope")
     if profile == FULL_RETENTION_PROFILE:
         require(len(chosen) == len(records) == index["archive_history_count"]
                 and {r["source"] for r in chosen if r["current"]} == {r["html_path"] for r in index["reports"]},
                 "incomplete_full_retention_profile")
+    if profile == RECENT_PROFILE:
+        require({r["source"] for r in chosen if r["current"]} == {r["html_path"] for r in index["reports"]},
+                "incomplete_recent_current_selection")
     paths, snapshots, hashes = selected_paths(index, records, profiles=MEASUREMENT_PROFILES)
     source_set = paths[profile]
     before = stage_file_hashes(site)

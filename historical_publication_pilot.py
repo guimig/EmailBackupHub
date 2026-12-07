@@ -26,9 +26,12 @@ BOUNDARY = MONTHLY | {"year_end_provisional", "year_open_provisional"}
 PROFILES = {"monthly": MONTHLY, "monthly_and_year_boundaries": BOUNDARY}
 WEEKLY_PROFILE = "monthly_year_boundaries_and_weekly"
 FULL_RETENTION_PROFILE = "all_retained_positions"
+RECENT_PROFILE = "weekly_and_recent_14d"
+RECENT_WINDOW_DAYS = 14
+ALL_REASONS = BOUNDARY | {"weekly", "recent_daily", "latest"}
 MEASUREMENT_PROFILES = {**PROFILES, WEEKLY_PROFILE: BOUNDARY | {"weekly"},
-                        FULL_RETENTION_PROFILE: BOUNDARY | {"weekly", "recent_daily", "latest"}}
-EXPLORATORY_PROFILES = frozenset({WEEKLY_PROFILE, FULL_RETENTION_PROFILE})
+                        FULL_RETENTION_PROFILE: ALL_REASONS, RECENT_PROFILE: ALL_REASONS}
+EXPLORATORY_PROFILES = frozenset({WEEKLY_PROFILE, FULL_RETENTION_PROFILE, RECENT_PROFILE})
 
 
 class ProjectionError(ValueError):
@@ -93,7 +96,30 @@ def strict_path(root, relative):
     return path
 
 
-def selected_records(root, *, include_weekly=False, include_all_retained=False):
+def report_dates(index):
+    return {r["slug"]: r["date_iso"] for r in index["reports"]}
+
+
+def in_recent_window(record, current_dates):
+    require(current_dates is not None and record["slug"] in current_dates,
+            "missing_recent_window_reference")
+    age = (civil(current_dates[record["slug"]]) - civil(record["date_iso"])).days
+    require(age >= 0, "recent_window_future_source")
+    return age < RECENT_WINDOW_DAYS
+
+
+def profile_includes(profile, record, *, current_dates=None, reasons=None):
+    """Publication-only selection. Never modify the retention reasons."""
+    if profile != RECENT_PROFILE:
+        return bool((MEASUREMENT_PROFILES[profile] if reasons is None else reasons)
+                    .intersection(record["reasons"]))
+    return (bool(MEASUREMENT_PROFILES[WEEKLY_PROFILE].intersection(record["reasons"]))
+            or record["current"] or "latest" in record["reasons"]
+            or ("recent_daily" in record["reasons"] and in_recent_window(record, current_dates)))
+
+
+def selected_records(root, *, include_weekly=False, include_all_retained=False,
+                     include_recent_window=False):
     root = Path(root).resolve()
     index = catalog(root)
     plan = read_json(root, "data/retention-plan.json")
@@ -107,8 +133,9 @@ def selected_records(root, *, include_weekly=False, include_all_retained=False):
     current_slugs = set(current_by_slug)
     sources, snapshots, slugs = set(), set(), set()
     records = []
-    selection = FULL_RETENTION_PROFILE if include_all_retained else (WEEKLY_PROFILE if include_weekly else "monthly_and_year_boundaries")
-    reasons_for_selection = MEASUREMENT_PROFILES[selection]
+    selection = (FULL_RETENTION_PROFILE if include_all_retained else RECENT_PROFILE if include_recent_window
+                 else WEEKLY_PROFILE if include_weekly else "monthly_and_year_boundaries")
+    current_dates = report_dates(index)
     for group in plan["reports"]:
         require(isinstance(group, dict), "invalid_plan_group")
         slug, retained = group.get("slug"), group.get("retained")
@@ -130,8 +157,8 @@ def selected_records(root, *, include_weekly=False, include_all_retained=False):
             reasons = entry.get("reasons")
             require(isinstance(reasons, list) and reasons and all(isinstance(x, str) for x in reasons)
                     and len(set(reasons)) == len(reasons), "invalid_retention_reasons")
-            if include_all_retained:
-                require(set(reasons) <= reasons_for_selection, "unknown_full_retention_reason")
+            if include_all_retained or include_recent_window:
+                require(set(reasons) <= ALL_REASONS, "unknown_full_retention_reason")
             cached = cache.get(source)
             require(isinstance(cached, dict) and cached.get("slug") == slug
                     and cached.get("date_iso") == day.isoformat(), "cache_identity_mismatch")
@@ -150,11 +177,12 @@ def selected_records(root, *, include_weekly=False, include_all_retained=False):
                 active = current[source]
                 require(active["date_iso"] == day.isoformat()
                         and active["metadata"]["hash_conteudo"] == digest, "current_cache_mismatch")
-            if reasons_for_selection.intersection(reasons):
-                records.append({"slug": slug, "date_iso": day.isoformat(),
-                                "source": source, "snapshot": snapshot,
-                                "digest": digest, "parser_version": parser,
-                                "reasons": frozenset(reasons), "current": source in current})
+            record = {"slug": slug, "date_iso": day.isoformat(),
+                      "source": source, "snapshot": snapshot,
+                      "digest": digest, "parser_version": parser,
+                      "reasons": frozenset(reasons), "current": source in current}
+            if profile_includes(selection, record, current_dates=current_dates):
+                records.append(record)
         verify_series_selection(root, slug, identities, civil(current_by_slug[slug]["date_iso"]))
     require(slugs == current_slugs and set(current) <= sources, "current_retention_coverage_mismatch")
     require(len(sources) == index.get("history_count") == plan.get("summary", {}).get("retained_files"),
@@ -162,12 +190,17 @@ def selected_records(root, *, include_weekly=False, include_all_retained=False):
     require(bool(records), "empty_historical_selection")
     if include_all_retained:
         require(len(records) == len(sources), "incomplete_full_retention_selection")
+    if include_recent_window:
+        require({r["source"] for r in records if r["current"]} == set(current),
+                "incomplete_recent_current_selection")
     return index, records
 
 
-def materialization_patterns(root, *, include_weekly=False, include_all_retained=False):
+def materialization_patterns(root, *, include_weekly=False, include_all_retained=False,
+                             include_recent_window=False):
     index, records = selected_records(root, include_weekly=include_weekly,
-                                      include_all_retained=include_all_retained)
+                                      include_all_retained=include_all_retained,
+                                      include_recent_window=include_recent_window)
     paths = {r["html_path"] for r in index["reports"]}
     paths.update(r["source"] for r in records)
     paths.update(r["snapshot"] for r in records)
@@ -316,14 +349,16 @@ def main():
     parser.add_argument("--source-patterns", action="store_true")
     parser.add_argument("--include-weekly", action="store_true", help="Include weekly pairs in sparse materialization only")
     parser.add_argument("--include-all-retained", action="store_true", help="Materialize every retained position")
+    parser.add_argument("--include-recent-window", action="store_true", help="Materialize weekly and recent-window pairs")
     args = parser.parse_args()
-    if (args.include_weekly or args.include_all_retained) and not args.source_patterns:
+    if (args.include_weekly or args.include_all_retained or args.include_recent_window) and not args.source_patterns:
         parser.error("Expanded profiles require --source-patterns; use compare_passive_profiles.py for measurement")
     root = args.root.resolve()
     try:
         if args.source_patterns:
             print("\n".join(materialization_patterns(root, include_weekly=args.include_weekly,
-                                                     include_all_retained=args.include_all_retained)))
+                                                     include_all_retained=args.include_all_retained,
+                                                     include_recent_window=args.include_recent_window)))
             return 0
         _, records = selected_records(root)
         with tempfile.TemporaryDirectory(prefix="ebh-historical-budget-") as temp:

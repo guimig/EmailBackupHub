@@ -16,7 +16,7 @@ import subprocess
 from urllib.parse import urlsplit
 
 from historical_publication_pilot import (
-    PROFILES, ProjectionError, require, selected_records, strict_path,
+    PROFILES, RECENT_PROFILE, ProjectionError, profile_includes, report_dates, require, selected_records, strict_path,
 )
 from publication_candidate import ENTRY, mask_html, source_hashes
 from publication_plan import local_path
@@ -59,9 +59,10 @@ def selected_paths(index, records, *, profiles=PROFILES):
     sources = {name: set(current) for name in names}
     snapshots = {name: set() for name in names}
     expected = dict(current)
+    current_dates = report_dates(index) if RECENT_PROFILE in profiles else None
     for record in records:
         for name, reasons in profiles.items():
-            if reasons.intersection(record["reasons"]):
+            if profile_includes(name, record, current_dates=current_dates, reasons=reasons):
                 sources[name].add(record["source"])
                 snapshots[name].add(record["snapshot"])
         prior = expected.setdefault(record["source"], record["digest"])

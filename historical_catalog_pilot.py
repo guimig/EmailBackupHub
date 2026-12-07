@@ -19,8 +19,8 @@ from urllib.parse import parse_qs, quote, urlsplit
 from dashboard_summary import build_dashboard_core
 from historical_publication_pilot import (
     EXPLORATORY_PROFILES, FULL_RETENTION_PROFILE, MEASUREMENT_PROFILES, PROFILES,
-    WEEKLY_PROFILE, ProjectionError, civil, measure_pair,
-    require, selected_records, strict_path,
+    RECENT_PROFILE, RECENT_WINDOW_DAYS, WEEKLY_PROFILE, ProjectionError, civil, measure_pair,
+    in_recent_window, profile_includes, report_dates, require, selected_records, strict_path,
 )
 from privacy_audit import audit_tree
 from privacy_redaction import identifier_counts
@@ -32,7 +32,8 @@ from publication_candidate import (
 PROFILE_LABELS = {"monthly": "Seleção mensal provisória",
                   "monthly_and_year_boundaries": "Seleção mensal e transições de exercício",
                   WEEKLY_PROFILE: "Seleção mensal, transições de exercício e semanal",
-                  FULL_RETENTION_PROFILE: "Todas as posições do plano de retenção"}
+                  FULL_RETENTION_PROFILE: "Todas as posições do plano de retenção",
+                  RECENT_PROFILE: f"Seleção mensal, transições, semanal e janela recente de {RECENT_WINDOW_DAYS} dias"}
 REASON_LABELS = {"monthly_close": "Seleção mensal provisória",
                  "year_end_provisional": "Encerramento provisório",
                  "year_open_provisional": "Abertura provisória"}
@@ -77,6 +78,7 @@ def historical_catalog_html(index, profile, rows):
     for row in rows:
         grouped.setdefault(row["slug"], []).append(row)
     current, groups = [], []
+    current_dates = report_dates(index)
     for report in index["reports"]:
         slug = report["slug"]
         title = html.escape(str(report.get("title") or slug))
@@ -93,11 +95,16 @@ def historical_catalog_html(index, profile, rows):
             labels = [label for reason, label in REASON_LABELS.items() if reason in row["reasons"]]
             if profile in EXPLORATORY_PROFILES and "weekly" in row["reasons"]:
                 labels.append("Seleção semanal provisória")
-            if profile == FULL_RETENTION_PROFILE:
+            if profile in (FULL_RETENTION_PROFILE, RECENT_PROFILE):
                 if "recent_daily" in row["reasons"]:
-                    labels.append("Seleção diária recente")
+                    if profile == FULL_RETENTION_PROFILE:
+                        labels.append("Seleção diária recente")
+                    elif in_recent_window(row, current_dates):
+                        labels.append("Seleção diária na janela experimental")
                 if "latest" in row["reasons"]:
                     labels.append("Última versão selecionada")
+                elif profile == RECENT_PROFILE and row["current"]:
+                    labels.append("Versão atual incluída")
             require(bool(labels), "missing_historical_selection_reason")
             if row["current"]:
                 labels.append("Também disponível como atual")
@@ -218,12 +225,16 @@ def stage_profile(root, baseline, site, records, profile, *, check_browser=False
     expected = dict(before)
     baseline_bytes = sum(strict_path(baseline, p).stat().st_size for p in before)
     shutil.copytree(baseline, site)
-    chosen = [r for r in records if MEASUREMENT_PROFILES[profile].intersection(r["reasons"])]
+    current_dates = report_dates(index)
+    chosen = [r for r in records if profile_includes(profile, r, current_dates=current_dates)]
     require(bool(chosen), "empty_historical_profile")
     if profile == FULL_RETENTION_PROFILE:
         require(len(chosen) == len(records) == index["archive_history_count"]
                 and {r["source"] for r in chosen if r["current"]} == {r["html_path"] for r in index["reports"]},
                 "incomplete_full_retention_profile")
+    if profile == RECENT_PROFILE:
+        require({r["source"] for r in chosen if r["current"]} == {r["html_path"] for r in index["reports"]},
+                "incomplete_recent_current_selection")
     rows, additional_bytes, sample = [], 0, None
 
     def store(relative, payload, *, replace_existing=False):

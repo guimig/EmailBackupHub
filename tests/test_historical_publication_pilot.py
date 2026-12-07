@@ -4,7 +4,10 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from historical_publication_pilot import selected_records, materialization_patterns, measure_profiles, ProjectionError
+from historical_publication_pilot import (
+    RECENT_PROFILE, RECENT_WINDOW_DAYS, profile_includes, selected_records,
+    materialization_patterns, measure_profiles, ProjectionError,
+)
 from publication_candidate import mask_html
 
 
@@ -115,6 +118,35 @@ class HistoricalPublicationPilotTests(unittest.TestCase):
             plan_path.write_text(json.dumps(plan))
             with self.assertRaisesRegex(ProjectionError, "unknown_full_retention_reason"):
                 selected_records(root, include_all_retained=True)
+
+    def test_recent_selection_preserves_weekly_and_uses_each_report_extraction(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root, site = Path(temp)/"root", Path(temp)/"site"
+            cache, retained = self.fixture(root, site)
+            plan_path = root/"data/retention-plan.json"
+            plan = json.loads(plan_path.read_text())
+            rows = plan["reports"][0]["retained"]
+            rows[0]["reasons"] = ["latest"]
+            rows[2]["reasons"] = ["recent_daily"]
+            rows[3]["reasons"] = ["recent_daily"]
+            plan_path.write_text(json.dumps(plan))
+            _, recent = selected_records(root, include_recent_window=True)
+            self.assertEqual({r["source"] for r in recent}, {retained[i]["path"] for i in (0, 1, 3)})
+            self.assertEqual(len(materialization_patterns(root, include_recent_window=True)), 6)
+            self.assertIn("/" + cache[retained[0]["path"]]["snapshot_path"],
+                          materialization_patterns(root, include_recent_window=True))
+            self.assertNotIn("/" + retained[2]["path"], materialization_patterns(root, include_recent_window=True))
+            _, full = selected_records(root, include_all_retained=True)
+            self.assertEqual(len(full), 4)
+        dates = {"a": "2026-12-03", "b": "2026-11-20"}
+        record = {"slug": "a", "date_iso": "2026-11-19", "current": False, "reasons": {"recent_daily"}}
+        self.assertEqual(RECENT_WINDOW_DAYS, 14)
+        self.assertFalse(profile_includes(RECENT_PROFILE, record, current_dates=dates))
+        self.assertTrue(profile_includes(RECENT_PROFILE, {**record, "date_iso": "2026-11-20"}, current_dates=dates))
+        self.assertTrue(profile_includes(RECENT_PROFILE, {**record, "slug": "b"}, current_dates=dates))
+        self.assertTrue(profile_includes(RECENT_PROFILE, {**record, "reasons": {"weekly"}}, current_dates=dates))
+        with self.assertRaisesRegex(ProjectionError, "recent_window_future_source"):
+            profile_includes(RECENT_PROFILE, {**record, "date_iso": "2026-12-04"}, current_dates=dates)
 
     def test_missing_snapshot_is_not_budget_approval(self):
         with tempfile.TemporaryDirectory() as temp:
