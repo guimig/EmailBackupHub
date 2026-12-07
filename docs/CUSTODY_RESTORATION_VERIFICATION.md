@@ -6,6 +6,8 @@ A integridade do pacote de publicação não comprova a guarda dos originais. Es
 
 Uma revisão Git explícita, checkout integral e limpo. Inventário de TODOS os arquivos rastreados sob emails/ e data/ e dos HTMLs na raiz dessa revisão, inclusive versões fora do plano de retenção e metadados necessários à interpretação. Não cobre histórico completo do Git, mensagens IMAP, anexos não armazenados, objetos externos, código/assets ou arquivos não rastreados. Preservar separadamente o código/revisão e as fontes autorizadas; os limites precisam ser aceitos formalmente antes de qualquer promoção. O verificador rejeita checkout esparso/incompleto, arquivos a mais no escopo, alterações de bytes (inclusive conversão de fim de linha), links simbólicos e caminhos inseguros. Verifica o identificador do blob Git e SHA-256 integral dos bytes, sem interpretar o conteúdo.
 
+**Distinção E06u2:** este é um controle documental de escopo limitado. Para verificar a restauração de todos os arquivos rastreados da revisão, inclusive código e assets, sem depender da disponibilidade do checkout original, usar o manifesto integral e o modo verify-standalone de [ARCHIVE_PRESERVATION.md](ARCHIVE_PRESERVATION.md). Os manifestos são distintos. Nenhum dos dois verifica o histórico Git completo nem prova custódia independente por si só.
+
 ## Procedimento operacional futuro (NÃO executado com dados reais)
 
 1. Definir responsável, base autorizada, destino privado e independente da publicação, permissões mínimas, criptografia, prazo de guarda, cópias, monitoramento e procedimento de restauração. Não usar novo repositório público, artefato de Actions ou pasta sincronizada sem autorização.

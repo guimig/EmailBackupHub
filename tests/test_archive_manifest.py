@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 import unittest
 
-from archive_manifest import make_manifest, save_manifest, verify_manifest
+from archive_manifest import make_manifest, save_manifest, verify_destination, verify_manifest
 
 
 class ArchiveManifestTests(unittest.TestCase):
@@ -45,6 +45,68 @@ class ArchiveManifestTests(unittest.TestCase):
         self.assertEqual(record["files"], 2)
         self.assertTrue(self.verify(record)["valid"])
         self.assertEqual(self.verify(record)["verified"], 2)
+
+    def offline(self, record):
+        return verify_destination(self.dest, self.manifest, record["revision"],
+                                  record["manifest_sha256"], exact=True)
+
+    def test_standalone_after_source_unavailable(self):
+        revision = self.git("rev-parse", "HEAD").decode().strip()
+        record = save_manifest(self.source, self.manifest, expected_revision=revision)
+        shutil.rmtree(self.source)
+        result = self.offline(record)
+        self.assertTrue(result["valid"])
+        self.assertTrue(result["exact_file_set"])
+        self.assertEqual(result["verified"], 2)
+        self.assertFalse(result["source_repository_required"])
+        self.assertFalse(result["git_history_verified"])
+        self.assertFalse(result["independent_custody_verified"])
+        self.assertFalse(result["deployment_authorized"])
+
+    def test_standalone_rejects_extra_missing_and_changed_files(self):
+        record = save_manifest(self.source, self.manifest)
+        extra = self.dest / "extra.json"
+        extra.write_bytes(b"extra")
+        result = self.offline(record)
+        self.assertFalse(result["valid"])
+        self.assertEqual(result["extra_files"], 1)
+        self.assertTrue(self.verify(record)["valid"])  # Preserve old interface semantics.
+        extra.unlink()
+        (self.dest / "empty.json").unlink()
+        (self.dest / "nested" / "report.html").write_bytes(b"changed")
+        result = self.offline(record)
+        self.assertFalse(result["valid"])
+        self.assertEqual(result["missing_paths"], 1)
+        self.assertEqual(result["failed"], 2)
+
+    def test_standalone_requires_separate_manifest_and_plain_tree(self):
+        record = save_manifest(self.source, self.manifest)
+        inside = self.dest / "manifest.json"
+        inside.write_bytes(self.manifest.read_bytes())
+        with self.assertRaises(ValueError):
+            verify_destination(self.dest, inside, record["revision"], record["manifest_sha256"], exact=True)
+        inside.unlink()
+        (self.dest / ".git").mkdir()
+        with self.assertRaises(ValueError):
+            self.offline(record)
+        (self.dest / ".git").rmdir()
+        try:
+            (self.dest / "alias").symlink_to(self.source / "nested", target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("symlink not available")
+        with self.assertRaises(ValueError):
+            self.offline(record)
+
+    def test_revision_pin_and_duplicate_manifest_key(self):
+        revision = self.git("rev-parse", "HEAD").decode().strip()
+        with self.assertRaises(ValueError):
+            save_manifest(self.source, self.manifest, expected_revision="0" * len(revision))
+        self.assertFalse(self.manifest.exists())
+        record = save_manifest(self.source, self.manifest, expected_revision=revision)
+        raw = self.manifest.read_bytes().replace(b'"version":1', b'"version":1,"version":1')
+        self.manifest.write_bytes(raw)
+        with self.assertRaises(ValueError):
+            verify_destination(self.dest, self.manifest, revision, hashlib.sha256(raw).hexdigest(), exact=True)
 
     def test_missing_and_changed_files(self):
         record = save_manifest(self.source, self.manifest)
