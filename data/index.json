@@ -1,7 +1,7 @@
 {
   "schema_version": "1.6",
   "search_version": "1",
-  "generated_at": "2026-12-06T21:16:50.408948-03:00",
+  "generated_at": "2026-12-07T05:08:48.275509-03:00",
   "api": {
     "reports": "data/reports/<slug>.json",
     "snapshots": "data/snapshots/<slug>/<date>-<hash>.json",
@@ -21,7 +21,7 @@
       "viewer_path": "report-viewer.html?report=data/reports/2024-acompanhamento-das-liquidacoes-e-pagamentos-por-natureza-de-despesa.json",
       "metadata": {
         "ultima_atualizacao": "2026-11-23T10:52:26.938572-03:00",
-        "idade_dias": 164,
+        "idade_dias": 165,
         "periodicidade": "historico",
         "exercicio": 2024,
         "fonte_email_uid": null,
@@ -60,7 +60,7 @@
       "viewer_path": "report-viewer.html?report=data/reports/2025-acompanhamento-das-liquidacoes-e-pagamentos-por-natureza-de-despesa.json",
       "metadata": {
         "ultima_atualizacao": "2026-11-23T10:52:26.938572-03:00",
-        "idade_dias": 164,
+        "idade_dias": 165,
         "periodicidade": "historico",
         "exercicio": 2025,
         "fonte_email_uid": null,
@@ -99,7 +99,7 @@
       "viewer_path": "report-viewer.html?report=data/reports/acompanhamento-das-liquidacoes-e-pagamentos-por-data.json",
       "metadata": {
         "ultima_atualizacao": "2026-12-06T05:56:53.007787-03:00",
-        "idade_dias": 0,
+        "idade_dias": 1,
         "periodicidade": "diaria",
         "exercicio": 2026,
         "fonte_email_uid": null,
@@ -107,7 +107,7 @@
         "row_count": 3332,
         "column_count": 17,
         "status": "atualizado",
-        "limite_dias": 1,
+        "limite_dias": 2,
         "exercise_reference": {
           "year": null,
           "status": "unconfirmed",
@@ -135,7 +135,7 @@
       "viewer_path": "report-viewer.html?report=data/reports/acompanhamento-das-liquidacoes-e-pagamentos-por-natureza-de-despesa.json",
       "metadata": {
         "ultima_atualizacao": "2026-11-23T10:52:26.938572-03:00",
-        "idade_dias": 36,
+        "idade_dias": 37,
         "periodicidade": "diaria",
         "exercicio": 2026,
         "fonte_email_uid": null,
@@ -143,7 +143,7 @@
         "row_count": 2908,
         "column_count": 17,
         "status": "desatualizado",
-        "limite_dias": 1,
+        "limite_dias": 2,
         "exercise_reference": {
           "year": null,
           "status": "unconfirmed",
@@ -172,7 +172,7 @@
       "viewer_path": "report-viewer.html?report=data/reports/credito-disponivel-mes-lancamento.json",
       "metadata": {
         "ultima_atualizacao": "2026-12-06T05:56:53.007787-03:00",
-        "idade_dias": 0,
+        "idade_dias": 1,
         "periodicidade": "diaria",
         "exercicio": 2026,
         "fonte_email_uid": null,
@@ -180,7 +180,7 @@
         "row_count": 3,
         "column_count": 11,
         "status": "atualizado",
-        "limite_dias": 1,
+        "limite_dias": 2,
         "exercise_reference": {
           "year": 2026,
           "status": "indicated",
@@ -211,7 +211,7 @@
       "viewer_path": "report-viewer.html?report=data/reports/despesas-empenhadas-liquidadas-e-pagas-2024.json",
       "metadata": {
         "ultima_atualizacao": "2026-11-23T10:52:26.938572-03:00",
-        "idade_dias": 59,
+        "idade_dias": 60,
         "periodicidade": "historico",
         "exercicio": 2024,
         "fonte_email_uid": null,
@@ -250,7 +250,7 @@
       "viewer_path": "report-viewer.html?report=data/reports/despesas-empenhadas-liquidadas-e-pagas-2025.json",
       "metadata": {
         "ultima_atualizacao": "2026-11-23T10:52:26.938572-03:00",
-        "idade_dias": 66,
+        "idade_dias": 67,
         "periodicidade": "historico",
         "exercicio": 2025,
         "fonte_email_uid": null,
@@ -289,7 +289,7 @@
       "viewer_path": "report-viewer.html?report=data/reports/despesas-empenhadas-liquidadas-e-pagas-mes-lancamento.json",
       "metadata": {
         "ultima_atualizacao": "2026-12-06T05:56:53.007787-03:00",
-        "idade_dias": 0,
+        "idade_dias": 1,
         "periodicidade": "diaria",
         "exercicio": 2026,
         "fonte_email_uid": null,
@@ -297,7 +297,7 @@
         "row_count": 364,
         "column_count": 9,
         "status": "atualizado",
-        "limite_dias": 1,
+        "limite_dias": 2,
         "exercise_reference": {
           "year": null,
           "status": "unconfirmed",
@@ -326,7 +326,7 @@
       "viewer_path": "report-viewer.html?report=data/reports/despesas-empenhadas-liquidadas-e-pagas-strictu-sensu.json",
       "metadata": {
         "ultima_atualizacao": "2026-11-23T10:52:26.938572-03:00",
-        "idade_dias": 340,
+        "idade_dias": 341,
         "periodicidade": "mensal",
         "exercicio": 2025,
         "fonte_email_uid": null,
@@ -363,7 +363,7 @@
       "viewer_path": "report-viewer.html?report=data/reports/evolucao-das-despesas-empenhadas.json",
       "metadata": {
         "ultima_atualizacao": "2026-12-06T05:56:53.007787-03:00",
-        "idade_dias": 0,
+        "idade_dias": 1,
         "periodicidade": "diaria",
         "exercicio": 2026,
         "fonte_email_uid": null,
@@ -371,7 +371,7 @@
         "row_count": 159,
         "column_count": 33,
         "status": "atualizado",
-        "limite_dias": 1,
+        "limite_dias": 2,
         "exercise_reference": {
           "year": null,
           "status": "unconfirmed",
@@ -400,7 +400,7 @@
       "viewer_path": "report-viewer.html?report=data/reports/imoveis-por-ug-conta-contabil-e-rip.json",
       "metadata": {
         "ultima_atualizacao": "2026-11-23T10:52:26.938572-03:00",
-        "idade_dias": 66,
+        "idade_dias": 67,
         "periodicidade": "mensal",
         "exercicio": 2026,
         "fonte_email_uid": null,
@@ -436,7 +436,7 @@
       "viewer_path": "report-viewer.html?report=data/reports/limite-de-saque-conta-contabil.json",
       "metadata": {
         "ultima_atualizacao": "2026-12-06T05:56:53.007787-03:00",
-        "idade_dias": 0,
+        "idade_dias": 1,
         "periodicidade": "diaria",
         "exercicio": 2026,
         "fonte_email_uid": null,
@@ -444,7 +444,7 @@
         "row_count": 9,
         "column_count": 9,
         "status": "atualizado",
-        "limite_dias": 1,
+        "limite_dias": 2,
         "exercise_reference": {
           "year": null,
           "status": "unconfirmed",
@@ -472,7 +472,7 @@
       "viewer_path": "report-viewer.html?report=data/reports/provisionamentos.json",
       "metadata": {
         "ultima_atualizacao": "2026-12-06T05:56:53.007787-03:00",
-        "idade_dias": 0,
+        "idade_dias": 1,
         "periodicidade": "diaria",
         "exercicio": 2026,
         "fonte_email_uid": null,
@@ -480,7 +480,7 @@
         "row_count": 65,
         "column_count": 9,
         "status": "atualizado",
-        "limite_dias": 1,
+        "limite_dias": 2,
         "exercise_reference": {
           "year": null,
           "status": "unconfirmed",
@@ -509,7 +509,7 @@
       "viewer_path": "report-viewer.html?report=data/reports/recolhimento-proprio-gru.json",
       "metadata": {
         "ultima_atualizacao": "2026-12-06T05:56:53.007787-03:00",
-        "idade_dias": 0,
+        "idade_dias": 1,
         "periodicidade": "diaria",
         "exercicio": 2026,
         "fonte_email_uid": null,
@@ -517,7 +517,7 @@
         "row_count": 263,
         "column_count": 7,
         "status": "atualizado",
-        "limite_dias": 1,
+        "limite_dias": 2,
         "exercise_reference": {
           "year": null,
           "status": "unconfirmed",
@@ -546,7 +546,7 @@
       "viewer_path": "report-viewer.html?report=data/reports/restos-a-pagar-rap.json",
       "metadata": {
         "ultima_atualizacao": "2026-12-06T05:56:53.007787-03:00",
-        "idade_dias": 0,
+        "idade_dias": 1,
         "periodicidade": "diaria",
         "exercicio": 2026,
         "fonte_email_uid": null,
@@ -554,7 +554,7 @@
         "row_count": 185,
         "column_count": 12,
         "status": "atualizado",
-        "limite_dias": 1,
+        "limite_dias": 2,
         "exercise_reference": {
           "year": null,
           "status": "unconfirmed",
@@ -583,7 +583,7 @@
       "viewer_path": "report-viewer.html?report=data/reports/saldo-de-empenhos-a-liquidar-mes-a-mes.json",
       "metadata": {
         "ultima_atualizacao": "2026-12-06T05:56:53.007787-03:00",
-        "idade_dias": 0,
+        "idade_dias": 1,
         "periodicidade": "diaria",
         "exercicio": 2025,
         "fonte_email_uid": null,
@@ -591,7 +591,7 @@
         "row_count": 317,
         "column_count": 21,
         "status": "atualizado",
-        "limite_dias": 1,
+        "limite_dias": 2,
         "exercise_reference": {
           "year": 2025,
           "status": "indicated",
@@ -622,7 +622,7 @@
       "viewer_path": "report-viewer.html?report=data/reports/saldo-patrimonio-e-almoxarifado-conta-contabil.json",
       "metadata": {
         "ultima_atualizacao": "2026-12-06T05:56:53.007787-03:00",
-        "idade_dias": 0,
+        "idade_dias": 1,
         "periodicidade": "diaria",
         "exercicio": 2026,
         "fonte_email_uid": null,
@@ -630,7 +630,7 @@
         "row_count": 28,
         "column_count": 18,
         "status": "atualizado",
-        "limite_dias": 1,
+        "limite_dias": 2,
         "exercise_reference": {
           "year": 2026,
           "status": "indicated",
@@ -660,7 +660,7 @@
       "viewer_path": "report-viewer.html?report=data/reports/saldo-por-natureza-de-despesa.json",
       "metadata": {
         "ultima_atualizacao": "2026-11-23T10:52:26.938572-03:00",
-        "idade_dias": 36,
+        "idade_dias": 37,
         "periodicidade": "diaria",
         "exercicio": 2026,
         "fonte_email_uid": null,
@@ -668,7 +668,7 @@
         "row_count": 77,
         "column_count": 12,
         "status": "desatualizado",
-        "limite_dias": 1,
+        "limite_dias": 2,
         "exercise_reference": {
           "year": null,
           "status": "unconfirmed",
@@ -697,7 +697,7 @@
       "viewer_path": "report-viewer.html?report=data/reports/saldos-de-contas-de-contratos.json",
       "metadata": {
         "ultima_atualizacao": "2026-12-06T05:56:53.007787-03:00",
-        "idade_dias": 0,
+        "idade_dias": 1,
         "periodicidade": "diaria",
         "exercicio": 2026,
         "fonte_email_uid": null,
@@ -705,7 +705,7 @@
         "row_count": 29,
         "column_count": 17,
         "status": "atualizado",
-        "limite_dias": 1,
+        "limite_dias": 2,
         "exercise_reference": {
           "year": 2026,
           "status": "indicated",
@@ -736,7 +736,7 @@
       "viewer_path": "report-viewer.html?report=data/reports/saldos-de-empenhos-do-exercicio-conta-contabil.json",
       "metadata": {
         "ultima_atualizacao": "2026-12-06T05:56:53.007787-03:00",
-        "idade_dias": 0,
+        "idade_dias": 1,
         "periodicidade": "diaria",
         "exercicio": 2026,
         "fonte_email_uid": null,
@@ -744,7 +744,7 @@
         "row_count": 364,
         "column_count": 10,
         "status": "atualizado",
-        "limite_dias": 1,
+        "limite_dias": 2,
         "exercise_reference": {
           "year": null,
           "status": "unconfirmed",
@@ -773,7 +773,7 @@
       "viewer_path": "report-viewer.html?report=data/reports/suprimento-de-fundos-empenhos.json",
       "metadata": {
         "ultima_atualizacao": "2026-11-23T10:52:26.938572-03:00",
-        "idade_dias": 36,
+        "idade_dias": 37,
         "periodicidade": "diaria",
         "exercicio": 2026,
         "fonte_email_uid": null,
@@ -781,7 +781,7 @@
         "row_count": 79,
         "column_count": 11,
         "status": "desatualizado",
-        "limite_dias": 1,
+        "limite_dias": 2,
         "exercise_reference": {
           "year": null,
           "status": "unconfirmed",
@@ -810,7 +810,7 @@
       "viewer_path": "report-viewer.html?report=data/reports/suprimento-de-fundos-liquidacoes-e-pagamentos.json",
       "metadata": {
         "ultima_atualizacao": "2026-11-23T10:52:26.938572-03:00",
-        "idade_dias": 36,
+        "idade_dias": 37,
         "periodicidade": "diaria",
         "exercicio": 2026,
         "fonte_email_uid": null,
@@ -818,7 +818,7 @@
         "row_count": 65,
         "column_count": 11,
         "status": "desatualizado",
-        "limite_dias": 1,
+        "limite_dias": 2,
         "exercise_reference": {
           "year": null,
           "status": "unconfirmed",
