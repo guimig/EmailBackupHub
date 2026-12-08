@@ -1,7 +1,7 @@
 {
   "schema_version": "1.6",
   "summary_version": "1",
-  "generated_at": "2026-12-08T04:44:36.925280-03:00",
+  "generated_at": "2026-12-08T17:28:51.955083-03:00",
   "reports": {
     "2024-acompanhamento-das-liquidacoes-e-pagamentos-por-natureza-de-despesa": {
       "slug": "2024-acompanhamento-das-liquidacoes-e-pagamentos-por-natureza-de-despesa",
@@ -2236,8 +2236,8 @@
     "acompanhamento-das-liquidacoes-e-pagamentos-por-data": {
       "slug": "acompanhamento-das-liquidacoes-e-pagamentos-por-data",
       "title": "Liquidações e Pagamentos por Data",
-      "date": "06/12/2026",
-      "date_iso": "2026-12-06",
+      "date": "08/12/2026",
+      "date_iso": "2026-12-08",
       "quality": {
         "ok": true,
         "issues": [],
@@ -3357,6 +3357,20 @@
               "evidence_years": [],
               "report_date_year": 2026
             }
+          },
+          {
+            "date": "08/12/2026",
+            "date_iso": "2026-12-08",
+            "hash_conteudo": "020b06c28eedcf64571514982aa1b9dfa4ec537f45044a6c5dae22378c3211f9",
+            "metrics": {},
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": null,
+              "status": "unconfirmed",
+              "source": "report_date_only",
+              "evidence_years": [],
+              "report_date_year": 2026
+            }
           }
         ]
       }
@@ -4221,8 +4235,8 @@
     "credito-disponivel-mes-lancamento": {
       "slug": "credito-disponivel-mes-lancamento",
       "title": "Crédito Disponível por Mês de Lançamento",
-      "date": "06/12/2026",
-      "date_iso": "2026-12-06",
+      "date": "08/12/2026",
+      "date_iso": "2026-12-08",
       "quality": {
         "ok": true,
         "issues": [],
@@ -6147,6 +6161,31 @@
               ],
               "report_date_year": 2026
             }
+          },
+          {
+            "date": "08/12/2026",
+            "date_iso": "2026-12-08",
+            "hash_conteudo": "8616c72948ea2be42db8d7236480189f55782c0361611f5c88351bc7b8e9956f",
+            "metrics": {
+              "credito_disponivel": 44903.94
+            },
+            "metrics_meta": {
+              "credito_disponivel": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              }
+            },
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": 2026,
+              "status": "indicated",
+              "source": "column_periods",
+              "evidence_years": [
+                2026
+              ],
+              "report_date_year": 2026
+            }
           }
         ]
       }
@@ -7856,8 +7895,8 @@
     "despesas-empenhadas-liquidadas-e-pagas-mes-lancamento": {
       "slug": "despesas-empenhadas-liquidadas-e-pagas-mes-lancamento",
       "title": "Despesas Empenhadas, Liquidadas e Pagas por Mês",
-      "date": "06/12/2026",
-      "date_iso": "2026-12-06",
+      "date": "08/12/2026",
+      "date_iso": "2026-12-08",
       "quality": {
         "ok": true,
         "issues": [],
@@ -7901,7 +7940,7 @@
           "label": "AUXILIO FINANCEIRO A ESTUDANTES",
           "values": {
             "29 / DESPESAS EMPENHADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 1032382.77,
-            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 889207.33,
+            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 964507.33,
             "34 / DESPESAS PAGAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 873272.33
           },
           "raw": {
@@ -7912,7 +7951,7 @@
             "NE CCor - Descrição": "",
             "Item Informação / NE CCor - Favorecido": "",
             "29 / DESPESAS EMPENHADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "1.032.382,77",
-            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "889.207,33",
+            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "964.507,33",
             "34 / DESPESAS PAGAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "873.272,33"
           }
         },
@@ -7958,7 +7997,7 @@
           "label": "MATERIAL, BEM OU SERVICO P/ DISTRIB. GRATUITA",
           "values": {
             "29 / DESPESAS EMPENHADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 192210.06,
-            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 27083.56,
+            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 31297.68,
             "34 / DESPESAS PAGAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 24539.2
           },
           "raw": {
@@ -7969,7 +8008,7 @@
             "NE CCor - Descrição": "",
             "Item Informação / NE CCor - Favorecido": "",
             "29 / DESPESAS EMPENHADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "192.210,06",
-            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "27.083,56",
+            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "31.297,68",
             "34 / DESPESAS PAGAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "24.539,20"
           }
         },
@@ -8015,7 +8054,7 @@
           "label": "LOCACAO DE MAO-DE-OBRA",
           "values": {
             "29 / DESPESAS EMPENHADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 2130894.36,
-            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 1457006.92,
+            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 1614019.72,
             "34 / DESPESAS PAGAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 1396244.62
           },
           "raw": {
@@ -8026,7 +8065,7 @@
             "NE CCor - Descrição": "",
             "Item Informação / NE CCor - Favorecido": "",
             "29 / DESPESAS EMPENHADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "2.130.894,36",
-            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "1.457.006,92",
+            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "1.614.019,72",
             "34 / DESPESAS PAGAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "1.396.244,62"
           }
         },
@@ -8034,7 +8073,7 @@
           "label": "OUTROS SERVICOS DE TERCEIROS - PESSOA JURIDICA",
           "values": {
             "29 / DESPESAS EMPENHADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 1744544.41,
-            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 1251258.61,
+            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 1290721.02,
             "34 / DESPESAS PAGAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 1245493.2
           },
           "raw": {
@@ -8045,7 +8084,7 @@
             "NE CCor - Descrição": "",
             "Item Informação / NE CCor - Favorecido": "",
             "29 / DESPESAS EMPENHADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "1.744.544,41",
-            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "1.251.258,61",
+            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "1.290.721,02",
             "34 / DESPESAS PAGAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "1.245.493,20"
           }
         },
@@ -8072,7 +8111,7 @@
           "label": "OBRIGACOES TRIBUTARIAS E CONTRIBUTIVAS",
           "values": {
             "29 / DESPESAS EMPENHADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 42981.31,
-            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 35873.58,
+            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 37904.36,
             "34 / DESPESAS PAGAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 35873.58
           },
           "raw": {
@@ -8083,7 +8122,7 @@
             "NE CCor - Descrição": "",
             "Item Informação / NE CCor - Favorecido": "",
             "29 / DESPESAS EMPENHADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "42.981,31",
-            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "35.873,58",
+            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "37.904,36",
             "34 / DESPESAS PAGAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "35.873,58"
           }
         },
@@ -8201,7 +8240,7 @@
           "label": "Total",
           "values": {
             "29 / DESPESAS EMPENHADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 7773059.7,
-            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 4793730.68,
+            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 5071750.79,
             "34 / DESPESAS PAGAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": 4658120.5
           },
           "raw": {
@@ -8212,14 +8251,14 @@
             "NE CCor - Descrição": "",
             "Item Informação / NE CCor - Favorecido": "",
             "29 / DESPESAS EMPENHADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "7.773.059,70",
-            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "4.793.730,68",
+            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "5.071.750,79",
             "34 / DESPESAS PAGAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "4.658.120,50"
           }
         }
       ],
       "metrics": {
         "empenhado": 7773059.7,
-        "liquidado": 4793730.68,
+        "liquidado": 5071750.79,
         "pago": 4658120.5
       },
       "metrics_meta": {
@@ -8359,7 +8398,7 @@
         }
       ],
       "metadata": {
-        "hash_conteudo": "d25fcfef53269829e92ebb756b0cd2c5bd6013d03655183e45e07f92fdd02585",
+        "hash_conteudo": "ac91cb3591003ae26fff1d65f8517530addd3d19cb211c3aac6eec6c0f3f9f29",
         "exercicio": 2026,
         "exercise_reference": {
           "year": null,
@@ -8394,7 +8433,7 @@
             "NE CCor - Descrição": "",
             "Item Informação / NE CCor - Favorecido": "",
             "29 / DESPESAS EMPENHADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "1.032.382,77",
-            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "889.207,33",
+            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "964.507,33",
             "34 / DESPESAS PAGAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "873.272,33"
           }
         },
@@ -8436,7 +8475,7 @@
             "NE CCor - Descrição": "",
             "Item Informação / NE CCor - Favorecido": "",
             "29 / DESPESAS EMPENHADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "192.210,06",
-            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "27.083,56",
+            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "31.297,68",
             "34 / DESPESAS PAGAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "24.539,20"
           }
         },
@@ -8478,7 +8517,7 @@
             "NE CCor - Descrição": "",
             "Item Informação / NE CCor - Favorecido": "",
             "29 / DESPESAS EMPENHADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "2.130.894,36",
-            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "1.457.006,92",
+            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "1.614.019,72",
             "34 / DESPESAS PAGAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "1.396.244,62"
           }
         },
@@ -8492,7 +8531,7 @@
             "NE CCor - Descrição": "",
             "Item Informação / NE CCor - Favorecido": "",
             "29 / DESPESAS EMPENHADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "1.744.544,41",
-            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "1.251.258,61",
+            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "1.290.721,02",
             "34 / DESPESAS PAGAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "1.245.493,20"
           }
         },
@@ -8520,7 +8559,7 @@
             "NE CCor - Descrição": "",
             "Item Informação / NE CCor - Favorecido": "",
             "29 / DESPESAS EMPENHADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "42.981,31",
-            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "35.873,58",
+            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "37.904,36",
             "34 / DESPESAS PAGAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "35.873,58"
           }
         },
@@ -8618,7 +8657,7 @@
             "NE CCor - Descrição": "",
             "Item Informação / NE CCor - Favorecido": "",
             "29 / DESPESAS EMPENHADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "7.773.059,70",
-            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "4.793.730,68",
+            "31 / DESPESAS LIQUIDADAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "5.071.750,79",
             "34 / DESPESAS PAGAS (CONTROLE EMPENHO) / Saldo - R$ (Item Informação)": "4.658.120,50"
           }
         }
@@ -10934,6 +10973,41 @@
               "evidence_years": [],
               "report_date_year": 2026
             }
+          },
+          {
+            "date": "08/12/2026",
+            "date_iso": "2026-12-08",
+            "hash_conteudo": "ac91cb3591003ae26fff1d65f8517530addd3d19cb211c3aac6eec6c0f3f9f29",
+            "metrics": {
+              "empenhado": 7773059.7,
+              "liquidado": 5071750.79,
+              "pago": 4658120.5
+            },
+            "metrics_meta": {
+              "empenhado": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              },
+              "liquidado": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              },
+              "pago": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              }
+            },
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": null,
+              "status": "unconfirmed",
+              "source": "report_date_only",
+              "evidence_years": [],
+              "report_date_year": 2026
+            }
           }
         ]
       }
@@ -11319,8 +11393,8 @@
     "evolucao-das-despesas-empenhadas": {
       "slug": "evolucao-das-despesas-empenhadas",
       "title": "Evolução das Despesas Empenhadas",
-      "date": "06/12/2026",
-      "date_iso": "2026-12-06",
+      "date": "08/12/2026",
+      "date_iso": "2026-12-08",
       "quality": {
         "ok": true,
         "issues": [],
@@ -15047,6 +15121,20 @@
               "evidence_years": [],
               "report_date_year": 2026
             }
+          },
+          {
+            "date": "08/12/2026",
+            "date_iso": "2026-12-08",
+            "hash_conteudo": "c3d6eb8a13d0db523aae23295ca4f9817287d97f52d87e564f1ec063e62bc69e",
+            "metrics": {},
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": null,
+              "status": "unconfirmed",
+              "source": "report_date_only",
+              "evidence_years": [],
+              "report_date_year": 2026
+            }
           }
         ]
       }
@@ -15244,8 +15332,8 @@
     "limite-de-saque-conta-contabil": {
       "slug": "limite-de-saque-conta-contabil",
       "title": "Limite de Saque por Conta Contábil",
-      "date": "06/12/2026",
-      "date_iso": "2026-12-06",
+      "date": "08/12/2026",
+      "date_iso": "2026-12-08",
       "quality": {
         "ok": true,
         "issues": [],
@@ -15387,7 +15475,7 @@
         }
       ],
       "metadata": {
-        "hash_conteudo": "5e7bd05aa58cef7433b10f2440facdfc6b9e450518a0fbbe0992d46ab7902cdb",
+        "hash_conteudo": "43b7292cf154b5291add6ce1b79f2c585cc5050b15707ed242361a8641b73c52",
         "exercicio": 2026,
         "exercise_reference": {
           "year": null,
@@ -16351,6 +16439,20 @@
               "evidence_years": [],
               "report_date_year": 2026
             }
+          },
+          {
+            "date": "08/12/2026",
+            "date_iso": "2026-12-08",
+            "hash_conteudo": "43b7292cf154b5291add6ce1b79f2c585cc5050b15707ed242361a8641b73c52",
+            "metrics": {},
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": null,
+              "status": "unconfirmed",
+              "source": "report_date_only",
+              "evidence_years": [],
+              "report_date_year": 2026
+            }
           }
         ]
       }
@@ -16358,8 +16460,8 @@
     "provisionamentos": {
       "slug": "provisionamentos",
       "title": "Provisionamentos",
-      "date": "06/12/2026",
-      "date_iso": "2026-12-06",
+      "date": "08/12/2026",
+      "date_iso": "2026-12-08",
       "quality": {
         "ok": true,
         "issues": [],
@@ -18444,6 +18546,29 @@
               "evidence_years": [],
               "report_date_year": 2026
             }
+          },
+          {
+            "date": "08/12/2026",
+            "date_iso": "2026-12-08",
+            "hash_conteudo": "d083ecd226374ab335640df843a7fe7b158b79f9239569947bdd7e80b9890804",
+            "metrics": {
+              "provisionado": 7823038.2
+            },
+            "metrics_meta": {
+              "provisionado": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              }
+            },
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": null,
+              "status": "unconfirmed",
+              "source": "report_date_only",
+              "evidence_years": [],
+              "report_date_year": 2026
+            }
           }
         ]
       }
@@ -18451,8 +18576,8 @@
     "recolhimento-proprio-gru": {
       "slug": "recolhimento-proprio-gru",
       "title": "Recolhimento Próprio - GRU",
-      "date": "06/12/2026",
-      "date_iso": "2026-12-06",
+      "date": "08/12/2026",
+      "date_iso": "2026-12-08",
       "quality": {
         "ok": true,
         "issues": [],
@@ -22135,6 +22260,29 @@
               "evidence_years": [],
               "report_date_year": 2026
             }
+          },
+          {
+            "date": "08/12/2026",
+            "date_iso": "2026-12-08",
+            "hash_conteudo": "45d2e2d951715f8bdb46df72b116735f896655e8bc7beabcfe9b4b4f798b3925",
+            "metrics": {
+              "gru_arrecadada": 274990.48
+            },
+            "metrics_meta": {
+              "gru_arrecadada": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              }
+            },
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": null,
+              "status": "unconfirmed",
+              "source": "report_date_only",
+              "evidence_years": [],
+              "report_date_year": 2026
+            }
           }
         ]
       }
@@ -22142,8 +22290,8 @@
     "restos-a-pagar-rap": {
       "slug": "restos-a-pagar-rap",
       "title": "Restos a Pagar - RAP",
-      "date": "06/12/2026",
-      "date_iso": "2026-12-06",
+      "date": "08/12/2026",
+      "date_iso": "2026-12-08",
       "quality": {
         "ok": true,
         "issues": [],
@@ -28043,6 +28191,47 @@
               "evidence_years": [],
               "report_date_year": 2026
             }
+          },
+          {
+            "date": "08/12/2026",
+            "date_iso": "2026-12-08",
+            "hash_conteudo": "b13c8537b5952ad58751e1d26bd7ff682b8665b4263d815c7960218bd27f7007",
+            "metrics": {
+              "rap_pago": 2304801.31,
+              "rap_a_pagar": 383129.71
+            },
+            "metrics_meta": {
+              "rap_pago": {
+                "status": "ok",
+                "source": "totals",
+                "line": "Total",
+                "column": "52 / RESTOS A PAGAR PAGOS (PROC E N PROC) / Saldo - R$ (Item Informação)",
+                "total_index": 71,
+                "score": 6,
+                "quality": "candidato",
+                "method": "rap_total_candidate",
+                "fallback": false
+              },
+              "rap_a_pagar": {
+                "status": "ok",
+                "source": "totals",
+                "line": "Total",
+                "column": "53 / RESTOS A PAGAR A PAGAR (PROC E N PROC) / Saldo - R$ (Item Informação)",
+                "total_index": 71,
+                "score": 6,
+                "quality": "candidato",
+                "method": "rap_total_candidate",
+                "fallback": false
+              }
+            },
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": null,
+              "status": "unconfirmed",
+              "source": "report_date_only",
+              "evidence_years": [],
+              "report_date_year": 2026
+            }
           }
         ]
       }
@@ -28050,8 +28239,8 @@
     "saldo-de-empenhos-a-liquidar-mes-a-mes": {
       "slug": "saldo-de-empenhos-a-liquidar-mes-a-mes",
       "title": "Saldo de Empenhos a Liquidar Mês a Mês",
-      "date": "06/12/2026",
-      "date_iso": "2026-12-06",
+      "date": "08/12/2026",
+      "date_iso": "2026-12-08",
       "quality": {
         "ok": true,
         "issues": [],
@@ -30766,6 +30955,22 @@
               ],
               "report_date_year": 2026
             }
+          },
+          {
+            "date": "08/12/2026",
+            "date_iso": "2026-12-08",
+            "hash_conteudo": "54d3d5a8b6a1c149c4548da2440e96b24eca33fa25a5c74117be48c833be947c",
+            "metrics": {},
+            "exercicio": 2025,
+            "exercise_reference": {
+              "year": 2025,
+              "status": "indicated",
+              "source": "column_periods",
+              "evidence_years": [
+                2025
+              ],
+              "report_date_year": 2026
+            }
           }
         ]
       }
@@ -30773,8 +30978,8 @@
     "saldo-patrimonio-e-almoxarifado-conta-contabil": {
       "slug": "saldo-patrimonio-e-almoxarifado-conta-contabil",
       "title": "Saldo de Patrimônio e Almoxarifado por Conta Contábil",
-      "date": "06/12/2026",
-      "date_iso": "2026-12-06",
+      "date": "08/12/2026",
+      "date_iso": "2026-12-08",
       "quality": {
         "ok": true,
         "issues": [],
@@ -31140,7 +31345,7 @@
         }
       ],
       "metadata": {
-        "hash_conteudo": "64023d1877e2c84d6dc57860b817edae26300e623150bc9105dae0756c9a9871",
+        "hash_conteudo": "b8c8a1b8cf1d0efdc19ff42c10ad86e903f0b0b3bd7715c41c813dc769833f2b",
         "exercicio": 2026,
         "exercise_reference": {
           "year": 2026,
@@ -32263,6 +32468,22 @@
             "date": "06/12/2026",
             "date_iso": "2026-12-06",
             "hash_conteudo": "64023d1877e2c84d6dc57860b817edae26300e623150bc9105dae0756c9a9871",
+            "metrics": {},
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": 2026,
+              "status": "indicated",
+              "source": "column_periods",
+              "evidence_years": [
+                2026
+              ],
+              "report_date_year": 2026
+            }
+          },
+          {
+            "date": "08/12/2026",
+            "date_iso": "2026-12-08",
+            "hash_conteudo": "b8c8a1b8cf1d0efdc19ff42c10ad86e903f0b0b3bd7715c41c813dc769833f2b",
             "metrics": {},
             "exercicio": 2026,
             "exercise_reference": {
@@ -34258,8 +34479,8 @@
     "saldos-de-contas-de-contratos": {
       "slug": "saldos-de-contas-de-contratos",
       "title": "Saldos de Contas de Contratos",
-      "date": "06/12/2026",
-      "date_iso": "2026-12-06",
+      "date": "08/12/2026",
+      "date_iso": "2026-12-08",
       "quality": {
         "ok": true,
         "issues": [],
@@ -34302,10 +34523,10 @@
             "AGO/2026 / Saldo - Moeda Origem (Conta Contábil)": 10920802.23,
             "SET/2026 / Saldo - Moeda Origem (Conta Contábil)": 10522308.01,
             "OUT/2026 / Saldo - Moeda Origem (Conta Contábil)": 10014819.79,
-            "NOV/2026 / Saldo - Moeda Origem (Conta Contábil)": 9590124.84,
-            "DEZ/2026 / Saldo - Moeda Origem (Conta Contábil)": 9583965.16,
-            "013/2026 / Saldo - Moeda Origem (Conta Contábil)": 9583965.16,
-            "014/2026 / Saldo - Moeda Origem (Conta Contábil)": 9583965.16
+            "NOV/2026 / Saldo - Moeda Origem (Conta Contábil)": 9198529.11,
+            "DEZ/2026 / Saldo - Moeda Origem (Conta Contábil)": 9192369.43,
+            "013/2026 / Saldo - Moeda Origem (Conta Contábil)": 9192369.43,
+            "014/2026 / Saldo - Moeda Origem (Conta Contábil)": 9192369.43
           },
           "raw": {
             "Mês Lançamento / Entidade CCor": "Total",
@@ -34321,10 +34542,10 @@
             "AGO/2026 / Saldo - Moeda Origem (Conta Contábil)": "10.920.802,23",
             "SET/2026 / Saldo - Moeda Origem (Conta Contábil)": "10.522.308,01",
             "OUT/2026 / Saldo - Moeda Origem (Conta Contábil)": "10.014.819,79",
-            "NOV/2026 / Saldo - Moeda Origem (Conta Contábil)": "9.590.124,84",
-            "DEZ/2026 / Saldo - Moeda Origem (Conta Contábil)": "9.583.965,16",
-            "013/2026 / Saldo - Moeda Origem (Conta Contábil)": "9.583.965,16",
-            "014/2026 / Saldo - Moeda Origem (Conta Contábil)": "9.583.965,16"
+            "NOV/2026 / Saldo - Moeda Origem (Conta Contábil)": "9.198.529,11",
+            "DEZ/2026 / Saldo - Moeda Origem (Conta Contábil)": "9.192.369,43",
+            "013/2026 / Saldo - Moeda Origem (Conta Contábil)": "9.192.369,43",
+            "014/2026 / Saldo - Moeda Origem (Conta Contábil)": "9.192.369,43"
           }
         }
       ],
@@ -34652,7 +34873,7 @@
         }
       ],
       "metadata": {
-        "hash_conteudo": "10759d28cc054a1aa0e4f8ca3fc935943da18f8b452066631fc1a5d57b512071",
+        "hash_conteudo": "58ca50314a6a7d1ab93de22d168cd9cb0b7196bfd3e4ee2f6cc8c554a81e4150",
         "exercicio": 2026,
         "exercise_reference": {
           "year": 2026,
@@ -34681,10 +34902,10 @@
             "AGO/2026 / Saldo - Moeda Origem (Conta Contábil)": "10.920.802,23",
             "SET/2026 / Saldo - Moeda Origem (Conta Contábil)": "10.522.308,01",
             "OUT/2026 / Saldo - Moeda Origem (Conta Contábil)": "10.014.819,79",
-            "NOV/2026 / Saldo - Moeda Origem (Conta Contábil)": "9.590.124,84",
-            "DEZ/2026 / Saldo - Moeda Origem (Conta Contábil)": "9.583.965,16",
-            "013/2026 / Saldo - Moeda Origem (Conta Contábil)": "9.583.965,16",
-            "014/2026 / Saldo - Moeda Origem (Conta Contábil)": "9.583.965,16"
+            "NOV/2026 / Saldo - Moeda Origem (Conta Contábil)": "9.198.529,11",
+            "DEZ/2026 / Saldo - Moeda Origem (Conta Contábil)": "9.192.369,43",
+            "013/2026 / Saldo - Moeda Origem (Conta Contábil)": "9.192.369,43",
+            "014/2026 / Saldo - Moeda Origem (Conta Contábil)": "9.192.369,43"
           }
         }
       ],
@@ -35809,6 +36030,22 @@
               ],
               "report_date_year": 2026
             }
+          },
+          {
+            "date": "08/12/2026",
+            "date_iso": "2026-12-08",
+            "hash_conteudo": "58ca50314a6a7d1ab93de22d168cd9cb0b7196bfd3e4ee2f6cc8c554a81e4150",
+            "metrics": {},
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": 2026,
+              "status": "indicated",
+              "source": "column_periods",
+              "evidence_years": [
+                2026
+              ],
+              "report_date_year": 2026
+            }
           }
         ]
       }
@@ -35816,8 +36053,8 @@
     "saldos-de-empenhos-do-exercicio-conta-contabil": {
       "slug": "saldos-de-empenhos-do-exercicio-conta-contabil",
       "title": "Saldos de Empenhos do Exercício por Conta Contábil",
-      "date": "06/12/2026",
-      "date_iso": "2026-12-06",
+      "date": "08/12/2026",
+      "date_iso": "2026-12-08",
       "quality": {
         "ok": true,
         "issues": [],
@@ -35862,8 +36099,8 @@
         {
           "label": "AUXILIO FINANCEIRO A ESTUDANTES",
           "values": {
-            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": 143175.44,
-            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": 15935.0,
+            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": 67875.44,
+            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": 91235.0,
             "622920104 / = EMPENHOS PAGOS / Saldo - R$ (Conta Contábil)": 873272.33
           },
           "raw": {
@@ -35874,8 +36111,8 @@
             "NE CCor - Descrição": "",
             "NE CCor - Favorecido": "",
             "Conta Contábil / NE CCor - Valor": "",
-            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "143.175,44",
-            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "15.935,00",
+            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "67.875,44",
+            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "91.235,00",
             "622920104 / = EMPENHOS PAGOS / Saldo - R$ (Conta Contábil)": "873.272,33"
           }
         },
@@ -35922,8 +36159,8 @@
         {
           "label": "MATERIAL, BEM OU SERVICO P/ DISTRIB. GRATUITA",
           "values": {
-            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": 165126.5,
-            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": 2544.36,
+            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": 160912.38,
+            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": 6758.48,
             "622920104 / = EMPENHOS PAGOS / Saldo - R$ (Conta Contábil)": 24539.2
           },
           "raw": {
@@ -35934,8 +36171,8 @@
             "NE CCor - Descrição": "",
             "NE CCor - Favorecido": "",
             "Conta Contábil / NE CCor - Valor": "",
-            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "165.126,50",
-            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "2.544,36",
+            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "160.912,38",
+            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "6.758,48",
             "622920104 / = EMPENHOS PAGOS / Saldo - R$ (Conta Contábil)": "24.539,20"
           }
         },
@@ -35982,8 +36219,8 @@
         {
           "label": "LOCACAO DE MAO-DE-OBRA",
           "values": {
-            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": 673887.44,
-            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": 60762.3,
+            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": 516874.64,
+            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": 217775.1,
             "622920104 / = EMPENHOS PAGOS / Saldo - R$ (Conta Contábil)": 1396244.62
           },
           "raw": {
@@ -35994,16 +36231,16 @@
             "NE CCor - Descrição": "",
             "NE CCor - Favorecido": "",
             "Conta Contábil / NE CCor - Valor": "",
-            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "673.887,44",
-            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "60.762,30",
+            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "516.874,64",
+            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "217.775,10",
             "622920104 / = EMPENHOS PAGOS / Saldo - R$ (Conta Contábil)": "1.396.244,62"
           }
         },
         {
           "label": "OUTROS SERVICOS DE TERCEIROS - PESSOA JURIDICA",
           "values": {
-            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": 493285.8,
-            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": 5765.41,
+            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": 453823.39,
+            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": 45227.82,
             "622920104 / = EMPENHOS PAGOS / Saldo - R$ (Conta Contábil)": 1245493.2
           },
           "raw": {
@@ -36014,8 +36251,8 @@
             "NE CCor - Descrição": "",
             "NE CCor - Favorecido": "",
             "Conta Contábil / NE CCor - Valor": "",
-            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "493.285,80",
-            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "5.765,41",
+            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "453.823,39",
+            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "45.227,82",
             "622920104 / = EMPENHOS PAGOS / Saldo - R$ (Conta Contábil)": "1.245.493,20"
           }
         },
@@ -36042,8 +36279,8 @@
         {
           "label": "OBRIGACOES TRIBUTARIAS E CONTRIBUTIVAS",
           "values": {
-            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": 7107.73,
-            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": 0.0,
+            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": 5076.95,
+            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": 2030.78,
             "622920104 / = EMPENHOS PAGOS / Saldo - R$ (Conta Contábil)": 35873.58
           },
           "raw": {
@@ -36054,8 +36291,8 @@
             "NE CCor - Descrição": "",
             "NE CCor - Favorecido": "",
             "Conta Contábil / NE CCor - Valor": "",
-            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "7.107,73",
-            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "0,00",
+            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "5.076,95",
+            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "2.030,78",
             "622920104 / = EMPENHOS PAGOS / Saldo - R$ (Conta Contábil)": "35.873,58"
           }
         },
@@ -36178,8 +36415,8 @@
         {
           "label": "Total",
           "values": {
-            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": 2979329.02,
-            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": 135610.18,
+            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": 2701308.91,
+            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": 413630.29,
             "622920104 / = EMPENHOS PAGOS / Saldo - R$ (Conta Contábil)": 4658120.5
           },
           "raw": {
@@ -36190,15 +36427,15 @@
             "NE CCor - Descrição": "",
             "NE CCor - Favorecido": "",
             "Conta Contábil / NE CCor - Valor": "",
-            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "2.979.329,02",
-            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "135.610,18",
+            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "2.701.308,91",
+            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "413.630,29",
             "622920104 / = EMPENHOS PAGOS / Saldo - R$ (Conta Contábil)": "4.658.120,50"
           }
         }
       ],
       "metrics": {
-        "saldo_a_liquidar": 2979329.02,
-        "liquidado_a_pagar": 135610.18,
+        "saldo_a_liquidar": 2701308.91,
+        "liquidado_a_pagar": 413630.29,
         "pago": 4658120.5
       },
       "metrics_meta": {
@@ -36319,7 +36556,7 @@
           "sampled_rows": 256,
           "nonempty_samples": 226,
           "missing_samples": 30,
-          "distinct_samples": 68,
+          "distinct_samples": 67,
           "valid_ratio": 1.0,
           "aggregation": "none"
         },
@@ -36332,7 +36569,7 @@
           "sampled_rows": 256,
           "nonempty_samples": 186,
           "missing_samples": 70,
-          "distinct_samples": 25,
+          "distinct_samples": 30,
           "valid_ratio": 1.0,
           "aggregation": "none"
         },
@@ -36351,7 +36588,7 @@
         }
       ],
       "metadata": {
-        "hash_conteudo": "e6b6e75bff04f5c2f706dd10189767484343a096bca47e2a2af9cf32f14a18c1",
+        "hash_conteudo": "15623e3bacc412582d00130902a0b77997743b0a1f0a797376bba53d31c44fb1",
         "exercicio": 2026,
         "exercise_reference": {
           "year": null,
@@ -36387,8 +36624,8 @@
             "NE CCor - Descrição": "",
             "NE CCor - Favorecido": "",
             "Conta Contábil / NE CCor - Valor": "",
-            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "143.175,44",
-            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "15.935,00",
+            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "67.875,44",
+            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "91.235,00",
             "622920104 / = EMPENHOS PAGOS / Saldo - R$ (Conta Contábil)": "873.272,33"
           }
         },
@@ -36432,8 +36669,8 @@
             "NE CCor - Descrição": "",
             "NE CCor - Favorecido": "",
             "Conta Contábil / NE CCor - Valor": "",
-            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "165.126,50",
-            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "2.544,36",
+            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "160.912,38",
+            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "6.758,48",
             "622920104 / = EMPENHOS PAGOS / Saldo - R$ (Conta Contábil)": "24.539,20"
           }
         },
@@ -36477,8 +36714,8 @@
             "NE CCor - Descrição": "",
             "NE CCor - Favorecido": "",
             "Conta Contábil / NE CCor - Valor": "",
-            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "673.887,44",
-            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "60.762,30",
+            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "516.874,64",
+            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "217.775,10",
             "622920104 / = EMPENHOS PAGOS / Saldo - R$ (Conta Contábil)": "1.396.244,62"
           }
         },
@@ -36492,8 +36729,8 @@
             "NE CCor - Descrição": "",
             "NE CCor - Favorecido": "",
             "Conta Contábil / NE CCor - Valor": "",
-            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "493.285,80",
-            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "5.765,41",
+            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "453.823,39",
+            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "45.227,82",
             "622920104 / = EMPENHOS PAGOS / Saldo - R$ (Conta Contábil)": "1.245.493,20"
           }
         },
@@ -36522,8 +36759,8 @@
             "NE CCor - Descrição": "",
             "NE CCor - Favorecido": "",
             "Conta Contábil / NE CCor - Valor": "",
-            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "7.107,73",
-            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "0,00",
+            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "5.076,95",
+            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "2.030,78",
             "622920104 / = EMPENHOS PAGOS / Saldo - R$ (Conta Contábil)": "35.873,58"
           }
         },
@@ -36627,8 +36864,8 @@
             "NE CCor - Descrição": "",
             "NE CCor - Favorecido": "",
             "Conta Contábil / NE CCor - Valor": "",
-            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "2.979.329,02",
-            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "135.610,18",
+            "622920101 / = EMPENHOS A LIQUIDAR / Saldo - R$ (Conta Contábil)": "2.701.308,91",
+            "622920103 / = EMPENHOS LIQUIDADOS A PAGAR / Saldo - R$ (Conta Contábil)": "413.630,29",
             "622920104 / = EMPENHOS PAGOS / Saldo - R$ (Conta Contábil)": "4.658.120,50"
           }
         }
@@ -38917,6 +39154,41 @@
             "metrics": {
               "saldo_a_liquidar": 2979329.02,
               "liquidado_a_pagar": 135610.18,
+              "pago": 4658120.5
+            },
+            "metrics_meta": {
+              "saldo_a_liquidar": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              },
+              "liquidado_a_pagar": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              },
+              "pago": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              }
+            },
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": null,
+              "status": "unconfirmed",
+              "source": "report_date_only",
+              "evidence_years": [],
+              "report_date_year": 2026
+            }
+          },
+          {
+            "date": "08/12/2026",
+            "date_iso": "2026-12-08",
+            "hash_conteudo": "15623e3bacc412582d00130902a0b77997743b0a1f0a797376bba53d31c44fb1",
+            "metrics": {
+              "saldo_a_liquidar": 2701308.91,
+              "liquidado_a_pagar": 413630.29,
               "pago": 4658120.5
             },
             "metrics_meta": {
