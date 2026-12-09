@@ -25,6 +25,14 @@ on:
       - 'report-viewer.html'
       - '.github/workflows/passive_package_pilot.yml'
   workflow_dispatch:
+    inputs:
+      experiment:
+        description: "Recent-window candidate or full-retention diagnostic (same final budget gate)"
+        type: choice
+        default: recent
+        options:
+          - recent
+          - full
 
 permissions:
   contents: read
@@ -32,7 +40,9 @@ permissions:
 jobs:
   package:
     runs-on: ubuntu-22.04
-    timeout-minutes: 55
+    timeout-minutes: 75
+    env:
+      PASSIVE_EXPERIMENT: ${{ inputs.experiment || 'recent' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -73,9 +83,17 @@ jobs:
         run: |
           node --test tests/test_source_representation.cjs
           PYTHONPATH=. python tests/passive_package_navigation.py
+      - name: Select explicit experimental profile
+        run: |
+          case "$PASSIVE_EXPERIMENT" in
+            recent) flag=--include-recent-window ;;
+            full) flag=--include-all-retained ;;
+            *) exit 1 ;;
+          esac
+          printf 'PASSIVE_PROFILE_FLAG=%s\n' "$flag" >> "$GITHUB_ENV"
       - name: Materialize only selected source and snapshot paths
         run: |
-          python historical_publication_pilot.py --source-patterns --include-weekly > "$RUNNER_TEMP/passive-package-patterns.txt"
+          python historical_publication_pilot.py --source-patterns "$PASSIVE_PROFILE_FLAG" > "$RUNNER_TEMP/passive-package-patterns.txt"
           git sparse-checkout add --stdin < "$RUNNER_TEMP/passive-package-patterns.txt"
-      - name: Assemble and compare three disposable passive historical profiles
-        run: python compare_passive_profiles.py --include-weekly --audit-routes
+      - name: Assemble and compare four disposable passive historical profiles
+        run: python compare_passive_profiles.py "$PASSIVE_PROFILE_FLAG" --audit-routes
