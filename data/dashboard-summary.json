@@ -1,7 +1,7 @@
 {
   "schema_version": "1.6",
   "summary_version": "1",
-  "generated_at": "2026-12-08T17:28:51.955083-03:00",
+  "generated_at": "2026-12-09T02:47:44.599334-03:00",
   "reports": {
     "2024-acompanhamento-das-liquidacoes-e-pagamentos-por-natureza-de-despesa": {
       "slug": "2024-acompanhamento-das-liquidacoes-e-pagamentos-por-natureza-de-despesa",
@@ -2799,20 +2799,6 @@
             }
           },
           {
-            "date": "08/10/2026",
-            "date_iso": "2026-10-08",
-            "hash_conteudo": "7f0eb40090fce1fd032c824a32dbbdf3f9c0c8e579c636ec1fce065b39243859",
-            "metrics": {},
-            "exercicio": 2026,
-            "exercise_reference": {
-              "year": null,
-              "status": "unconfirmed",
-              "source": "report_date_only",
-              "evidence_years": [],
-              "report_date_year": 2026
-            }
-          },
-          {
             "date": "09/10/2026",
             "date_iso": "2026-10-09",
             "hash_conteudo": "cc2211f7b12cba34ee8a9d3efff318c7929b79617432ac5adc96fecfa58f9b48",
@@ -3992,20 +3978,6 @@
             }
           },
           {
-            "date": "08/10/2026",
-            "date_iso": "2026-10-08",
-            "hash_conteudo": "8cd410c394f8c6bbc18bd1687173069b2d4994aa323f4eda09ae1cbc6f880d42",
-            "metrics": {},
-            "exercicio": 2026,
-            "exercise_reference": {
-              "year": null,
-              "status": "unconfirmed",
-              "source": "report_date_only",
-              "evidence_years": [],
-              "report_date_year": 2026
-            }
-          },
-          {
             "date": "09/10/2026",
             "date_iso": "2026-10-09",
             "hash_conteudo": "14b4d306359716945f19c70b4bab0df3f50e2a1596e6c46fd4d899bffa11403f",
@@ -5143,31 +5115,6 @@
             "hash_conteudo": "b158b0ec797036e493366a8c5aba7c53fa5c157bb25c46530fc23a684bc87ea4",
             "metrics": {
               "credito_disponivel": 133746.95
-            },
-            "metrics_meta": {
-              "credito_disponivel": {
-                "status": "ok",
-                "source": "totals",
-                "fallback": false
-              }
-            },
-            "exercicio": 2026,
-            "exercise_reference": {
-              "year": 2026,
-              "status": "indicated",
-              "source": "column_periods",
-              "evidence_years": [
-                2026
-              ],
-              "report_date_year": 2026
-            }
-          },
-          {
-            "date": "08/10/2026",
-            "date_iso": "2026-10-08",
-            "hash_conteudo": "f22895d0070d4368bae51580dfffab278d39f966c9b5d625ac9ed99a6033249c",
-            "metrics": {
-              "credito_disponivel": 746127.07
             },
             "metrics_meta": {
               "credito_disponivel": {
@@ -9547,41 +9494,6 @@
               "empenhado": 6042211.34,
               "liquidado": 3400581.71,
               "pago": 3176858.09
-            },
-            "metrics_meta": {
-              "empenhado": {
-                "status": "ok",
-                "source": "totals",
-                "fallback": false
-              },
-              "liquidado": {
-                "status": "ok",
-                "source": "totals",
-                "fallback": false
-              },
-              "pago": {
-                "status": "ok",
-                "source": "totals",
-                "fallback": false
-              }
-            },
-            "exercicio": 2026,
-            "exercise_reference": {
-              "year": null,
-              "status": "unconfirmed",
-              "source": "report_date_only",
-              "evidence_years": [],
-              "report_date_year": 2026
-            }
-          },
-          {
-            "date": "08/10/2026",
-            "date_iso": "2026-10-08",
-            "hash_conteudo": "f0010c66ede036e9dfb72bd0886751db8bfb6832f1410b22a44fa5860585d366",
-            "metrics": {
-              "empenhado": 6226526.72,
-              "liquidado": 3579611.59,
-              "pago": 3343400.94
             },
             "metrics_meta": {
               "empenhado": {
@@ -14563,20 +14475,6 @@
             }
           },
           {
-            "date": "08/10/2026",
-            "date_iso": "2026-10-08",
-            "hash_conteudo": "62e248f3c56e63f43ad1b828b0a2ba5747c7400a50976266f0cd794213cafab2",
-            "metrics": {},
-            "exercicio": 2026,
-            "exercise_reference": {
-              "year": null,
-              "status": "unconfirmed",
-              "source": "report_date_only",
-              "evidence_years": [],
-              "report_date_year": 2026
-            }
-          },
-          {
             "date": "09/10/2026",
             "date_iso": "2026-10-09",
             "hash_conteudo": "d6a714739adaa3b64be15ddb571f9ba8ce3c687528b18530041e11714b1b42cc",
@@ -15870,20 +15768,6 @@
             "date": "03/10/2026",
             "date_iso": "2026-10-03",
             "hash_conteudo": "828d762e55e0c29409e60ecbaaa5cfe9fc5ba196d08282c5c0e2305fcf998f76",
-            "metrics": {},
-            "exercicio": 2026,
-            "exercise_reference": {
-              "year": null,
-              "status": "unconfirmed",
-              "source": "report_date_only",
-              "evidence_years": [],
-              "report_date_year": 2026
-            }
-          },
-          {
-            "date": "08/10/2026",
-            "date_iso": "2026-10-08",
-            "hash_conteudo": "cd1138317c05975f546fc1ef18b57d0cbefa48e99d699abeeabe022145fddf1c",
             "metrics": {},
             "exercicio": 2026,
             "exercise_reference": {
@@ -17610,29 +17494,6 @@
             "hash_conteudo": "2357a61160df2c4e00a46e85d65c11b30fdd8470699f234746371ef6164a4c1e",
             "metrics": {
               "provisionado": 6175958.29
-            },
-            "metrics_meta": {
-              "provisionado": {
-                "status": "ok",
-                "source": "totals",
-                "fallback": false
-              }
-            },
-            "exercicio": 2026,
-            "exercise_reference": {
-              "year": null,
-              "status": "unconfirmed",
-              "source": "report_date_only",
-              "evidence_years": [],
-              "report_date_year": 2026
-            }
-          },
-          {
-            "date": "08/10/2026",
-            "date_iso": "2026-10-08",
-            "hash_conteudo": "a249cac692730f21a4249fe62b5d61e13385757b98ef7d843c652199cb66a3c9",
-            "metrics": {
-              "provisionado": 6972653.79
             },
             "metrics_meta": {
               "provisionado": {
@@ -21347,29 +21208,6 @@
             "hash_conteudo": "246a4e3f031f4750dc6d9d73300650436a14e6946c1f32578360a41cb3662a0c",
             "metrics": {
               "gru_arrecadada": 216756.28
-            },
-            "metrics_meta": {
-              "gru_arrecadada": {
-                "status": "ok",
-                "source": "totals",
-                "fallback": false
-              }
-            },
-            "exercicio": 2026,
-            "exercise_reference": {
-              "year": null,
-              "status": "unconfirmed",
-              "source": "report_date_only",
-              "evidence_years": [],
-              "report_date_year": 2026
-            }
-          },
-          {
-            "date": "08/10/2026",
-            "date_iso": "2026-10-08",
-            "hash_conteudo": "5cc46ff6fe5608f80d9c27225f57763bbc524b869a96d80a5c399754e9c41b3d",
-            "metrics": {
-              "gru_arrecadada": 224735.86
             },
             "metrics_meta": {
               "gru_arrecadada": {
@@ -26553,47 +26391,6 @@
             }
           },
           {
-            "date": "08/10/2026",
-            "date_iso": "2026-10-08",
-            "hash_conteudo": "c359aac1b8fb241c111f66e4fb1b76749d9cde05e9d4df1b8945d27c514af6d6",
-            "metrics": {
-              "rap_pago": 2174034.94,
-              "rap_a_pagar": 513896.08
-            },
-            "metrics_meta": {
-              "rap_pago": {
-                "status": "ok",
-                "source": "totals",
-                "line": "Total",
-                "column": "52 / RESTOS A PAGAR PAGOS (PROC E N PROC) / Saldo - R$ (Item Informação)",
-                "total_index": 71,
-                "score": 6,
-                "quality": "candidato",
-                "method": "rap_total_candidate",
-                "fallback": false
-              },
-              "rap_a_pagar": {
-                "status": "ok",
-                "source": "totals",
-                "line": "Total",
-                "column": "53 / RESTOS A PAGAR A PAGAR (PROC E N PROC) / Saldo - R$ (Item Informação)",
-                "total_index": 71,
-                "score": 6,
-                "quality": "candidato",
-                "method": "rap_total_candidate",
-                "fallback": false
-              }
-            },
-            "exercicio": 2026,
-            "exercise_reference": {
-              "year": null,
-              "status": "unconfirmed",
-              "source": "report_date_only",
-              "evidence_years": [],
-              "report_date_year": 2026
-            }
-          },
-          {
             "date": "09/10/2026",
             "date_iso": "2026-10-09",
             "hash_conteudo": "719de9fc088f91802aecc5f4cf0879bb3bb7d22955b711309b05910df565a44b",
@@ -30317,22 +30114,6 @@
             }
           },
           {
-            "date": "08/10/2026",
-            "date_iso": "2026-10-08",
-            "hash_conteudo": "54d3d5a8b6a1c149c4548da2440e96b24eca33fa25a5c74117be48c833be947c",
-            "metrics": {},
-            "exercicio": 2025,
-            "exercise_reference": {
-              "year": 2025,
-              "status": "indicated",
-              "source": "column_periods",
-              "evidence_years": [
-                2025
-              ],
-              "report_date_year": 2026
-            }
-          },
-          {
             "date": "09/10/2026",
             "date_iso": "2026-10-09",
             "hash_conteudo": "54d3d5a8b6a1c149c4548da2440e96b24eca33fa25a5c74117be48c833be947c",
@@ -31827,22 +31608,6 @@
           {
             "date": "03/10/2026",
             "date_iso": "2026-10-03",
-            "hash_conteudo": "e5be1b1f6a5736eac13cc480c1d77b29d5c0be63f2577a4aeccae4a811d6b720",
-            "metrics": {},
-            "exercicio": 2026,
-            "exercise_reference": {
-              "year": 2026,
-              "status": "indicated",
-              "source": "column_periods",
-              "evidence_years": [
-                2026
-              ],
-              "report_date_year": 2026
-            }
-          },
-          {
-            "date": "08/10/2026",
-            "date_iso": "2026-10-08",
             "hash_conteudo": "e5be1b1f6a5736eac13cc480c1d77b29d5c0be63f2577a4aeccae4a811d6b720",
             "metrics": {},
             "exercicio": 2026,
@@ -34236,20 +34001,6 @@
             }
           },
           {
-            "date": "08/10/2026",
-            "date_iso": "2026-10-08",
-            "hash_conteudo": "cfb6181c9d35f7f2773b54f0267499889c083ca4d9b270cbf8d2b2527b0491a7",
-            "metrics": {},
-            "exercicio": 2026,
-            "exercise_reference": {
-              "year": null,
-              "status": "unconfirmed",
-              "source": "report_date_only",
-              "evidence_years": [],
-              "report_date_year": 2026
-            }
-          },
-          {
             "date": "09/10/2026",
             "date_iso": "2026-10-09",
             "hash_conteudo": "c8b6bc97717a82e09e0c0fc284e39b2c7fec880491152f34b968fd53758a8d81",
@@ -35379,22 +35130,6 @@
             "date": "03/10/2026",
             "date_iso": "2026-10-03",
             "hash_conteudo": "8ec90a592c7cd8e6e7fc908a78a106534106c1d2c79a080a2b72ff3c20722edb",
-            "metrics": {},
-            "exercicio": 2026,
-            "exercise_reference": {
-              "year": 2026,
-              "status": "indicated",
-              "source": "column_periods",
-              "evidence_years": [
-                2026
-              ],
-              "report_date_year": 2026
-            }
-          },
-          {
-            "date": "08/10/2026",
-            "date_iso": "2026-10-08",
-            "hash_conteudo": "1859a8eee99f778fe55464779339f6598fc8d770b9688ced037580cd892788ab",
             "metrics": {},
             "exercicio": 2026,
             "exercise_reference": {
@@ -37755,41 +37490,6 @@
               "saldo_a_liquidar": 2641629.63,
               "liquidado_a_pagar": 223723.62,
               "pago": 3176858.09
-            },
-            "metrics_meta": {
-              "saldo_a_liquidar": {
-                "status": "ok",
-                "source": "totals",
-                "fallback": false
-              },
-              "liquidado_a_pagar": {
-                "status": "ok",
-                "source": "totals",
-                "fallback": false
-              },
-              "pago": {
-                "status": "ok",
-                "source": "totals",
-                "fallback": false
-              }
-            },
-            "exercicio": 2026,
-            "exercise_reference": {
-              "year": null,
-              "status": "unconfirmed",
-              "source": "report_date_only",
-              "evidence_years": [],
-              "report_date_year": 2026
-            }
-          },
-          {
-            "date": "08/10/2026",
-            "date_iso": "2026-10-08",
-            "hash_conteudo": "3932b4cf5cd3968032a6a20dfd4104a4b3b1ae93f246a936585cd94e01f1fac4",
-            "metrics": {
-              "saldo_a_liquidar": 2646915.13,
-              "liquidado_a_pagar": 236210.65,
-              "pago": 3343400.94
             },
             "metrics_meta": {
               "saldo_a_liquidar": {
@@ -40791,20 +40491,6 @@
             }
           },
           {
-            "date": "08/10/2026",
-            "date_iso": "2026-10-08",
-            "hash_conteudo": "262d772755a917e6ad453d0e78f45adf098f1450b46265aa15c24653516d9e4e",
-            "metrics": {},
-            "exercicio": 2026,
-            "exercise_reference": {
-              "year": null,
-              "status": "unconfirmed",
-              "source": "report_date_only",
-              "evidence_years": [],
-              "report_date_year": 2026
-            }
-          },
-          {
             "date": "09/10/2026",
             "date_iso": "2026-10-09",
             "hash_conteudo": "262d772755a917e6ad453d0e78f45adf098f1450b46265aa15c24653516d9e4e",
@@ -42330,20 +42016,6 @@
           {
             "date": "03/10/2026",
             "date_iso": "2026-10-03",
-            "hash_conteudo": "d20839c0d0cd18d1b6cfa3ca570b6d567fcb2af5f5999b67cc5037b47af9a740",
-            "metrics": {},
-            "exercicio": 2026,
-            "exercise_reference": {
-              "year": null,
-              "status": "unconfirmed",
-              "source": "report_date_only",
-              "evidence_years": [],
-              "report_date_year": 2026
-            }
-          },
-          {
-            "date": "08/10/2026",
-            "date_iso": "2026-10-08",
             "hash_conteudo": "d20839c0d0cd18d1b6cfa3ca570b6d567fcb2af5f5999b67cc5037b47af9a740",
             "metrics": {},
             "exercicio": 2026,
