@@ -1,4 +1,5 @@
 """Regressions for Tesouro Gerencial HTML exports with merged headers and sparse numbers."""
+import re
 import unittest
 from decimal import Decimal
 from pathlib import Path
@@ -44,8 +45,7 @@ class StructuralHeaderTests(unittest.TestCase):
     def test_multiline_headers_keep_hierarchy_without_stealing_rows(self):
         fixtures = [
             ("credito-disponivel-mes-lancamento.html", 2, "Grupo Despesa"),
-            ("limite-de-saque-conta-contabil.html", 3, "UG Executora Nome"),
-            ("saldos-de-contas-de-contratos.html", 2, "Mês Lançamento / Entidade CCor")
+            ("limite-de-saque-conta-contabil.html", 3, "UG Executora Nome")
         ]
         for filename, expected_depth, first_column in fixtures:
             with self.subTest(filename=filename):
@@ -60,6 +60,111 @@ class StructuralHeaderTests(unittest.TestCase):
                 self.assertTrue(rows or totals)
                 self.assertTrue(all(set(row) == set(columns) for row in rows))
                 self.assertNotIn("columns_generated", issues)
+
+    def contract_source_columns(self, soup):
+        """Independently read physical headers for the two observed Tesouro layouts.
+
+        Do not derive expected columns from the expanded grid or a mutable JSON
+        snapshot. Period labels are taken from the source, including 000/013/014.
+        The optional Conta Contábil dimension must be retained when present.
+        """
+        candidates = []
+        for table in soup.find_all("table"):
+            physical = [tr for tr in table.find_all("tr") if tr.find_parent("table") is table]
+            if len(physical) < 3:
+                continue
+            first = physical[0].find_all(["td", "th"], recursive=False)
+            if any(cell.get_text(" ", strip=True) == "Mês Lançamento" for cell in first):
+                candidates.append(physical)
+        self.assertEqual(len(candidates), 1, "Expected one contracts source detail table")
+        physical = candidates[0]
+        upper = physical[0].find_all(["td", "th"], recursive=False)
+        lower = physical[1].find_all(["td", "th"], recursive=False)
+        prefix = []
+        if upper[0].get_text(" ", strip=True) == "Conta Contábil":
+            self.assertEqual(str(upper[0].get("rowspan")), "2")
+            self.assertEqual(str(upper[0].get("colspan", "1")), "1")
+            prefix.append("Conta Contábil")
+            upper = upper[1:]
+        self.assertGreaterEqual(len(upper), 2)
+        self.assertTrue(lower)
+        self.assertEqual(upper[0].get_text(" ", strip=True), "Mês Lançamento")
+        self.assertEqual(str(upper[0].get("colspan")), "2")
+        self.assertEqual(str(upper[0].get("rowspan", "1")), "1")
+        self.assertEqual(lower[0].get_text(" ", strip=True), "Entidade CCor")
+        self.assertEqual(str(lower[0].get("colspan")), "2")
+        self.assertEqual(str(lower[0].get("rowspan", "1")), "1")
+        self.assertEqual(len(upper), len(lower))
+        periods = [cell.get_text(" ", strip=True) for cell in upper[1:]]
+        self.assertEqual(len(periods), len(set(periods)))
+        self.assertTrue(all(re.fullmatch(r"(?:0(?:00|0[1-9]|1[0-4])|JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)/20[0-9]{2}", p) for p in periods))
+        for cell in upper[1:] + lower[1:]:
+            self.assertEqual(str(cell.get("colspan", "1")), "1")
+            self.assertEqual(str(cell.get("rowspan", "1")), "1")
+        metric = "Saldo - Moeda Origem (Conta Contábil)"
+        self.assertTrue(all(cell.get_text(" ", strip=True) == metric for cell in lower[1:]))
+        return prefix + ["Mês Lançamento / Entidade CCor", "Mês Lançamento / Entidade CCor (2)"] + [
+            period + " / " + metric for period in periods
+        ], physical[2:]
+
+    def assert_contracts_structure(self, soup):
+        expected, detail_rows = self.contract_source_columns(soup)
+        grid, depth = pick_table(soup, include_header_depth=True)
+        columns, rows, totals, types, issues = normalize_table(grid, depth)
+        self.assertEqual(depth, 2)
+        self.assertEqual(columns, expected)
+        self.assertEqual(len(rows) + len(totals), len(grid) - depth)
+        # Count physical source rows independently. Blank rows are ignored.
+        source_rows = [tr for tr in detail_rows if tr.get_text(" ", strip=True)]
+        self.assertEqual(len(rows) + len(totals), len(source_rows))
+        self.assertTrue(rows or totals)
+        self.assertTrue(all(set(row) == set(columns) for row in rows))
+        self.assertTrue(all(set(total["raw"]) == set(columns) for total in totals))
+        self.assertNotIn("columns_generated", issues)
+        self.assertNotIn("inconsistent_columns", issues)
+        return columns, rows, totals
+
+    def test_live_contracts_layout_matches_physical_header(self):
+        soup = BeautifulSoup((ROOT / "saldos-de-contas-de-contratos.html").read_text(encoding="utf-8"), "html.parser")
+        self.assert_contracts_structure(soup)
+
+    def test_fixed_contracts_layouts_preserve_account_periods_and_amounts(self):
+        # Two real header shapes observed before/after 09/12/2026, with invented
+        # detail values. Fixed synthetic inputs remain stable as reports arrive.
+        style = 'style="background-color:#abc"'
+        periods = ("000/2026", "JAN/2026", "013/2026", "014/2026")
+        metric = "Saldo - Moeda Origem (Conta Contábil)"
+        for account in (False, True):
+            with self.subTest(account_dimension=account):
+                account_head = f'<td rowspan="2" {style}>Conta Contábil</td>' if account else ""
+                account_cell = '<td rowspan="2">001234</td>' if account else ""
+                account_total = '<td></td>' if account else ""
+                period_head = "".join(f"<td {style}>{p}</td>" for p in periods)
+                metric_head = "".join(f"<td {style}>{metric}</td>" for _ in periods)
+                html = f"""<table>
+                <tr>{account_head}<td colspan="2" {style}>Mês Lançamento</td>{period_head}</tr>
+                <tr><td colspan="2" {style}>Entidade CCor</td>{metric_head}</tr>
+                <tr>{account_cell}<td rowspan="2">C01</td><td>Contrato A</td><td>1,00</td><td>2,00</td><td>3,00</td><td>4,00</td></tr>
+                <tr><td>Contrato B</td><td>5,00</td><td>6,00</td><td>7,00</td><td>8,00</td></tr>
+                <tr>{account_total}<td>Total</td><td></td><td>6,00</td><td>8,00</td><td>10,00</td><td>12,00</td></tr>
+                </table>"""
+                columns, rows, totals = self.assert_contracts_structure(BeautifulSoup(html, "html.parser"))
+                self.assertEqual(len(rows), 2)
+                self.assertEqual(len(totals), 1)
+                if account:
+                    self.assertEqual(columns[0], "Conta Contábil")
+                    self.assertEqual([row[columns[0]] for row in rows], ["001234", "001234"])
+                else:
+                    self.assertEqual(columns[0], "Mês Lançamento / Entidade CCor")
+                for period, amounts, total in zip(periods, (("1,00", "5,00"), ("2,00", "6,00"),
+                        ("3,00", "7,00"), ("4,00", "8,00")), (6, 8, 10, 12)):
+                    name = period + " / " + metric
+                    self.assertEqual([row[name] for row in rows], list(amounts))
+                    self.assertEqual(totals[0]["values"][name], total)
+                # Reject a malformed header even though it contains expected text.
+                malformed = html.replace('colspan="2"', 'colspan="1"', 1)
+                with self.assertRaises(AssertionError):
+                    self.contract_source_columns(BeautifulSoup(malformed, "html.parser"))
 
     def test_fixed_multiline_fixture_preserves_sparse_details_and_total(self):
         # Fixed synthetic input: never changes when a new report arrives by email.
