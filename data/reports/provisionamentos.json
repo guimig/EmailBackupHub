@@ -3,9 +3,9 @@
   "parser_version": "2026-11-23.1",
   "slug": "provisionamentos",
   "title": "Provisionamentos",
-  "date": "15/12/2026",
-  "date_iso": "2026-12-15",
-  "html_path": "emails/provisionamentos/provisionamentos_15-12-2026.html",
+  "date": "16/12/2026",
+  "date_iso": "2026-12-16",
+  "html_path": "emails/provisionamentos/provisionamentos_16-12-2026.html",
   "category": "Provisionamentos",
   "columns": [
     "Ação Governo",
@@ -733,6 +733,17 @@
       "Doc - Observação": "PROVISAO DE ORCAMENTO RESTANTE DE CAPACITACAO, CONFORME SOLICITACAO DO CAMPUS VIA E-MAIL.",
       "Transação - Mês": "NOV/2026",
       "Saldo - Moeda Origem (Item Informação)": "2.600,06"
+    },
+    {
+      "Ação Governo": "CAPACITACAO DE SERVIDORES PUBLICOS FEDERAIS EM PROCESSO DE Q",
+      "Grupo Despesa": "3",
+      "Grupo Despesa (2)": "OUTRAS DESPESAS CORRENTES",
+      "PI": "-8",
+      "PI (2)": "SEM INFORMACAO",
+      "NC": "158459264222026NC000267",
+      "Doc - Observação": "DEVOLUCAO DE CREDITO NAO UTILIZADO. RECURSO PARA CAPACITACAO.",
+      "Transação - Mês": "DEZ/2026",
+      "Saldo - Moeda Origem (Item Informação)": "(216,35)"
     }
   ],
   "totals": [
@@ -875,7 +886,7 @@
     {
       "label": "CAPACITACAO DE SERVIDORES PUBLICOS FEDERAIS EM PROCESSO DE Q",
       "values": {
-        "Saldo - Moeda Origem (Item Informação)": 44087.86
+        "Saldo - Moeda Origem (Item Informação)": 43871.51
       },
       "raw": {
         "Ação Governo": "CAPACITACAO DE SERVIDORES PUBLICOS FEDERAIS EM PROCESSO DE Q",
@@ -886,13 +897,13 @@
         "NC": "",
         "Doc - Observação": "",
         "Transação - Mês": "",
-        "Saldo - Moeda Origem (Item Informação)": "44.087,86"
+        "Saldo - Moeda Origem (Item Informação)": "43.871,51"
       }
     },
     {
       "label": "Total",
       "values": {
-        "Saldo - Moeda Origem (Item Informação)": 7823038.2
+        "Saldo - Moeda Origem (Item Informação)": 7822821.85
       },
       "raw": {
         "Ação Governo": "Total",
@@ -903,7 +914,7 @@
         "NC": "",
         "Doc - Observação": "",
         "Transação - Mês": "",
-        "Saldo - Moeda Origem (Item Informação)": "7.823.038,20"
+        "Saldo - Moeda Origem (Item Informação)": "7.822.821,85"
       }
     }
   ],
@@ -1931,6 +1942,20 @@
       }
     },
     {
+      "type": "data",
+      "raw": {
+        "Ação Governo": "CAPACITACAO DE SERVIDORES PUBLICOS FEDERAIS EM PROCESSO DE Q",
+        "Grupo Despesa": "3",
+        "Grupo Despesa (2)": "OUTRAS DESPESAS CORRENTES",
+        "PI": "-8",
+        "PI (2)": "SEM INFORMACAO",
+        "NC": "158459264222026NC000267",
+        "Doc - Observação": "DEVOLUCAO DE CREDITO NAO UTILIZADO. RECURSO PARA CAPACITACAO.",
+        "Transação - Mês": "DEZ/2026",
+        "Saldo - Moeda Origem (Item Informação)": "(216,35)"
+      }
+    },
+    {
       "type": "total",
       "raw": {
         "Ação Governo": "CAPACITACAO DE SERVIDORES PUBLICOS FEDERAIS EM PROCESSO DE Q",
@@ -1941,7 +1966,7 @@
         "NC": "",
         "Doc - Observação": "",
         "Transação - Mês": "",
-        "Saldo - Moeda Origem (Item Informação)": "44.087,86"
+        "Saldo - Moeda Origem (Item Informação)": "43.871,51"
       }
     },
     {
@@ -1955,18 +1980,18 @@
         "NC": "",
         "Doc - Observação": "",
         "Transação - Mês": "",
-        "Saldo - Moeda Origem (Item Informação)": "7.823.038,20"
+        "Saldo - Moeda Origem (Item Informação)": "7.822.821,85"
       }
     }
   ],
   "metadata": {
-    "ultima_atualizacao": "2026-12-15T10:26:58.309233-03:00",
+    "ultima_atualizacao": "2026-12-16T09:29:26.641533-03:00",
     "idade_dias": 0,
     "periodicidade": "diaria",
     "exercicio": 2026,
     "fonte_email_uid": null,
-    "hash_conteudo": "d083ecd226374ab335640df843a7fe7b158b79f9239569947bdd7e80b9890804",
-    "row_count": 65,
+    "hash_conteudo": "c5ba59bcf62650f2fb3db24cdacb7761dab9deb23a7c4ddb51f4ee07651dfc8c",
+    "row_count": 66,
     "column_count": 9,
     "status": "atualizado",
     "limite_dias": 1,
@@ -1987,7 +2012,7 @@
     ]
   },
   "metrics": {
-    "provisionado": 7823038.2
+    "provisionado": 7822821.85
   },
   "metrics_meta": {
     "provisionado": {
@@ -2004,8 +2029,8 @@
       "filter_kind": "multi_select",
       "confidence": "medium",
       "inferred_from": "values_cardinality",
-      "sampled_rows": 65,
-      "nonempty_samples": 65,
+      "sampled_rows": 66,
+      "nonempty_samples": 66,
       "missing_samples": 0,
       "distinct_samples": 9,
       "valid_ratio": 1.0,
@@ -2017,8 +2042,8 @@
       "filter_kind": "numeric_range",
       "confidence": "medium",
       "inferred_from": "values",
-      "sampled_rows": 65,
-      "nonempty_samples": 65,
+      "sampled_rows": 66,
+      "nonempty_samples": 66,
       "missing_samples": 0,
       "distinct_samples": 2,
       "valid_ratio": 1.0,
@@ -2030,8 +2055,8 @@
       "filter_kind": "multi_select",
       "confidence": "medium",
       "inferred_from": "values_cardinality",
-      "sampled_rows": 65,
-      "nonempty_samples": 65,
+      "sampled_rows": 66,
+      "nonempty_samples": 66,
       "missing_samples": 0,
       "distinct_samples": 2,
       "valid_ratio": 1.0,
@@ -2043,8 +2068,8 @@
       "filter_kind": "multi_select",
       "confidence": "medium",
       "inferred_from": "values_cardinality",
-      "sampled_rows": 65,
-      "nonempty_samples": 65,
+      "sampled_rows": 66,
+      "nonempty_samples": 66,
       "missing_samples": 0,
       "distinct_samples": 12,
       "valid_ratio": 1.0,
@@ -2056,8 +2081,8 @@
       "filter_kind": "multi_select",
       "confidence": "medium",
       "inferred_from": "values_cardinality",
-      "sampled_rows": 65,
-      "nonempty_samples": 65,
+      "sampled_rows": 66,
+      "nonempty_samples": 66,
       "missing_samples": 0,
       "distinct_samples": 12,
       "valid_ratio": 1.0,
@@ -2069,10 +2094,10 @@
       "filter_kind": "text",
       "confidence": "low",
       "inferred_from": "conservative_fallback",
-      "sampled_rows": 65,
-      "nonempty_samples": 65,
+      "sampled_rows": 66,
+      "nonempty_samples": 66,
       "missing_samples": 0,
-      "distinct_samples": 62,
+      "distinct_samples": 63,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -2082,10 +2107,10 @@
       "filter_kind": "text",
       "confidence": "low",
       "inferred_from": "conservative_fallback",
-      "sampled_rows": 65,
-      "nonempty_samples": 65,
+      "sampled_rows": 66,
+      "nonempty_samples": 66,
       "missing_samples": 0,
-      "distinct_samples": 61,
+      "distinct_samples": 62,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -2095,8 +2120,8 @@
       "filter_kind": "period",
       "confidence": "high",
       "inferred_from": "header_and_values",
-      "sampled_rows": 65,
-      "nonempty_samples": 65,
+      "sampled_rows": 66,
+      "nonempty_samples": 66,
       "missing_samples": 0,
       "distinct_samples": 12,
       "valid_ratio": 1.0,
@@ -2108,10 +2133,10 @@
       "filter_kind": "numeric_range",
       "confidence": "high",
       "inferred_from": "header_and_values",
-      "sampled_rows": 65,
-      "nonempty_samples": 65,
+      "sampled_rows": 66,
+      "nonempty_samples": 66,
       "missing_samples": 0,
-      "distinct_samples": 58,
+      "distinct_samples": 59,
       "valid_ratio": 1.0,
       "aggregation": "none"
     }
