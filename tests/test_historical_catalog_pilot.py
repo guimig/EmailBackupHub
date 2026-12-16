@@ -5,7 +5,7 @@ import unittest
 
 import test_historical_publication_pilot as fixtures
 from historical_catalog_pilot import stage_profile, verify_catalog
-from historical_publication_pilot import WEEKLY_PROFILE, selected_records, ProjectionError
+from historical_publication_pilot import FULL_RETENTION_PROFILE, RECENT_PROFILE, WEEKLY_PROFILE, selected_records, ProjectionError
 from publication_candidate import current_catalog, current_catalog_html, stage_file_hashes, write_json, write_bytes
 
 
@@ -69,6 +69,57 @@ class HistoricalCatalogPilotTests(unittest.TestCase):
             self.assertEqual(result["selected_individual_snapshots"], 4)
             self.assertEqual(result["retention_positions_without_individual_snapshot"], 0)
             self.assertIn("Seleção semanal provisória", (site/"relatorios.html").read_text())
+
+    def test_full_catalog_labels_and_exact_scope(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root, baseline, site = (Path(temp)/p for p in ("root", "base", "site"))
+            self.fixture(root, baseline)
+            path = root/"data/retention-plan.json"
+            plan = json.loads(path.read_text())
+            rows = plan["reports"][0]["retained"]
+            rows[0]["reasons"] = ["latest"]
+            rows[-1]["reasons"] = ["recent_daily"]
+            path.write_text(json.dumps(plan))
+            _, records = selected_records(root, include_all_retained=True)
+            with self.assertRaisesRegex(ProjectionError, "incomplete_full_retention_profile"):
+                stage_profile(root, baseline, site, records[:-1], FULL_RETENTION_PROFILE)
+            # The rejected disposable stage is not reused.
+            other = Path(temp)/"complete"
+            result = stage_profile(root, baseline, other, records, FULL_RETENTION_PROFILE,
+                                   allow_oversize_measurement=True)
+            self.assertTrue(result["ok"])
+            self.assertEqual(result["selected_individual_snapshots"], 4)
+            self.assertEqual(result["retention_positions_without_individual_snapshot"], 0)
+            page = (other/"relatorios.html").read_text()
+            self.assertIn("Todas as posições do plano de retenção", page)
+            self.assertIn("Seleção diária recente", page)
+            self.assertIn("Última versão selecionada", page)
+            self.assertFalse(result["deployment_authorized"])
+
+    def test_recent_catalog_has_current_snapshot_and_only_window_daily_rows(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root, baseline, site = (Path(temp)/p for p in ("root", "base", "site"))
+            self.fixture(root, baseline)
+            path = root/"data/retention-plan.json"
+            plan = json.loads(path.read_text())
+            rows = plan["reports"][0]["retained"]
+            rows[0]["reasons"] = ["latest"]
+            rows[2]["reasons"] = ["recent_daily"]
+            rows[3]["reasons"] = ["recent_daily"]
+            path.write_text(json.dumps(plan))
+            _, records = selected_records(root, include_recent_window=True)
+            with self.assertRaisesRegex(ProjectionError, "incomplete_recent_current_selection"):
+                stage_profile(root, baseline, site, [r for r in records if not r["current"]], RECENT_PROFILE)
+            other = Path(temp)/"complete"
+            result = stage_profile(root, baseline, other, records, RECENT_PROFILE, allow_oversize_measurement=True)
+            self.assertTrue(result["ok"])
+            self.assertEqual(result["selected_individual_snapshots"], 3)
+            self.assertEqual(result["retention_positions_without_individual_snapshot"], 1)
+            page = (other/"relatorios.html").read_text()
+            self.assertIn("janela recente de 14 dias", page)
+            self.assertIn("Seleção diária na janela experimental", page)
+            self.assertNotIn("03/11/2026", page)
+            self.assertFalse(result["deployment_authorized"])
 
     def test_tampered_catalog_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
