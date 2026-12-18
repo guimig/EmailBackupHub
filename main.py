@@ -14,7 +14,25 @@ from validate_data import validate_repository
 
 
 
-def recover_recent_seen(result):
+def special_folders(mail):
+    """Resolve Gmail special-use flags without guessing localized names."""
+    import re
+    status, lines = mail.list()
+    folders = {}
+    if status == "OK":
+        for line in lines or []:
+            if not isinstance(line, bytes):
+                continue
+            match = re.fullmatch(rb'\(([^)]*)\) "[^"]*" ("[^"\r\n]+"|[^\s"]+)', line)
+            if match:
+                flags = match[1].lower().split()
+                for key in ("all", "junk", "trash"):
+                    if b"\\" + key.encode() in flags:
+                        folders[key] = match[2]
+    return folders
+
+
+def recover_recent_seen(result, archive=None):
     """Backfill missing daily files only. Never enqueue seen UIDs for STORE."""
     from datetime import datetime, timedelta
     from email import policy, message_from_bytes
@@ -49,10 +67,10 @@ def recover_recent_seen(result):
 
     mail = connect_imap()
     try:
-        if mail.select("inbox", readonly=True)[0] != "OK":
+        if mail.select(archive or "inbox", readonly=True)[0] != "OK":
             raise RuntimeError("INBOX indisponivel")
         identity = mailbox_uidvalidity(mail)
-        if result.get("mailbox_uidvalidity") not in (None, identity):
+        if not archive and result.get("mailbox_uidvalidity") not in (None, identity):
             raise RuntimeError("UIDVALIDITY mudou")
         # Same domain as the ordinary query. Verify the full address on both
         # header and body. Ignore flag changes between the two IMAP sessions.
@@ -64,7 +82,8 @@ def recover_recent_seen(result):
         counts["gmail_extra"] = 0
         counts["by_date"] = {}
         counts["to_login"] = 0
-        if b"X-GM-EXT-1" in mail.capabilities or "X-GM-EXT-1" in mail.capabilities:
+        gmail = b"X-GM-EXT-1" in mail.capabilities or "X-GM-EXT-1" in mail.capabilities
+        if gmail and not archive:
             # Use a Unix timestamp to avoid Gmail's Pacific date boundary.
             midnight = TIMEZONE.localize(datetime.combine(start, datetime.min.time()))
             query = f'"in:inbox from:{sender} after:{int(midnight.timestamp()) - 1}"'
@@ -80,14 +99,14 @@ def recover_recent_seen(result):
                 counts["gmail_extra"] = None
         counts["matched"] = len(candidates)
         failures = 0
-        handled = {str(item.get("uid")) for item in result["emails"]}
+        handled = set() if archive else {str(item.get("uid")) for item in result["emails"]}
         # Prefer the latest delivery when multiple copies exist for the day.
         for uid in sorted(candidates, key=int, reverse=True):
             if uid.decode("ascii") in handled:
                 counts["handled"] += 1
                 continue
             try:
-                status, parts = mail.uid("fetch", uid, "(UID BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE TO)])")
+                status, parts = mail.uid("fetch", uid, "(UID BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE TO X-FORWARDED-TO X-FORWARDED-FOR)])")
                 headers = [part[1] for part in parts or [] if isinstance(part, tuple)]
                 if status != "OK" or len(headers) != 1:
                     raise RuntimeError("Cabecalho indisponivel")
@@ -99,6 +118,8 @@ def recover_recent_seen(result):
                 counts["by_date"][date_key] = counts["by_date"].get(date_key, 0) + 1
                 if EMAIL_ADDRESS and parseaddr(str(header.get("To", "")))[1].casefold() == EMAIL_ADDRESS.casefold():
                     counts["to_login"] += 1
+                if header.get("X-Forwarded-To") or header.get("X-Forwarded-For"):
+                    counts["forwarded"] = counts.get("forwarded", 0) + 1
                 if path.exists():
                     counts["existing"] += 1
                     continue
@@ -110,16 +131,30 @@ def recover_recent_seen(result):
                 msg = message_from_bytes(raw, policy=policy.default)
                 if target(msg) != path:
                     raise RuntimeError("Cabecalho divergente")
-                detail = process_message(msg, uid.decode("ascii"), return_detail=True)
+                detail = process_message(msg, None if archive else uid.decode("ascii"), return_detail=True)
                 result["emails"].append(detail)
                 result["emails_found"] += 1
             except Exception as exc:
                 failures += 1
                 print("Falha individual na recuperacao: " + type(exc).__name__)
         counts["failures"] = failures
-        print(json.dumps({"scope": "recent_report_scan", "since": since, **counts}))
+        print(json.dumps({"scope": "archive_scan" if archive else "recent_report_scan", "since": since, **counts}))
         if failures:
             raise RuntimeError("Recuperacao parcial")
+        if gmail and not archive and not handled and today.isoformat() not in counts["by_date"]:
+            folders = special_folders(mail)
+            # Only aggregate counts for excluded folders. Never fetch their contents.
+            for flag in ("junk", "trash"):
+                if flag not in folders or mail.select(folders[flag], readonly=True)[0] != "OK":
+                    continue
+                code, hits = mail.uid("search", None, f'(SINCE {since} FROM "{sender}")')
+                if code == "OK" and hits and isinstance(hits[0], bytes):
+                    print(json.dumps({"scope": "excluded_folder", "folder": flag,
+                                      "matches": len(hits[0].split())}))
+            if "all" in folders:
+                recover_recent_seen(result, archive=folders["all"])
+            else:
+                print("::warning::Pasta All Mail indisponivel")
     finally:
         mail.logout()
 

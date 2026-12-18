@@ -6,7 +6,7 @@ from email.utils import format_datetime
 from unittest.mock import Mock, patch
 
 import config
-from main import recover_recent_seen
+from main import recover_recent_seen, special_folders
 
 
 class RecentSeenTests(unittest.TestCase):
@@ -50,3 +50,14 @@ class RecentSeenTests(unittest.TestCase):
             mail.select.assert_called_with("inbox", readonly=True)
             with self.assertRaises(RuntimeError):
                 recover_recent_seen(dict(mailbox_uidvalidity=124, emails=[]))
+
+    def test_localized_folders(self):
+        mail = Mock()
+        mail.list.return_value = ("OK", [
+            rb'(\HasNoChildren \All) "/" "[Gmail]/Todos os e-mails"',
+            rb'(\Junk) "/" "[Gmail]/Spam"',
+            rb'(\Trash) "/" "[Gmail]/Lixeira"',
+            rb'(\HasNoChildren) "/" "Outros"'])
+        self.assertEqual(special_folders(mail), {
+            "all": b'"[Gmail]/Todos os e-mails"', "junk": b'"[Gmail]/Spam"',
+            "trash": b'"[Gmail]/Lixeira"'})
