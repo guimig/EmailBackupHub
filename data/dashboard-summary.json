@@ -1,7 +1,7 @@
 {
   "schema_version": "1.6",
   "summary_version": "1",
-  "generated_at": "2026-12-18T15:57:27.739336-03:00",
+  "generated_at": "2026-12-18T19:51:33.800052-03:00",
   "reports": {
     "2024-acompanhamento-das-liquidacoes-e-pagamentos-por-natureza-de-despesa": {
       "slug": "2024-acompanhamento-das-liquidacoes-e-pagamentos-por-natureza-de-despesa",
@@ -6209,6 +6209,31 @@
           {
             "date": "16/12/2026",
             "date_iso": "2026-12-16",
+            "hash_conteudo": "63fd114672e8fb934826a5526a95b583e0c59b6c02dd14aacb339ba0c7d0b3b2",
+            "metrics": {
+              "credito_disponivel": 46901.56
+            },
+            "metrics_meta": {
+              "credito_disponivel": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              }
+            },
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": 2026,
+              "status": "indicated",
+              "source": "column_periods",
+              "evidence_years": [
+                2026
+              ],
+              "report_date_year": 2026
+            }
+          },
+          {
+            "date": "17/12/2026",
+            "date_iso": "2026-12-17",
             "hash_conteudo": "63fd114672e8fb934826a5526a95b583e0c59b6c02dd14aacb339ba0c7d0b3b2",
             "metrics": {
               "credito_disponivel": 46901.56
@@ -18766,6 +18791,29 @@
             }
           },
           {
+            "date": "17/12/2026",
+            "date_iso": "2026-12-17",
+            "hash_conteudo": "c5ba59bcf62650f2fb3db24cdacb7761dab9deb23a7c4ddb51f4ee07651dfc8c",
+            "metrics": {
+              "provisionado": 7822821.85
+            },
+            "metrics_meta": {
+              "provisionado": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              }
+            },
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": null,
+              "status": "unconfirmed",
+              "source": "report_date_only",
+              "evidence_years": [],
+              "report_date_year": 2026
+            }
+          },
+          {
             "date": "18/12/2026",
             "date_iso": "2026-12-18",
             "hash_conteudo": "bcff0fb5144974c2784c495f275f2fa5538772f8e9a5be407f6373e76ee50cfb",
@@ -22510,6 +22558,29 @@
           {
             "date": "16/12/2026",
             "date_iso": "2026-12-16",
+            "hash_conteudo": "9413b1f122319e1435a5df8a8d5d67394d50031c8b8f18511bca1e5af3160ed1",
+            "metrics": {
+              "gru_arrecadada": 293391.12
+            },
+            "metrics_meta": {
+              "gru_arrecadada": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              }
+            },
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": null,
+              "status": "unconfirmed",
+              "source": "report_date_only",
+              "evidence_years": [],
+              "report_date_year": 2026
+            }
+          },
+          {
+            "date": "17/12/2026",
+            "date_iso": "2026-12-17",
             "hash_conteudo": "9413b1f122319e1435a5df8a8d5d67394d50031c8b8f18511bca1e5af3160ed1",
             "metrics": {
               "gru_arrecadada": 293391.12
@@ -28468,6 +28539,47 @@
             "metrics": {
               "rap_pago": 2304801.31,
               "rap_a_pagar": 383129.71
+            },
+            "metrics_meta": {
+              "rap_pago": {
+                "status": "ok",
+                "source": "totals",
+                "line": "Total",
+                "column": "52 / RESTOS A PAGAR PAGOS (PROC E N PROC) / Saldo - R$ (Item Informação)",
+                "total_index": 71,
+                "score": 6,
+                "quality": "candidato",
+                "method": "rap_total_candidate",
+                "fallback": false
+              },
+              "rap_a_pagar": {
+                "status": "ok",
+                "source": "totals",
+                "line": "Total",
+                "column": "53 / RESTOS A PAGAR A PAGAR (PROC E N PROC) / Saldo - R$ (Item Informação)",
+                "total_index": 71,
+                "score": 6,
+                "quality": "candidato",
+                "method": "rap_total_candidate",
+                "fallback": false
+              }
+            },
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": null,
+              "status": "unconfirmed",
+              "source": "report_date_only",
+              "evidence_years": [],
+              "report_date_year": 2026
+            }
+          },
+          {
+            "date": "17/12/2026",
+            "date_iso": "2026-12-17",
+            "hash_conteudo": "b28f6133719805a2d0d062d745d1ba1cfa4bf6e1c52d44a7b54bc9dcd2f601dc",
+            "metrics": {
+              "rap_pago": 2305448.88,
+              "rap_a_pagar": 382482.14
             },
             "metrics_meta": {
               "rap_pago": {
@@ -36340,6 +36452,22 @@
             }
           },
           {
+            "date": "17/12/2026",
+            "date_iso": "2026-12-17",
+            "hash_conteudo": "576a6c6823cb6a64b54b65e407c615d4ed6a1ac9d668d67c9c9d246bab68a885",
+            "metrics": {},
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": 2026,
+              "status": "indicated",
+              "source": "column_periods",
+              "evidence_years": [
+                2026
+              ],
+              "report_date_year": 2026
+            }
+          },
+          {
             "date": "18/12/2026",
             "date_iso": "2026-12-18",
             "hash_conteudo": "576a6c6823cb6a64b54b65e407c615d4ed6a1ac9d668d67c9c9d246bab68a885",
@@ -39498,6 +39626,41 @@
               "saldo_a_liquidar": 2596994.83,
               "liquidado_a_pagar": 502304.12,
               "pago": 4671546.78
+            },
+            "metrics_meta": {
+              "saldo_a_liquidar": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              },
+              "liquidado_a_pagar": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              },
+              "pago": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              }
+            },
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": null,
+              "status": "unconfirmed",
+              "source": "report_date_only",
+              "evidence_years": [],
+              "report_date_year": 2026
+            }
+          },
+          {
+            "date": "17/12/2026",
+            "date_iso": "2026-12-17",
+            "hash_conteudo": "bb3141afa8197d19341ef9a3121a1ae01e3b775d9149e10deae8471f5ffa55b5",
+            "metrics": {
+              "saldo_a_liquidar": 2430635.32,
+              "liquidado_a_pagar": 596721.49,
+              "pago": 4743488.92
             },
             "metrics_meta": {
               "saldo_a_liquidar": {
