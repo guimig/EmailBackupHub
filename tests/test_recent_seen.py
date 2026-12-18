@@ -15,15 +15,19 @@ class RecentSeenTests(unittest.TestCase):
         raw = (f"From: naoresponda@serpro.gov.br\r\nSubject: Provisionamentos\r\n"
                f"Date: {format_datetime(now)}\r\n\r\n<html><body>Teste</body></html>").encode()
         mail = Mock()
+        mail.capabilities = ('X-GM-EXT-1',)
         mail.select.return_value = ("OK", [])
         mail.response.return_value = ("UIDVALIDITY", [b"123"])
 
-        def uid(command, key, query):
+        def uid(command, key, query, *args):
             if command == "search":
+                if query == "X-GM-RAW":
+                    self.assertIn("in:inbox from:naoresponda@serpro.gov.br after:", args[0])
+                    return "OK", [b"8 9"]
                 self.assertNotIn("SEEN", query)
                 self.assertIn('FROM "serpro.gov.br"', query)
                 self.assertIn("SINCE", query)
-                return "OK", [b"8 9"]
+                return "OK", [b"8"]
             self.assertEqual(command, "fetch")
             self.assertIn("BODY.PEEK", query)
             header = b"1 (UID " + key + b" BODY[] {" + str(len(raw)).encode() + b"}"

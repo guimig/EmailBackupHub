@@ -20,7 +20,7 @@ def recover_recent_seen(result):
     from email import policy, message_from_bytes
     from email.utils import parsedate_to_datetime, parseaddr
     from pathlib import Path
-    from config import BACKUP_FOLDER, TIMEZONE, EMAIL_SENDER
+    from config import BACKUP_FOLDER, TIMEZONE, EMAIL_SENDER, EMAIL_ADDRESS
     from email_processor import normalize_title, process_message
     from imap_client import connect_imap, mailbox_uidvalidity, extract_verified_body
 
@@ -59,22 +59,46 @@ def recover_recent_seen(result):
         status, rows = mail.uid("search", None, f'(SINCE {since} FROM "{EMAIL_SENDER}")')
         if status != "OK" or not rows or not isinstance(rows[0], bytes):
             raise RuntimeError("Busca de lidos indisponivel")
-        counts["matched"] = len(set(rows[0].split()))
+        candidates = set(rows[0].split())
+        counts["imap_matches"] = len(candidates)
+        counts["gmail_extra"] = 0
+        counts["by_date"] = {}
+        counts["to_login"] = 0
+        if b"X-GM-EXT-1" in mail.capabilities or "X-GM-EXT-1" in mail.capabilities:
+            # Use a Unix timestamp to avoid Gmail's Pacific date boundary.
+            midnight = TIMEZONE.localize(datetime.combine(start, datetime.min.time()))
+            query = f'"in:inbox from:{sender} after:{int(midnight.timestamp()) - 1}"'
+            try:
+                code, hits = mail.uid("search", None, "X-GM-RAW", query)
+                if code != "OK" or not hits or not isinstance(hits[0], bytes):
+                    raise RuntimeError("Busca complementar indisponivel")
+                extra = set(hits[0].split()) - candidates
+                counts["gmail_extra"] = len(extra)
+                candidates.update(extra)
+            except Exception as exc:
+                print("::warning::Busca complementar Gmail indisponivel: " + type(exc).__name__)
+                counts["gmail_extra"] = None
+        counts["matched"] = len(candidates)
         failures = 0
         handled = {str(item.get("uid")) for item in result["emails"]}
         # Prefer the latest delivery when multiple copies exist for the day.
-        for uid in sorted(set(rows[0].split()), key=int, reverse=True):
+        for uid in sorted(candidates, key=int, reverse=True):
             if uid.decode("ascii") in handled:
                 counts["handled"] += 1
                 continue
             try:
-                status, parts = mail.uid("fetch", uid, "(UID BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])")
+                status, parts = mail.uid("fetch", uid, "(UID BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE TO)])")
                 headers = [part[1] for part in parts or [] if isinstance(part, tuple)]
                 if status != "OK" or len(headers) != 1:
                     raise RuntimeError("Cabecalho indisponivel")
-                path = target(message_from_bytes(headers[0], policy=policy.default))
+                header = message_from_bytes(headers[0], policy=policy.default)
+                path = target(header)
                 if path is None:
                     continue
+                date_key = parsedate_to_datetime(header["Date"]).date().isoformat()
+                counts["by_date"][date_key] = counts["by_date"].get(date_key, 0) + 1
+                if EMAIL_ADDRESS and parseaddr(str(header.get("To", "")))[1].casefold() == EMAIL_ADDRESS.casefold():
+                    counts["to_login"] += 1
                 if path.exists():
                     counts["existing"] += 1
                     continue
