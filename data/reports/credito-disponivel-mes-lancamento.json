@@ -3,9 +3,9 @@
   "parser_version": "2026-11-23.1",
   "slug": "credito-disponivel-mes-lancamento",
   "title": "Crédito Disponível por Mês de Lançamento",
-  "date": "16/12/2026",
-  "date_iso": "2026-12-16",
-  "html_path": "emails/credito-disponivel-mes-lancamento/credito-disponivel-mes-lancamento_16-12-2026.html",
+  "date": "18/12/2026",
+  "date_iso": "2026-12-18",
+  "html_path": "emails/credito-disponivel-mes-lancamento/credito-disponivel-mes-lancamento_18-12-2026.html",
   "category": "Crédito Disponível por Mês de Lançamento",
   "columns": [
     "Grupo Despesa",
@@ -21,6 +21,32 @@
     "Saldo - R$ (Conta Contábil) / DEZ/2026"
   ],
   "rows": [
+    {
+      "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
+      "Natureza Despesa": "339000",
+      "Natureza Despesa (2)": "APLICACOES DIRETAS",
+      "Unidade Orçamentária": "26422",
+      "Unidade Orçamentária (2)": "INST.FED.DE EDUC.,CIENC.E TEC.CATARINENSE",
+      "Fonte Recursos Detalhada": "1000000000",
+      "Fonte Recursos Detalhada (2)": "RECURSOS LIVRES DA UNIAO",
+      "PTRES": "231502",
+      "Métrica / PI": "-8",
+      "Métrica / PI (2)": "SEM INFORMACAO",
+      "Saldo - R$ (Conta Contábil) / DEZ/2026": "79.116,88"
+    },
+    {
+      "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
+      "Natureza Despesa": "339000",
+      "Natureza Despesa (2)": "APLICACOES DIRETAS",
+      "Unidade Orçamentária": "26422",
+      "Unidade Orçamentária (2)": "INST.FED.DE EDUC.,CIENC.E TEC.CATARINENSE",
+      "Fonte Recursos Detalhada": "1000000000",
+      "Fonte Recursos Detalhada (2)": "RECURSOS LIVRES DA UNIAO",
+      "PTRES": "260220",
+      "Métrica / PI": "-8",
+      "Métrica / PI (2)": "SEM INFORMACAO",
+      "Saldo - R$ (Conta Contábil) / DEZ/2026": "21.037,64"
+    },
     {
       "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
       "Natureza Despesa": "339030",
@@ -91,6 +117,28 @@
     {
       "label": "OUTRAS DESPESAS CORRENTES",
       "values": {
+        "Natureza Despesa": 339000.0,
+        "Unidade Orçamentária": 26422.0,
+        "Fonte Recursos Detalhada": 1000000000.0,
+        "Saldo - R$ (Conta Contábil) / DEZ/2026": 100154.52
+      },
+      "raw": {
+        "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
+        "Natureza Despesa": "339000",
+        "Natureza Despesa (2)": "APLICACOES DIRETAS",
+        "Unidade Orçamentária": "26422",
+        "Unidade Orçamentária (2)": "INST.FED.DE EDUC.,CIENC.E TEC.CATARINENSE",
+        "Fonte Recursos Detalhada": "1000000000",
+        "Fonte Recursos Detalhada (2)": "RECURSOS LIVRES DA UNIAO",
+        "PTRES": "Total",
+        "Métrica / PI": "",
+        "Métrica / PI (2)": "",
+        "Saldo - R$ (Conta Contábil) / DEZ/2026": "100.154,52"
+      }
+    },
+    {
+      "label": "OUTRAS DESPESAS CORRENTES",
+      "values": {
         "Natureza Despesa": 339030.0,
         "Unidade Orçamentária": 26422.0,
         "Fonte Recursos Detalhada": 1000000000.0,
@@ -157,7 +205,7 @@
     {
       "label": "Total",
       "values": {
-        "Saldo - R$ (Conta Contábil) / DEZ/2026": 46901.56
+        "Saldo - R$ (Conta Contábil) / DEZ/2026": 147056.08
       },
       "raw": {
         "Grupo Despesa": "Total",
@@ -170,11 +218,59 @@
         "PTRES": "",
         "Métrica / PI": "",
         "Métrica / PI (2)": "",
-        "Saldo - R$ (Conta Contábil) / DEZ/2026": "46.901,56"
+        "Saldo - R$ (Conta Contábil) / DEZ/2026": "147.056,08"
       }
     }
   ],
   "row_types": [
+    {
+      "type": "data",
+      "raw": {
+        "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
+        "Natureza Despesa": "339000",
+        "Natureza Despesa (2)": "APLICACOES DIRETAS",
+        "Unidade Orçamentária": "26422",
+        "Unidade Orçamentária (2)": "INST.FED.DE EDUC.,CIENC.E TEC.CATARINENSE",
+        "Fonte Recursos Detalhada": "1000000000",
+        "Fonte Recursos Detalhada (2)": "RECURSOS LIVRES DA UNIAO",
+        "PTRES": "231502",
+        "Métrica / PI": "-8",
+        "Métrica / PI (2)": "SEM INFORMACAO",
+        "Saldo - R$ (Conta Contábil) / DEZ/2026": "79.116,88"
+      }
+    },
+    {
+      "type": "data",
+      "raw": {
+        "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
+        "Natureza Despesa": "339000",
+        "Natureza Despesa (2)": "APLICACOES DIRETAS",
+        "Unidade Orçamentária": "26422",
+        "Unidade Orçamentária (2)": "INST.FED.DE EDUC.,CIENC.E TEC.CATARINENSE",
+        "Fonte Recursos Detalhada": "1000000000",
+        "Fonte Recursos Detalhada (2)": "RECURSOS LIVRES DA UNIAO",
+        "PTRES": "260220",
+        "Métrica / PI": "-8",
+        "Métrica / PI (2)": "SEM INFORMACAO",
+        "Saldo - R$ (Conta Contábil) / DEZ/2026": "21.037,64"
+      }
+    },
+    {
+      "type": "total",
+      "raw": {
+        "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
+        "Natureza Despesa": "339000",
+        "Natureza Despesa (2)": "APLICACOES DIRETAS",
+        "Unidade Orçamentária": "26422",
+        "Unidade Orçamentária (2)": "INST.FED.DE EDUC.,CIENC.E TEC.CATARINENSE",
+        "Fonte Recursos Detalhada": "1000000000",
+        "Fonte Recursos Detalhada (2)": "RECURSOS LIVRES DA UNIAO",
+        "PTRES": "Total",
+        "Métrica / PI": "",
+        "Métrica / PI (2)": "",
+        "Saldo - R$ (Conta Contábil) / DEZ/2026": "100.154,52"
+      }
+    },
     {
       "type": "data",
       "raw": {
@@ -316,20 +412,20 @@
         "PTRES": "",
         "Métrica / PI": "",
         "Métrica / PI (2)": "",
-        "Saldo - R$ (Conta Contábil) / DEZ/2026": "46.901,56"
+        "Saldo - R$ (Conta Contábil) / DEZ/2026": "147.056,08"
       }
     }
   ],
   "metadata": {
-    "ultima_atualizacao": "2026-12-16T09:29:26.641533-03:00",
-    "idade_dias": 2,
+    "ultima_atualizacao": "2026-12-18T15:57:27.739336-03:00",
+    "idade_dias": 0,
     "periodicidade": "diaria",
     "exercicio": 2026,
     "fonte_email_uid": null,
-    "hash_conteudo": "63fd114672e8fb934826a5526a95b583e0c59b6c02dd14aacb339ba0c7d0b3b2",
-    "row_count": 5,
+    "hash_conteudo": "e3036095a61498a38f4d47008919fc14ccea2b0a2ce9569d6b2a967ce053b7ba",
+    "row_count": 7,
     "column_count": 11,
-    "status": "desatualizado",
+    "status": "atualizado",
     "limite_dias": 1,
     "exercise_reference": {
       "year": 2026,
@@ -350,7 +446,7 @@
     ]
   },
   "metrics": {
-    "credito_disponivel": 46901.56
+    "credito_disponivel": 147056.08
   },
   "metrics_meta": {
     "credito_disponivel": {
@@ -367,8 +463,8 @@
       "filter_kind": "text",
       "confidence": "low",
       "inferred_from": "conservative_fallback",
-      "sampled_rows": 5,
-      "nonempty_samples": 5,
+      "sampled_rows": 7,
+      "nonempty_samples": 7,
       "missing_samples": 0,
       "distinct_samples": 1,
       "valid_ratio": 1.0,
@@ -380,10 +476,10 @@
       "filter_kind": "text",
       "confidence": "high",
       "inferred_from": "header_and_values",
-      "sampled_rows": 5,
-      "nonempty_samples": 5,
+      "sampled_rows": 7,
+      "nonempty_samples": 7,
       "missing_samples": 0,
-      "distinct_samples": 3,
+      "distinct_samples": 4,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -393,10 +489,10 @@
       "filter_kind": "text",
       "confidence": "low",
       "inferred_from": "conservative_fallback",
-      "sampled_rows": 5,
-      "nonempty_samples": 5,
+      "sampled_rows": 7,
+      "nonempty_samples": 7,
       "missing_samples": 0,
-      "distinct_samples": 3,
+      "distinct_samples": 4,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -406,8 +502,8 @@
       "filter_kind": "text",
       "confidence": "high",
       "inferred_from": "header_and_values",
-      "sampled_rows": 5,
-      "nonempty_samples": 5,
+      "sampled_rows": 7,
+      "nonempty_samples": 7,
       "missing_samples": 0,
       "distinct_samples": 2,
       "valid_ratio": 1.0,
@@ -419,8 +515,8 @@
       "filter_kind": "text",
       "confidence": "low",
       "inferred_from": "conservative_fallback",
-      "sampled_rows": 5,
-      "nonempty_samples": 5,
+      "sampled_rows": 7,
+      "nonempty_samples": 7,
       "missing_samples": 0,
       "distinct_samples": 2,
       "valid_ratio": 1.0,
@@ -432,8 +528,8 @@
       "filter_kind": "text",
       "confidence": "high",
       "inferred_from": "header_and_values",
-      "sampled_rows": 5,
-      "nonempty_samples": 5,
+      "sampled_rows": 7,
+      "nonempty_samples": 7,
       "missing_samples": 0,
       "distinct_samples": 2,
       "valid_ratio": 1.0,
@@ -445,8 +541,8 @@
       "filter_kind": "text",
       "confidence": "low",
       "inferred_from": "conservative_fallback",
-      "sampled_rows": 5,
-      "nonempty_samples": 5,
+      "sampled_rows": 7,
+      "nonempty_samples": 7,
       "missing_samples": 0,
       "distinct_samples": 2,
       "valid_ratio": 1.0,
@@ -458,10 +554,10 @@
       "filter_kind": "text",
       "confidence": "high",
       "inferred_from": "header_and_values",
-      "sampled_rows": 5,
-      "nonempty_samples": 5,
+      "sampled_rows": 7,
+      "nonempty_samples": 7,
       "missing_samples": 0,
-      "distinct_samples": 2,
+      "distinct_samples": 3,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -471,10 +567,10 @@
       "filter_kind": "text",
       "confidence": "low",
       "inferred_from": "conservative_fallback",
-      "sampled_rows": 5,
-      "nonempty_samples": 5,
+      "sampled_rows": 7,
+      "nonempty_samples": 7,
       "missing_samples": 0,
-      "distinct_samples": 4,
+      "distinct_samples": 5,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -484,10 +580,10 @@
       "filter_kind": "text",
       "confidence": "low",
       "inferred_from": "conservative_fallback",
-      "sampled_rows": 5,
-      "nonempty_samples": 5,
+      "sampled_rows": 7,
+      "nonempty_samples": 7,
       "missing_samples": 0,
-      "distinct_samples": 4,
+      "distinct_samples": 5,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -497,10 +593,10 @@
       "filter_kind": "numeric_range",
       "confidence": "high",
       "inferred_from": "header_and_values",
-      "sampled_rows": 5,
-      "nonempty_samples": 5,
+      "sampled_rows": 7,
+      "nonempty_samples": 7,
       "missing_samples": 0,
-      "distinct_samples": 5,
+      "distinct_samples": 7,
       "valid_ratio": 1.0,
       "aggregation": "none",
       "period": {
