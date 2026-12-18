@@ -1,0 +1,46 @@
+"""Regression: reading a daily report before ingestion must not hide it."""
+import tempfile
+import unittest
+from datetime import datetime
+from email.utils import format_datetime
+from unittest.mock import Mock, patch
+
+import config
+from main import recover_recent_seen
+
+
+class RecentSeenTests(unittest.TestCase):
+    def test_recover_once_without_store(self):
+        now = datetime.now(config.TIMEZONE)
+        raw = (f"From: naoresponda@serpro.gov.br\r\nSubject: Provisionamentos\r\n"
+               f"Date: {format_datetime(now)}\r\n\r\n<html><body>Teste</body></html>").encode()
+        mail = Mock()
+        mail.select.return_value = ("OK", [])
+        mail.response.return_value = ("UIDVALIDITY", [b"123"])
+
+        def uid(command, key, query):
+            if command == "search":
+                self.assertIn("SEEN SINCE", query)
+                return "OK", [b"8 9"]
+            self.assertEqual(command, "fetch")
+            self.assertIn("BODY.PEEK", query)
+            header = b"1 (UID " + key + b" BODY[] {" + str(len(raw)).encode() + b"}"
+            return "OK", [(header, raw), b")"]
+
+        mail.uid.side_effect = uid
+        with tempfile.TemporaryDirectory() as root, \
+                patch("imap_client.connect_imap", return_value=mail), \
+                patch("config.BACKUP_FOLDER", root), \
+                patch("email_processor.BACKUP_FOLDER", root), \
+                patch("email_processor.record_source_uid"):
+            for expected in (1, 0):
+                result = dict(emails=[], emails_found=0, processed_uids=[])
+                recover_recent_seen(result)
+                self.assertEqual(result["emails_found"], expected)
+                self.assertEqual(result["processed_uids"], [])
+                if expected:
+                    self.assertEqual(result["emails"][0]["status"], "processed")
+                    self.assertEqual(result["emails"][0]["uid"], "9")
+            mail.select.assert_called_with("inbox", readonly=True)
+            with self.assertRaises(RuntimeError):
+                recover_recent_seen(dict(mailbox_uidvalidity=124, emails=[]))
