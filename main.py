@@ -13,6 +13,77 @@ from run_logger import add_run_error, finish_run, start_run, write_run_log_safel
 from validate_data import validate_repository
 
 
+
+def recover_recent_seen(result):
+    """Backfill missing daily files only. Never enqueue seen UIDs for STORE."""
+    from datetime import datetime, timedelta
+    from email import policy, message_from_bytes
+    from email.utils import parsedate_to_datetime, parseaddr
+    from pathlib import Path
+    from config import BACKUP_FOLDER, TIMEZONE
+    from email_processor import normalize_title, process_message
+    from imap_client import connect_imap, mailbox_uidvalidity, extract_verified_body
+
+    today = datetime.now(TIMEZONE).date()
+    start = today - timedelta(days=3)
+    months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+    since = f"{start.day:02}-{months[start.month-1]}-{start.year}"
+    sender = "naoresponda@serpro.gov.br"
+
+    def target(msg):
+        if parseaddr(str(msg.get("From", "")))[1].lower() != sender:
+            return None
+        slug = normalize_title(msg.get("Subject", ""))
+        if slug not in REPORT_DEFINITIONS or not msg.get("Date"):
+            return None
+        day = parsedate_to_datetime(msg["Date"]).date()
+        if start <= day <= today:
+            return Path(BACKUP_FOLDER) / slug / f"{slug}_{day:%d-%m-%Y}.html"
+        return None
+
+    mail = connect_imap()
+    try:
+        if mail.select("inbox", readonly=True)[0] != "OK":
+            raise RuntimeError("INBOX indisponivel")
+        identity = mailbox_uidvalidity(mail)
+        if result.get("mailbox_uidvalidity") not in (None, identity):
+            raise RuntimeError("UIDVALIDITY mudou")
+        status, rows = mail.uid("search", None, f'(SEEN SINCE {since} FROM "{sender}")')
+        if status != "OK" or not rows or not isinstance(rows[0], bytes):
+            raise RuntimeError("Busca de lidos indisponivel")
+        failures = 0
+        handled = {str(item.get("uid")) for item in result["emails"]}
+        # Prefer the latest delivery when multiple copies exist for the day.
+        for uid in sorted(set(rows[0].split()), key=int, reverse=True):
+            if uid.decode("ascii") in handled:
+                continue
+            try:
+                status, parts = mail.uid("fetch", uid, "(UID BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])")
+                headers = [part[1] for part in parts or [] if isinstance(part, tuple)]
+                if status != "OK" or len(headers) != 1:
+                    raise RuntimeError("Cabecalho indisponivel")
+                path = target(message_from_bytes(headers[0], policy=policy.default))
+                if path is None or path.exists():
+                    continue
+                status, parts = mail.uid("fetch", uid, "(UID BODY.PEEK[])")
+                raw = extract_verified_body(parts, uid) if status == "OK" else None
+                if not raw:
+                    raise RuntimeError("Corpo sem UID confirmado")
+                msg = message_from_bytes(raw, policy=policy.default)
+                if target(msg) != path:
+                    raise RuntimeError("Cabecalho divergente")
+                detail = process_message(msg, uid.decode("ascii"), return_detail=True)
+                result["emails"].append(detail)
+                result["emails_found"] += 1
+            except Exception as exc:
+                failures += 1
+                print("Falha individual na recuperacao: " + type(exc).__name__)
+        if failures:
+            raise RuntimeError("Recuperacao parcial")
+    finally:
+        mail.logout()
+
+
 if __name__ == "__main__":
     run_state = start_run()
     email_result = {"emails_found": 0, "emails": [], "processed_uids": []}
@@ -21,6 +92,13 @@ if __name__ == "__main__":
     try:
         # 1. Processa novos e-mails e gera arquivos nas pastas
         email_result = process_emails(commit=False, return_details=True)
+        recovery_failed = False
+        try:
+            recover_recent_seen(email_result)
+        except Exception as exc:
+            # Preserve ordinary publication, but make a degraded run visible.
+            recovery_failed = True
+            print("::warning::Falha na recuperacao de lidos: " + type(exc).__name__)
         processed_uids = email_result["processed_uids"]
         print(json.dumps(build_ingestion_observation(email_result["emails"], REPORT_DEFINITIONS), ensure_ascii=False))
         stage = "generation"
@@ -77,7 +155,7 @@ if __name__ == "__main__":
         }, ensure_ascii=False))
         # Published data remains valid even if acknowledgement fails. A STORE
         # followed by a failed verification may already have marked a message read.
-        if failed_messages or acknowledgement["failed"]:
+        if recovery_failed or failed_messages or acknowledgement["failed"]:
             sys.exit(1)
 
     except RemoteMainAdvanced:
