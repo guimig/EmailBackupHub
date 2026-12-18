@@ -20,7 +20,7 @@ def recover_recent_seen(result):
     from email import policy, message_from_bytes
     from email.utils import parsedate_to_datetime, parseaddr
     from pathlib import Path
-    from config import BACKUP_FOLDER, TIMEZONE
+    from config import BACKUP_FOLDER, TIMEZONE, EMAIL_SENDER
     from email_processor import normalize_title, process_message
     from imap_client import connect_imap, mailbox_uidvalidity, extract_verified_body
 
@@ -30,15 +30,21 @@ def recover_recent_seen(result):
     since = f"{start.day:02}-{months[start.month-1]}-{start.year}"
     sender = "naoresponda@serpro.gov.br"
 
+    counts = dict(matched=0, handled=0, sender_mismatch=0, unknown_report=0,
+                  outside_window=0, existing=0, missing=0, failures=0)
+
     def target(msg):
         if parseaddr(str(msg.get("From", "")))[1].lower() != sender:
+            counts["sender_mismatch"] += 1
             return None
         slug = normalize_title(msg.get("Subject", ""))
         if slug not in REPORT_DEFINITIONS or not msg.get("Date"):
+            counts["unknown_report"] += 1
             return None
         day = parsedate_to_datetime(msg["Date"]).date()
         if start <= day <= today:
             return Path(BACKUP_FOLDER) / slug / f"{slug}_{day:%d-%m-%Y}.html"
+        counts["outside_window"] += 1
         return None
 
     mail = connect_imap()
@@ -48,14 +54,18 @@ def recover_recent_seen(result):
         identity = mailbox_uidvalidity(mail)
         if result.get("mailbox_uidvalidity") not in (None, identity):
             raise RuntimeError("UIDVALIDITY mudou")
-        status, rows = mail.uid("search", None, f'(SEEN SINCE {since} FROM "{sender}")')
+        # Same domain as the ordinary query. Verify the full address on both
+        # header and body. Ignore flag changes between the two IMAP sessions.
+        status, rows = mail.uid("search", None, f'(SINCE {since} FROM "{EMAIL_SENDER}")')
         if status != "OK" or not rows or not isinstance(rows[0], bytes):
             raise RuntimeError("Busca de lidos indisponivel")
+        counts["matched"] = len(set(rows[0].split()))
         failures = 0
         handled = {str(item.get("uid")) for item in result["emails"]}
         # Prefer the latest delivery when multiple copies exist for the day.
         for uid in sorted(set(rows[0].split()), key=int, reverse=True):
             if uid.decode("ascii") in handled:
+                counts["handled"] += 1
                 continue
             try:
                 status, parts = mail.uid("fetch", uid, "(UID BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])")
@@ -63,8 +73,12 @@ def recover_recent_seen(result):
                 if status != "OK" or len(headers) != 1:
                     raise RuntimeError("Cabecalho indisponivel")
                 path = target(message_from_bytes(headers[0], policy=policy.default))
-                if path is None or path.exists():
+                if path is None:
                     continue
+                if path.exists():
+                    counts["existing"] += 1
+                    continue
+                counts["missing"] += 1
                 status, parts = mail.uid("fetch", uid, "(UID BODY.PEEK[])")
                 raw = extract_verified_body(parts, uid) if status == "OK" else None
                 if not raw:
@@ -78,6 +92,8 @@ def recover_recent_seen(result):
             except Exception as exc:
                 failures += 1
                 print("Falha individual na recuperacao: " + type(exc).__name__)
+        counts["failures"] = failures
+        print(json.dumps({"scope": "recent_report_scan", "since": since, **counts}))
         if failures:
             raise RuntimeError("Recuperacao parcial")
     finally:

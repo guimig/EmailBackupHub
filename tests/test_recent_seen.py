@@ -20,7 +20,9 @@ class RecentSeenTests(unittest.TestCase):
 
         def uid(command, key, query):
             if command == "search":
-                self.assertIn("SEEN SINCE", query)
+                self.assertNotIn("SEEN", query)
+                self.assertIn('FROM "serpro.gov.br"', query)
+                self.assertIn("SINCE", query)
                 return "OK", [b"8 9"]
             self.assertEqual(command, "fetch")
             self.assertIn("BODY.PEEK", query)
