@@ -3,9 +3,9 @@
   "parser_version": "2026-11-23.1",
   "slug": "credito-disponivel-mes-lancamento",
   "title": "Crédito Disponível por Mês de Lançamento",
-  "date": "18/12/2026",
-  "date_iso": "2026-12-18",
-  "html_path": "emails/credito-disponivel-mes-lancamento/credito-disponivel-mes-lancamento_18-12-2026.html",
+  "date": "19/12/2026",
+  "date_iso": "2026-12-19",
+  "html_path": "emails/credito-disponivel-mes-lancamento/credito-disponivel-mes-lancamento_19-12-2026.html",
   "category": "Crédito Disponível por Mês de Lançamento",
   "columns": [
     "Grupo Despesa",
@@ -21,45 +21,6 @@
     "Saldo - R$ (Conta Contábil) / DEZ/2026"
   ],
   "rows": [
-    {
-      "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
-      "Natureza Despesa": "339000",
-      "Natureza Despesa (2)": "APLICACOES DIRETAS",
-      "Unidade Orçamentária": "26422",
-      "Unidade Orçamentária (2)": "INST.FED.DE EDUC.,CIENC.E TEC.CATARINENSE",
-      "Fonte Recursos Detalhada": "1000000000",
-      "Fonte Recursos Detalhada (2)": "RECURSOS LIVRES DA UNIAO",
-      "PTRES": "231502",
-      "Métrica / PI": "-8",
-      "Métrica / PI (2)": "SEM INFORMACAO",
-      "Saldo - R$ (Conta Contábil) / DEZ/2026": "79.116,88"
-    },
-    {
-      "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
-      "Natureza Despesa": "339000",
-      "Natureza Despesa (2)": "APLICACOES DIRETAS",
-      "Unidade Orçamentária": "26422",
-      "Unidade Orçamentária (2)": "INST.FED.DE EDUC.,CIENC.E TEC.CATARINENSE",
-      "Fonte Recursos Detalhada": "1000000000",
-      "Fonte Recursos Detalhada (2)": "RECURSOS LIVRES DA UNIAO",
-      "PTRES": "260220",
-      "Métrica / PI": "-8",
-      "Métrica / PI (2)": "SEM INFORMACAO",
-      "Saldo - R$ (Conta Contábil) / DEZ/2026": "21.037,64"
-    },
-    {
-      "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
-      "Natureza Despesa": "339030",
-      "Natureza Despesa (2)": "MATERIAL DE CONSUMO",
-      "Unidade Orçamentária": "26422",
-      "Unidade Orçamentária (2)": "INST.FED.DE EDUC.,CIENC.E TEC.CATARINENSE",
-      "Fonte Recursos Detalhada": "1000000000",
-      "Fonte Recursos Detalhada (2)": "RECURSOS LIVRES DA UNIAO",
-      "PTRES": "231502",
-      "Métrica / PI": "L20RLP0100N",
-      "Métrica / PI (2)": "FUNCIONAMENTO - CUSTEIO GERAL",
-      "Saldo - R$ (Conta Contábil) / DEZ/2026": "998,62"
-    },
     {
       "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
       "Natureza Despesa": "339032",
@@ -101,8 +62,8 @@
     },
     {
       "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
-      "Natureza Despesa": "339039",
-      "Natureza Despesa (2)": "OUTROS SERVICOS DE TERCEIROS - PESSOA JURIDICA",
+      "Natureza Despesa": "339037",
+      "Natureza Despesa (2)": "LOCACAO DE MAO-DE-OBRA",
       "Unidade Orçamentária": "26422",
       "Unidade Orçamentária (2)": "INST.FED.DE EDUC.,CIENC.E TEC.CATARINENSE",
       "Fonte Recursos Detalhada": "1000000000",
@@ -110,54 +71,10 @@
       "PTRES": "231502",
       "Métrica / PI": "L20RLP0100N",
       "Métrica / PI (2)": "FUNCIONAMENTO - CUSTEIO GERAL",
-      "Saldo - R$ (Conta Contábil) / DEZ/2026": "999,00"
+      "Saldo - R$ (Conta Contábil) / DEZ/2026": "0,57"
     }
   ],
   "totals": [
-    {
-      "label": "OUTRAS DESPESAS CORRENTES",
-      "values": {
-        "Natureza Despesa": 339000.0,
-        "Unidade Orçamentária": 26422.0,
-        "Fonte Recursos Detalhada": 1000000000.0,
-        "Saldo - R$ (Conta Contábil) / DEZ/2026": 100154.52
-      },
-      "raw": {
-        "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
-        "Natureza Despesa": "339000",
-        "Natureza Despesa (2)": "APLICACOES DIRETAS",
-        "Unidade Orçamentária": "26422",
-        "Unidade Orçamentária (2)": "INST.FED.DE EDUC.,CIENC.E TEC.CATARINENSE",
-        "Fonte Recursos Detalhada": "1000000000",
-        "Fonte Recursos Detalhada (2)": "RECURSOS LIVRES DA UNIAO",
-        "PTRES": "Total",
-        "Métrica / PI": "",
-        "Métrica / PI (2)": "",
-        "Saldo - R$ (Conta Contábil) / DEZ/2026": "100.154,52"
-      }
-    },
-    {
-      "label": "OUTRAS DESPESAS CORRENTES",
-      "values": {
-        "Natureza Despesa": 339030.0,
-        "Unidade Orçamentária": 26422.0,
-        "Fonte Recursos Detalhada": 1000000000.0,
-        "Saldo - R$ (Conta Contábil) / DEZ/2026": 998.62
-      },
-      "raw": {
-        "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
-        "Natureza Despesa": "339030",
-        "Natureza Despesa (2)": "MATERIAL DE CONSUMO",
-        "Unidade Orçamentária": "26422",
-        "Unidade Orçamentária (2)": "INST.FED.DE EDUC.,CIENC.E TEC.CATARINENSE",
-        "Fonte Recursos Detalhada": "1000000000",
-        "Fonte Recursos Detalhada (2)": "RECURSOS LIVRES DA UNIAO",
-        "PTRES": "Total",
-        "Métrica / PI": "",
-        "Métrica / PI (2)": "",
-        "Saldo - R$ (Conta Contábil) / DEZ/2026": "998,62"
-      }
-    },
     {
       "label": "OUTRAS DESPESAS CORRENTES",
       "values": {
@@ -183,15 +100,15 @@
     {
       "label": "OUTRAS DESPESAS CORRENTES",
       "values": {
-        "Natureza Despesa": 339039.0,
+        "Natureza Despesa": 339037.0,
         "Unidade Orçamentária": 26422.0,
         "Fonte Recursos Detalhada": 1000000000.0,
-        "Saldo - R$ (Conta Contábil) / DEZ/2026": 999.0
+        "Saldo - R$ (Conta Contábil) / DEZ/2026": 0.57
       },
       "raw": {
         "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
-        "Natureza Despesa": "339039",
-        "Natureza Despesa (2)": "OUTROS SERVICOS DE TERCEIROS - PESSOA JURIDICA",
+        "Natureza Despesa": "339037",
+        "Natureza Despesa (2)": "LOCACAO DE MAO-DE-OBRA",
         "Unidade Orçamentária": "26422",
         "Unidade Orçamentária (2)": "INST.FED.DE EDUC.,CIENC.E TEC.CATARINENSE",
         "Fonte Recursos Detalhada": "1000000000",
@@ -199,13 +116,13 @@
         "PTRES": "Total",
         "Métrica / PI": "",
         "Métrica / PI (2)": "",
-        "Saldo - R$ (Conta Contábil) / DEZ/2026": "999,00"
+        "Saldo - R$ (Conta Contábil) / DEZ/2026": "0,57"
       }
     },
     {
       "label": "Total",
       "values": {
-        "Saldo - R$ (Conta Contábil) / DEZ/2026": 147056.08
+        "Saldo - R$ (Conta Contábil) / DEZ/2026": 44904.51
       },
       "raw": {
         "Grupo Despesa": "Total",
@@ -218,91 +135,11 @@
         "PTRES": "",
         "Métrica / PI": "",
         "Métrica / PI (2)": "",
-        "Saldo - R$ (Conta Contábil) / DEZ/2026": "147.056,08"
+        "Saldo - R$ (Conta Contábil) / DEZ/2026": "44.904,51"
       }
     }
   ],
   "row_types": [
-    {
-      "type": "data",
-      "raw": {
-        "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
-        "Natureza Despesa": "339000",
-        "Natureza Despesa (2)": "APLICACOES DIRETAS",
-        "Unidade Orçamentária": "26422",
-        "Unidade Orçamentária (2)": "INST.FED.DE EDUC.,CIENC.E TEC.CATARINENSE",
-        "Fonte Recursos Detalhada": "1000000000",
-        "Fonte Recursos Detalhada (2)": "RECURSOS LIVRES DA UNIAO",
-        "PTRES": "231502",
-        "Métrica / PI": "-8",
-        "Métrica / PI (2)": "SEM INFORMACAO",
-        "Saldo - R$ (Conta Contábil) / DEZ/2026": "79.116,88"
-      }
-    },
-    {
-      "type": "data",
-      "raw": {
-        "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
-        "Natureza Despesa": "339000",
-        "Natureza Despesa (2)": "APLICACOES DIRETAS",
-        "Unidade Orçamentária": "26422",
-        "Unidade Orçamentária (2)": "INST.FED.DE EDUC.,CIENC.E TEC.CATARINENSE",
-        "Fonte Recursos Detalhada": "1000000000",
-        "Fonte Recursos Detalhada (2)": "RECURSOS LIVRES DA UNIAO",
-        "PTRES": "260220",
-        "Métrica / PI": "-8",
-        "Métrica / PI (2)": "SEM INFORMACAO",
-        "Saldo - R$ (Conta Contábil) / DEZ/2026": "21.037,64"
-      }
-    },
-    {
-      "type": "total",
-      "raw": {
-        "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
-        "Natureza Despesa": "339000",
-        "Natureza Despesa (2)": "APLICACOES DIRETAS",
-        "Unidade Orçamentária": "26422",
-        "Unidade Orçamentária (2)": "INST.FED.DE EDUC.,CIENC.E TEC.CATARINENSE",
-        "Fonte Recursos Detalhada": "1000000000",
-        "Fonte Recursos Detalhada (2)": "RECURSOS LIVRES DA UNIAO",
-        "PTRES": "Total",
-        "Métrica / PI": "",
-        "Métrica / PI (2)": "",
-        "Saldo - R$ (Conta Contábil) / DEZ/2026": "100.154,52"
-      }
-    },
-    {
-      "type": "data",
-      "raw": {
-        "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
-        "Natureza Despesa": "339030",
-        "Natureza Despesa (2)": "MATERIAL DE CONSUMO",
-        "Unidade Orçamentária": "26422",
-        "Unidade Orçamentária (2)": "INST.FED.DE EDUC.,CIENC.E TEC.CATARINENSE",
-        "Fonte Recursos Detalhada": "1000000000",
-        "Fonte Recursos Detalhada (2)": "RECURSOS LIVRES DA UNIAO",
-        "PTRES": "231502",
-        "Métrica / PI": "L20RLP0100N",
-        "Métrica / PI (2)": "FUNCIONAMENTO - CUSTEIO GERAL",
-        "Saldo - R$ (Conta Contábil) / DEZ/2026": "998,62"
-      }
-    },
-    {
-      "type": "total",
-      "raw": {
-        "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
-        "Natureza Despesa": "339030",
-        "Natureza Despesa (2)": "MATERIAL DE CONSUMO",
-        "Unidade Orçamentária": "26422",
-        "Unidade Orçamentária (2)": "INST.FED.DE EDUC.,CIENC.E TEC.CATARINENSE",
-        "Fonte Recursos Detalhada": "1000000000",
-        "Fonte Recursos Detalhada (2)": "RECURSOS LIVRES DA UNIAO",
-        "PTRES": "Total",
-        "Métrica / PI": "",
-        "Métrica / PI (2)": "",
-        "Saldo - R$ (Conta Contábil) / DEZ/2026": "998,62"
-      }
-    },
     {
       "type": "data",
       "raw": {
@@ -371,8 +208,8 @@
       "type": "data",
       "raw": {
         "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
-        "Natureza Despesa": "339039",
-        "Natureza Despesa (2)": "OUTROS SERVICOS DE TERCEIROS - PESSOA JURIDICA",
+        "Natureza Despesa": "339037",
+        "Natureza Despesa (2)": "LOCACAO DE MAO-DE-OBRA",
         "Unidade Orçamentária": "26422",
         "Unidade Orçamentária (2)": "INST.FED.DE EDUC.,CIENC.E TEC.CATARINENSE",
         "Fonte Recursos Detalhada": "1000000000",
@@ -380,15 +217,15 @@
         "PTRES": "231502",
         "Métrica / PI": "L20RLP0100N",
         "Métrica / PI (2)": "FUNCIONAMENTO - CUSTEIO GERAL",
-        "Saldo - R$ (Conta Contábil) / DEZ/2026": "999,00"
+        "Saldo - R$ (Conta Contábil) / DEZ/2026": "0,57"
       }
     },
     {
       "type": "total",
       "raw": {
         "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
-        "Natureza Despesa": "339039",
-        "Natureza Despesa (2)": "OUTROS SERVICOS DE TERCEIROS - PESSOA JURIDICA",
+        "Natureza Despesa": "339037",
+        "Natureza Despesa (2)": "LOCACAO DE MAO-DE-OBRA",
         "Unidade Orçamentária": "26422",
         "Unidade Orçamentária (2)": "INST.FED.DE EDUC.,CIENC.E TEC.CATARINENSE",
         "Fonte Recursos Detalhada": "1000000000",
@@ -396,7 +233,7 @@
         "PTRES": "Total",
         "Métrica / PI": "",
         "Métrica / PI (2)": "",
-        "Saldo - R$ (Conta Contábil) / DEZ/2026": "999,00"
+        "Saldo - R$ (Conta Contábil) / DEZ/2026": "0,57"
       }
     },
     {
@@ -412,18 +249,18 @@
         "PTRES": "",
         "Métrica / PI": "",
         "Métrica / PI (2)": "",
-        "Saldo - R$ (Conta Contábil) / DEZ/2026": "147.056,08"
+        "Saldo - R$ (Conta Contábil) / DEZ/2026": "44.904,51"
       }
     }
   ],
   "metadata": {
-    "ultima_atualizacao": "2026-12-18T15:57:27.739336-03:00",
-    "idade_dias": 1,
+    "ultima_atualizacao": "2026-12-19T11:12:19.619593-03:00",
+    "idade_dias": 0,
     "periodicidade": "diaria",
     "exercicio": 2026,
     "fonte_email_uid": null,
-    "hash_conteudo": "e3036095a61498a38f4d47008919fc14ccea2b0a2ce9569d6b2a967ce053b7ba",
-    "row_count": 7,
+    "hash_conteudo": "791e7254e39cf8f9c741a86736d86498587f18b21fd742432fd0096873dda1e4",
+    "row_count": 4,
     "column_count": 11,
     "status": "atualizado",
     "limite_dias": 1,
@@ -446,7 +283,7 @@
     ]
   },
   "metrics": {
-    "credito_disponivel": 147056.08
+    "credito_disponivel": 44904.51
   },
   "metrics_meta": {
     "credito_disponivel": {
@@ -463,8 +300,8 @@
       "filter_kind": "text",
       "confidence": "low",
       "inferred_from": "conservative_fallback",
-      "sampled_rows": 7,
-      "nonempty_samples": 7,
+      "sampled_rows": 4,
+      "nonempty_samples": 4,
       "missing_samples": 0,
       "distinct_samples": 1,
       "valid_ratio": 1.0,
@@ -476,10 +313,10 @@
       "filter_kind": "text",
       "confidence": "high",
       "inferred_from": "header_and_values",
-      "sampled_rows": 7,
-      "nonempty_samples": 7,
+      "sampled_rows": 4,
+      "nonempty_samples": 4,
       "missing_samples": 0,
-      "distinct_samples": 4,
+      "distinct_samples": 2,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -489,10 +326,10 @@
       "filter_kind": "text",
       "confidence": "low",
       "inferred_from": "conservative_fallback",
-      "sampled_rows": 7,
-      "nonempty_samples": 7,
+      "sampled_rows": 4,
+      "nonempty_samples": 4,
       "missing_samples": 0,
-      "distinct_samples": 4,
+      "distinct_samples": 2,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -502,8 +339,8 @@
       "filter_kind": "text",
       "confidence": "high",
       "inferred_from": "header_and_values",
-      "sampled_rows": 7,
-      "nonempty_samples": 7,
+      "sampled_rows": 4,
+      "nonempty_samples": 4,
       "missing_samples": 0,
       "distinct_samples": 2,
       "valid_ratio": 1.0,
@@ -515,8 +352,8 @@
       "filter_kind": "text",
       "confidence": "low",
       "inferred_from": "conservative_fallback",
-      "sampled_rows": 7,
-      "nonempty_samples": 7,
+      "sampled_rows": 4,
+      "nonempty_samples": 4,
       "missing_samples": 0,
       "distinct_samples": 2,
       "valid_ratio": 1.0,
@@ -528,8 +365,8 @@
       "filter_kind": "text",
       "confidence": "high",
       "inferred_from": "header_and_values",
-      "sampled_rows": 7,
-      "nonempty_samples": 7,
+      "sampled_rows": 4,
+      "nonempty_samples": 4,
       "missing_samples": 0,
       "distinct_samples": 2,
       "valid_ratio": 1.0,
@@ -541,8 +378,8 @@
       "filter_kind": "text",
       "confidence": "low",
       "inferred_from": "conservative_fallback",
-      "sampled_rows": 7,
-      "nonempty_samples": 7,
+      "sampled_rows": 4,
+      "nonempty_samples": 4,
       "missing_samples": 0,
       "distinct_samples": 2,
       "valid_ratio": 1.0,
@@ -554,10 +391,10 @@
       "filter_kind": "text",
       "confidence": "high",
       "inferred_from": "header_and_values",
-      "sampled_rows": 7,
-      "nonempty_samples": 7,
+      "sampled_rows": 4,
+      "nonempty_samples": 4,
       "missing_samples": 0,
-      "distinct_samples": 3,
+      "distinct_samples": 2,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -567,10 +404,10 @@
       "filter_kind": "text",
       "confidence": "low",
       "inferred_from": "conservative_fallback",
-      "sampled_rows": 7,
-      "nonempty_samples": 7,
+      "sampled_rows": 4,
+      "nonempty_samples": 4,
       "missing_samples": 0,
-      "distinct_samples": 5,
+      "distinct_samples": 4,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -580,10 +417,10 @@
       "filter_kind": "text",
       "confidence": "low",
       "inferred_from": "conservative_fallback",
-      "sampled_rows": 7,
-      "nonempty_samples": 7,
+      "sampled_rows": 4,
+      "nonempty_samples": 4,
       "missing_samples": 0,
-      "distinct_samples": 5,
+      "distinct_samples": 4,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -593,10 +430,10 @@
       "filter_kind": "numeric_range",
       "confidence": "high",
       "inferred_from": "header_and_values",
-      "sampled_rows": 7,
-      "nonempty_samples": 7,
+      "sampled_rows": 4,
+      "nonempty_samples": 4,
       "missing_samples": 0,
-      "distinct_samples": 7,
+      "distinct_samples": 4,
       "valid_ratio": 1.0,
       "aggregation": "none",
       "period": {
