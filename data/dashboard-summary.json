@@ -1,7 +1,7 @@
 {
   "schema_version": "1.6",
   "summary_version": "1",
-  "generated_at": "2026-12-20T03:20:56.933908-03:00",
+  "generated_at": "2026-12-20T09:33:11.881423-03:00",
   "reports": {
     "2024-acompanhamento-das-liquidacoes-e-pagamentos-por-natureza-de-despesa": {
       "slug": "2024-acompanhamento-das-liquidacoes-e-pagamentos-por-natureza-de-despesa",
@@ -2236,8 +2236,8 @@
     "acompanhamento-das-liquidacoes-e-pagamentos-por-data": {
       "slug": "acompanhamento-das-liquidacoes-e-pagamentos-por-data",
       "title": "Liquidações e Pagamentos por Data",
-      "date": "19/12/2026",
-      "date_iso": "2026-12-19",
+      "date": "20/12/2026",
+      "date_iso": "2026-12-20",
       "quality": {
         "ok": true,
         "issues": [],
@@ -3413,6 +3413,20 @@
               "evidence_years": [],
               "report_date_year": 2026
             }
+          },
+          {
+            "date": "20/12/2026",
+            "date_iso": "2026-12-20",
+            "hash_conteudo": "b8d9ec2d41c6f9318dc0fcfac07702de01459f9e7ce21ce9485e0141a42516bd",
+            "metrics": {},
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": null,
+              "status": "unconfirmed",
+              "source": "report_date_only",
+              "evidence_years": [],
+              "report_date_year": 2026
+            }
           }
         ]
       }
@@ -4179,8 +4193,8 @@
     "credito-disponivel-mes-lancamento": {
       "slug": "credito-disponivel-mes-lancamento",
       "title": "Crédito Disponível por Mês de Lançamento",
-      "date": "19/12/2026",
-      "date_iso": "2026-12-19",
+      "date": "20/12/2026",
+      "date_iso": "2026-12-20",
       "quality": {
         "ok": true,
         "issues": [],
@@ -6243,6 +6257,31 @@
               ],
               "report_date_year": 2026
             }
+          },
+          {
+            "date": "20/12/2026",
+            "date_iso": "2026-12-20",
+            "hash_conteudo": "791e7254e39cf8f9c741a86736d86498587f18b21fd742432fd0096873dda1e4",
+            "metrics": {
+              "credito_disponivel": 44904.51
+            },
+            "metrics_meta": {
+              "credito_disponivel": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              }
+            },
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": 2026,
+              "status": "indicated",
+              "source": "column_periods",
+              "evidence_years": [
+                2026
+              ],
+              "report_date_year": 2026
+            }
           }
         ]
       }
@@ -7952,8 +7991,8 @@
     "despesas-empenhadas-liquidadas-e-pagas-mes-lancamento": {
       "slug": "despesas-empenhadas-liquidadas-e-pagas-mes-lancamento",
       "title": "Despesas Empenhadas, Liquidadas e Pagas por Mês",
-      "date": "19/12/2026",
-      "date_iso": "2026-12-19",
+      "date": "20/12/2026",
+      "date_iso": "2026-12-20",
       "quality": {
         "ok": true,
         "issues": [],
@@ -11170,6 +11209,41 @@
               "evidence_years": [],
               "report_date_year": 2026
             }
+          },
+          {
+            "date": "20/12/2026",
+            "date_iso": "2026-12-20",
+            "hash_conteudo": "4e0a063ff33a6ad5821110bd7cb8397eb0769bd7f4fee348d29638736b53ab36",
+            "metrics": {
+              "empenhado": 7809497.3,
+              "liquidado": 5340810.41,
+              "pago": 5053694.04
+            },
+            "metrics_meta": {
+              "empenhado": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              },
+              "liquidado": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              },
+              "pago": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              }
+            },
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": null,
+              "status": "unconfirmed",
+              "source": "report_date_only",
+              "evidence_years": [],
+              "report_date_year": 2026
+            }
           }
         ]
       }
@@ -11555,8 +11629,8 @@
     "evolucao-das-despesas-empenhadas": {
       "slug": "evolucao-das-despesas-empenhadas",
       "title": "Evolução das Despesas Empenhadas",
-      "date": "19/12/2026",
-      "date_iso": "2026-12-19",
+      "date": "20/12/2026",
+      "date_iso": "2026-12-20",
       "quality": {
         "ok": true,
         "issues": [],
@@ -15339,6 +15413,20 @@
               "evidence_years": [],
               "report_date_year": 2026
             }
+          },
+          {
+            "date": "20/12/2026",
+            "date_iso": "2026-12-20",
+            "hash_conteudo": "c3d6eb8a13d0db523aae23295ca4f9817287d97f52d87e564f1ec063e62bc69e",
+            "metrics": {},
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": null,
+              "status": "unconfirmed",
+              "source": "report_date_only",
+              "evidence_years": [],
+              "report_date_year": 2026
+            }
           }
         ]
       }
@@ -15536,8 +15624,8 @@
     "limite-de-saque-conta-contabil": {
       "slug": "limite-de-saque-conta-contabil",
       "title": "Limite de Saque por Conta Contábil",
-      "date": "19/12/2026",
-      "date_iso": "2026-12-19",
+      "date": "20/12/2026",
+      "date_iso": "2026-12-20",
       "quality": {
         "ok": true,
         "issues": [],
@@ -16699,6 +16787,20 @@
               "evidence_years": [],
               "report_date_year": 2026
             }
+          },
+          {
+            "date": "20/12/2026",
+            "date_iso": "2026-12-20",
+            "hash_conteudo": "a3e9474c642e57516a9439fd9a897905ee8f10bd6d4ac89ba116045404b52719",
+            "metrics": {},
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": null,
+              "status": "unconfirmed",
+              "source": "report_date_only",
+              "evidence_years": [],
+              "report_date_year": 2026
+            }
           }
         ]
       }
@@ -16706,8 +16808,8 @@
     "provisionamentos": {
       "slug": "provisionamentos",
       "title": "Provisionamentos",
-      "date": "19/12/2026",
-      "date_iso": "2026-12-19",
+      "date": "20/12/2026",
+      "date_iso": "2026-12-20",
       "quality": {
         "ok": true,
         "issues": [],
@@ -18884,6 +18986,29 @@
               "evidence_years": [],
               "report_date_year": 2026
             }
+          },
+          {
+            "date": "20/12/2026",
+            "date_iso": "2026-12-20",
+            "hash_conteudo": "bcff0fb5144974c2784c495f275f2fa5538772f8e9a5be407f6373e76ee50cfb",
+            "metrics": {
+              "provisionado": 7859476.37
+            },
+            "metrics_meta": {
+              "provisionado": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              }
+            },
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": null,
+              "status": "unconfirmed",
+              "source": "report_date_only",
+              "evidence_years": [],
+              "report_date_year": 2026
+            }
           }
         ]
       }
@@ -18891,8 +19016,8 @@
     "recolhimento-proprio-gru": {
       "slug": "recolhimento-proprio-gru",
       "title": "Recolhimento Próprio - GRU",
-      "date": "19/12/2026",
-      "date_iso": "2026-12-19",
+      "date": "20/12/2026",
+      "date_iso": "2026-12-20",
       "quality": {
         "ok": true,
         "issues": [],
@@ -22695,6 +22820,29 @@
               "evidence_years": [],
               "report_date_year": 2026
             }
+          },
+          {
+            "date": "20/12/2026",
+            "date_iso": "2026-12-20",
+            "hash_conteudo": "e2854bf3c8ea0d10eac0f527d806e0ceb8636693a8c3c1bfc65db9e622881920",
+            "metrics": {
+              "gru_arrecadada": 293740.07
+            },
+            "metrics_meta": {
+              "gru_arrecadada": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              }
+            },
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": null,
+              "status": "unconfirmed",
+              "source": "report_date_only",
+              "evidence_years": [],
+              "report_date_year": 2026
+            }
           }
         ]
       }
@@ -22702,8 +22850,8 @@
     "restos-a-pagar-rap": {
       "slug": "restos-a-pagar-rap",
       "title": "Restos a Pagar - RAP",
-      "date": "19/12/2026",
-      "date_iso": "2026-12-19",
+      "date": "20/12/2026",
+      "date_iso": "2026-12-20",
       "quality": {
         "ok": true,
         "issues": [],
@@ -28767,6 +28915,47 @@
               "evidence_years": [],
               "report_date_year": 2026
             }
+          },
+          {
+            "date": "20/12/2026",
+            "date_iso": "2026-12-20",
+            "hash_conteudo": "e5ba9e8916fda8c178993bcf72c9fb193cdf3d233fa377da2e44bd76246584a4",
+            "metrics": {
+              "rap_pago": 2309417.27,
+              "rap_a_pagar": 378513.75
+            },
+            "metrics_meta": {
+              "rap_pago": {
+                "status": "ok",
+                "source": "totals",
+                "line": "Total",
+                "column": "52 / RESTOS A PAGAR PAGOS (PROC E N PROC) / Saldo - R$ (Item Informação)",
+                "total_index": 71,
+                "score": 6,
+                "quality": "candidato",
+                "method": "rap_total_candidate",
+                "fallback": false
+              },
+              "rap_a_pagar": {
+                "status": "ok",
+                "source": "totals",
+                "line": "Total",
+                "column": "53 / RESTOS A PAGAR A PAGAR (PROC E N PROC) / Saldo - R$ (Item Informação)",
+                "total_index": 71,
+                "score": 6,
+                "quality": "candidato",
+                "method": "rap_total_candidate",
+                "fallback": false
+              }
+            },
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": null,
+              "status": "unconfirmed",
+              "source": "report_date_only",
+              "evidence_years": [],
+              "report_date_year": 2026
+            }
           }
         ]
       }
@@ -28774,8 +28963,8 @@
     "saldo-de-empenhos-a-liquidar-mes-a-mes": {
       "slug": "saldo-de-empenhos-a-liquidar-mes-a-mes",
       "title": "Saldo de Empenhos a Liquidar Mês a Mês",
-      "date": "19/12/2026",
-      "date_iso": "2026-12-19",
+      "date": "20/12/2026",
+      "date_iso": "2026-12-20",
       "quality": {
         "ok": true,
         "issues": [],
@@ -31554,6 +31743,22 @@
               ],
               "report_date_year": 2026
             }
+          },
+          {
+            "date": "20/12/2026",
+            "date_iso": "2026-12-20",
+            "hash_conteudo": "0ddd8e35de47327ba473c2491200c965d4b48521b74a8810bc8d69628652b373",
+            "metrics": {},
+            "exercicio": 2025,
+            "exercise_reference": {
+              "year": 2025,
+              "status": "indicated",
+              "source": "column_periods",
+              "evidence_years": [
+                2025
+              ],
+              "report_date_year": 2026
+            }
           }
         ]
       }
@@ -31561,8 +31766,8 @@
     "saldo-patrimonio-e-almoxarifado-conta-contabil": {
       "slug": "saldo-patrimonio-e-almoxarifado-conta-contabil",
       "title": "Saldo de Patrimônio e Almoxarifado por Conta Contábil",
-      "date": "19/12/2026",
-      "date_iso": "2026-12-19",
+      "date": "20/12/2026",
+      "date_iso": "2026-12-20",
       "quality": {
         "ok": true,
         "issues": [],
@@ -33114,6 +33319,22 @@
           {
             "date": "19/12/2026",
             "date_iso": "2026-12-19",
+            "hash_conteudo": "9ef07c1bd50e95984061f5f8c21b39654993d88a801b2104ba635a277c0fec77",
+            "metrics": {},
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": 2026,
+              "status": "indicated",
+              "source": "column_periods",
+              "evidence_years": [
+                2026
+              ],
+              "report_date_year": 2026
+            }
+          },
+          {
+            "date": "20/12/2026",
+            "date_iso": "2026-12-20",
             "hash_conteudo": "9ef07c1bd50e95984061f5f8c21b39654993d88a801b2104ba635a277c0fec77",
             "metrics": {},
             "exercicio": 2026,
@@ -35012,8 +35233,8 @@
     "saldos-de-contas-de-contratos": {
       "slug": "saldos-de-contas-de-contratos",
       "title": "Saldos de Contas de Contratos",
-      "date": "19/12/2026",
-      "date_iso": "2026-12-19",
+      "date": "20/12/2026",
+      "date_iso": "2026-12-20",
       "quality": {
         "ok": true,
         "issues": [],
@@ -36643,6 +36864,22 @@
               ],
               "report_date_year": 2026
             }
+          },
+          {
+            "date": "20/12/2026",
+            "date_iso": "2026-12-20",
+            "hash_conteudo": "576a6c6823cb6a64b54b65e407c615d4ed6a1ac9d668d67c9c9d246bab68a885",
+            "metrics": {},
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": 2026,
+              "status": "indicated",
+              "source": "column_periods",
+              "evidence_years": [
+                2026
+              ],
+              "report_date_year": 2026
+            }
           }
         ]
       }
@@ -36650,8 +36887,8 @@
     "saldos-de-empenhos-do-exercicio-conta-contabil": {
       "slug": "saldos-de-empenhos-do-exercicio-conta-contabil",
       "title": "Saldos de Empenhos do Exercício por Conta Contábil",
-      "date": "19/12/2026",
-      "date_iso": "2026-12-19",
+      "date": "20/12/2026",
+      "date_iso": "2026-12-20",
       "quality": {
         "ok": true,
         "issues": [],
@@ -39887,6 +40124,41 @@
           {
             "date": "19/12/2026",
             "date_iso": "2026-12-19",
+            "hash_conteudo": "2e5c88eff7f008b9decfb86bcc1e91d9291d98cb5afbb359a0b22df1e2ac9680",
+            "metrics": {
+              "saldo_a_liquidar": 2468686.89,
+              "liquidado_a_pagar": 287116.37,
+              "pago": 5053694.04
+            },
+            "metrics_meta": {
+              "saldo_a_liquidar": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              },
+              "liquidado_a_pagar": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              },
+              "pago": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              }
+            },
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": null,
+              "status": "unconfirmed",
+              "source": "report_date_only",
+              "evidence_years": [],
+              "report_date_year": 2026
+            }
+          },
+          {
+            "date": "20/12/2026",
+            "date_iso": "2026-12-20",
             "hash_conteudo": "2e5c88eff7f008b9decfb86bcc1e91d9291d98cb5afbb359a0b22df1e2ac9680",
             "metrics": {
               "saldo_a_liquidar": 2468686.89,
