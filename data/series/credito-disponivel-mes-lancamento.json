@@ -10722,6 +10722,96 @@
           "fallback": false
         }
       }
+    },
+    {
+      "date": "23/12/2026",
+      "date_iso": "2026-12-23",
+      "hash_conteudo": "94faf2eae63f120430ec02bf3e9310c40f5b99698325833982f9dc5d86df192d",
+      "totals": [
+        {
+          "label": "OUTRAS DESPESAS CORRENTES",
+          "values": {
+            "Natureza Despesa": 339032.0,
+            "Unidade Orçamentária": 26298.0,
+            "Fonte Recursos Detalhada": 1133000000.0,
+            "Saldo - R$ (Conta Contábil) / DEZ/2026": 44903.94
+          },
+          "raw": {
+            "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
+            "Natureza Despesa": "339032",
+            "Natureza Despesa (2)": "MATERIAL, BEM OU SERVICO P/ DISTRIB. GRATUITA",
+            "Unidade Orçamentária": "26298",
+            "Unidade Orçamentária (2)": "FUNDO NACIONAL DE DESENVOLVIMENTO DA EDUCACAO",
+            "Fonte Recursos Detalhada": "1133000000",
+            "Fonte Recursos Detalhada (2)": "EDUCACAO BASICA, VED.PGTO DESP.PESSOAL",
+            "PTRES": "Total",
+            "Métrica / PI": "",
+            "Métrica / PI (2)": "",
+            "Saldo - R$ (Conta Contábil) / DEZ/2026": "44.903,94"
+          }
+        },
+        {
+          "label": "OUTRAS DESPESAS CORRENTES",
+          "values": {
+            "Natureza Despesa": 339033.0,
+            "Unidade Orçamentária": 26422.0,
+            "Fonte Recursos Detalhada": 1000000000.0,
+            "Saldo - R$ (Conta Contábil) / DEZ/2026": 0.01
+          },
+          "raw": {
+            "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
+            "Natureza Despesa": "339033",
+            "Natureza Despesa (2)": "PASSAGENS E DESPESAS COM LOCOMOCAO",
+            "Unidade Orçamentária": "26422",
+            "Unidade Orçamentária (2)": "INST.FED.DE EDUC.,CIENC.E TEC.CATARINENSE",
+            "Fonte Recursos Detalhada": "1000000000",
+            "Fonte Recursos Detalhada (2)": "RECURSOS LIVRES DA UNIAO",
+            "PTRES": "Total",
+            "Métrica / PI": "",
+            "Métrica / PI (2)": "",
+            "Saldo - R$ (Conta Contábil) / DEZ/2026": "0,01"
+          }
+        },
+        {
+          "label": "Total",
+          "values": {
+            "Saldo - R$ (Conta Contábil) / DEZ/2026": 44903.95
+          },
+          "raw": {
+            "Grupo Despesa": "Total",
+            "Natureza Despesa": "",
+            "Natureza Despesa (2)": "",
+            "Unidade Orçamentária": "",
+            "Unidade Orçamentária (2)": "",
+            "Fonte Recursos Detalhada": "",
+            "Fonte Recursos Detalhada (2)": "",
+            "PTRES": "",
+            "Métrica / PI": "",
+            "Métrica / PI (2)": "",
+            "Saldo - R$ (Conta Contábil) / DEZ/2026": "44.903,95"
+          }
+        }
+      ],
+      "exercicio": 2026,
+      "exercise_reference": {
+        "year": 2026,
+        "status": "indicated",
+        "source": "column_periods",
+        "evidence_years": [
+          2026
+        ],
+        "report_date_year": 2026
+      },
+      "metrics": {
+        "credito_disponivel": 44903.95
+      },
+      "metrics_meta": {
+        "credito_disponivel": {
+          "status": "ok",
+          "source": "totals",
+          "fallback": false
+        }
+      }
     }
   ]
 }
