@@ -3,9 +3,9 @@
   "parser_version": "2026-11-23.1",
   "slug": "provisionamentos",
   "title": "Provisionamentos",
-  "date": "23/12/2026",
-  "date_iso": "2026-12-23",
-  "html_path": "emails/provisionamentos/provisionamentos_23-12-2026.html",
+  "date": "24/12/2026",
+  "date_iso": "2026-12-24",
+  "html_path": "emails/provisionamentos/provisionamentos_24-12-2026.html",
   "category": "Provisionamentos",
   "columns": [
     "Ação Governo",
@@ -515,6 +515,17 @@
       "Saldo - Moeda Origem (Item Informação)": "273.280,00"
     },
     {
+      "Ação Governo": "APOIO A ALIMENTACAO DO ESTUDANTE DA REDE FEDERAL DE EDUCACAO",
+      "Grupo Despesa": "3",
+      "Grupo Despesa (2)": "OUTRAS DESPESAS CORRENTES",
+      "PI": "-8",
+      "PI (2)": "SEM INFORMACAO",
+      "NC": "158125264222026NC000656",
+      "Doc - Observação": "PROVISAO CUSTEIO - ALIMENTACAO DO ESTUDANTE PARA ATENDER DESPESAS DISCRICIONARIAS DO PROGRAMA BARRIGA CHEIA CONFORME CONTRAPARTIDA PELA ALTERACAO ORCAMENTARIA DE ACORDO COM ACORDO COM A PROAD.",
+      "Transação - Mês": "DEZ/2026",
+      "Saldo - Moeda Origem (Item Informação)": "55.000,00"
+    },
+    {
       "Ação Governo": "ASSISTENCIA AOS ESTUDANTES DA REDE FEDERAL DE EDUCACAO PROFI",
       "Grupo Despesa": "3",
       "Grupo Despesa (2)": "OUTRAS DESPESAS CORRENTES",
@@ -896,7 +907,7 @@
     {
       "label": "APOIO A ALIMENTACAO DO ESTUDANTE DA REDE FEDERAL DE EDUCACAO",
       "values": {
-        "Saldo - Moeda Origem (Item Informação)": 409920.0
+        "Saldo - Moeda Origem (Item Informação)": 464920.0
       },
       "raw": {
         "Ação Governo": "APOIO A ALIMENTACAO DO ESTUDANTE DA REDE FEDERAL DE EDUCACAO",
@@ -907,7 +918,7 @@
         "NC": "",
         "Doc - Observação": "",
         "Transação - Mês": "",
-        "Saldo - Moeda Origem (Item Informação)": "409.920,00"
+        "Saldo - Moeda Origem (Item Informação)": "464.920,00"
       }
     },
     {
@@ -947,7 +958,7 @@
     {
       "label": "Total",
       "values": {
-        "Saldo - Moeda Origem (Item Informação)": 7859476.37
+        "Saldo - Moeda Origem (Item Informação)": 7914476.37
       },
       "raw": {
         "Ação Governo": "Total",
@@ -958,7 +969,7 @@
         "NC": "",
         "Doc - Observação": "",
         "Transação - Mês": "",
-        "Saldo - Moeda Origem (Item Informação)": "7.859.476,37"
+        "Saldo - Moeda Origem (Item Informação)": "7.914.476,37"
       }
     }
   ],
@@ -1678,6 +1689,20 @@
       }
     },
     {
+      "type": "data",
+      "raw": {
+        "Ação Governo": "APOIO A ALIMENTACAO DO ESTUDANTE DA REDE FEDERAL DE EDUCACAO",
+        "Grupo Despesa": "3",
+        "Grupo Despesa (2)": "OUTRAS DESPESAS CORRENTES",
+        "PI": "-8",
+        "PI (2)": "SEM INFORMACAO",
+        "NC": "158125264222026NC000656",
+        "Doc - Observação": "PROVISAO CUSTEIO - ALIMENTACAO DO ESTUDANTE PARA ATENDER DESPESAS DISCRICIONARIAS DO PROGRAMA BARRIGA CHEIA CONFORME CONTRAPARTIDA PELA ALTERACAO ORCAMENTARIA DE ACORDO COM ACORDO COM A PROAD.",
+        "Transação - Mês": "DEZ/2026",
+        "Saldo - Moeda Origem (Item Informação)": "55.000,00"
+      }
+    },
+    {
       "type": "total",
       "raw": {
         "Ação Governo": "APOIO A ALIMENTACAO DO ESTUDANTE DA REDE FEDERAL DE EDUCACAO",
@@ -1688,7 +1713,7 @@
         "NC": "",
         "Doc - Observação": "",
         "Transação - Mês": "",
-        "Saldo - Moeda Origem (Item Informação)": "409.920,00"
+        "Saldo - Moeda Origem (Item Informação)": "464.920,00"
       }
     },
     {
@@ -2080,18 +2105,18 @@
         "NC": "",
         "Doc - Observação": "",
         "Transação - Mês": "",
-        "Saldo - Moeda Origem (Item Informação)": "7.859.476,37"
+        "Saldo - Moeda Origem (Item Informação)": "7.914.476,37"
       }
     }
   ],
   "metadata": {
-    "ultima_atualizacao": "2026-12-23T07:00:59.552570-03:00",
+    "ultima_atualizacao": "2026-12-24T07:22:43.619247-03:00",
     "idade_dias": 0,
     "periodicidade": "diaria",
     "exercicio": 2026,
     "fonte_email_uid": null,
-    "hash_conteudo": "bcff0fb5144974c2784c495f275f2fa5538772f8e9a5be407f6373e76ee50cfb",
-    "row_count": 70,
+    "hash_conteudo": "4db4641769497d55f6f4d048feb95a7d8cbe843bfbce1fd02653ec23b328633a",
+    "row_count": 71,
     "column_count": 9,
     "status": "atualizado",
     "limite_dias": 1,
@@ -2112,7 +2137,7 @@
     ]
   },
   "metrics": {
-    "provisionado": 7859476.37
+    "provisionado": 7914476.37
   },
   "metrics_meta": {
     "provisionado": {
@@ -2129,8 +2154,8 @@
       "filter_kind": "multi_select",
       "confidence": "medium",
       "inferred_from": "values_cardinality",
-      "sampled_rows": 70,
-      "nonempty_samples": 70,
+      "sampled_rows": 71,
+      "nonempty_samples": 71,
       "missing_samples": 0,
       "distinct_samples": 9,
       "valid_ratio": 1.0,
@@ -2142,8 +2167,8 @@
       "filter_kind": "numeric_range",
       "confidence": "medium",
       "inferred_from": "values",
-      "sampled_rows": 70,
-      "nonempty_samples": 70,
+      "sampled_rows": 71,
+      "nonempty_samples": 71,
       "missing_samples": 0,
       "distinct_samples": 2,
       "valid_ratio": 1.0,
@@ -2155,8 +2180,8 @@
       "filter_kind": "multi_select",
       "confidence": "medium",
       "inferred_from": "values_cardinality",
-      "sampled_rows": 70,
-      "nonempty_samples": 70,
+      "sampled_rows": 71,
+      "nonempty_samples": 71,
       "missing_samples": 0,
       "distinct_samples": 2,
       "valid_ratio": 1.0,
@@ -2168,8 +2193,8 @@
       "filter_kind": "multi_select",
       "confidence": "medium",
       "inferred_from": "values_cardinality",
-      "sampled_rows": 70,
-      "nonempty_samples": 70,
+      "sampled_rows": 71,
+      "nonempty_samples": 71,
       "missing_samples": 0,
       "distinct_samples": 12,
       "valid_ratio": 1.0,
@@ -2181,8 +2206,8 @@
       "filter_kind": "multi_select",
       "confidence": "medium",
       "inferred_from": "values_cardinality",
-      "sampled_rows": 70,
-      "nonempty_samples": 70,
+      "sampled_rows": 71,
+      "nonempty_samples": 71,
       "missing_samples": 0,
       "distinct_samples": 12,
       "valid_ratio": 1.0,
@@ -2194,10 +2219,10 @@
       "filter_kind": "text",
       "confidence": "low",
       "inferred_from": "conservative_fallback",
-      "sampled_rows": 70,
-      "nonempty_samples": 70,
+      "sampled_rows": 71,
+      "nonempty_samples": 71,
       "missing_samples": 0,
-      "distinct_samples": 67,
+      "distinct_samples": 68,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -2207,10 +2232,10 @@
       "filter_kind": "text",
       "confidence": "low",
       "inferred_from": "conservative_fallback",
-      "sampled_rows": 70,
-      "nonempty_samples": 70,
+      "sampled_rows": 71,
+      "nonempty_samples": 71,
       "missing_samples": 0,
-      "distinct_samples": 66,
+      "distinct_samples": 67,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -2220,8 +2245,8 @@
       "filter_kind": "period",
       "confidence": "high",
       "inferred_from": "header_and_values",
-      "sampled_rows": 70,
-      "nonempty_samples": 70,
+      "sampled_rows": 71,
+      "nonempty_samples": 71,
       "missing_samples": 0,
       "distinct_samples": 12,
       "valid_ratio": 1.0,
@@ -2233,8 +2258,8 @@
       "filter_kind": "numeric_range",
       "confidence": "high",
       "inferred_from": "header_and_values",
-      "sampled_rows": 70,
-      "nonempty_samples": 70,
+      "sampled_rows": 71,
+      "nonempty_samples": 71,
       "missing_samples": 0,
       "distinct_samples": 63,
       "valid_ratio": 1.0,
