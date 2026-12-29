@@ -1,6 +1,6 @@
 {
   "schema_version": "1.6",
-  "generated_at": "2026-12-28T14:51:32.564056-03:00",
+  "generated_at": "2026-12-28T22:56:52.047888-03:00",
   "policy": {
     "dry_run": true,
     "apply_html_cleanup": false,
@@ -16,19 +16,19 @@
   "summary": {
     "dry_run": true,
     "total_files": 3984,
-    "retained_files": 1110,
-    "ignored_by_retention": 2874,
-    "removal_candidates": 2874,
+    "retained_files": 1094,
+    "ignored_by_retention": 2890,
+    "removal_candidates": 2890,
     "latest_files": 22,
     "monthly_close_files": 249,
-    "cache_lookups": 1110,
-    "processed_files": 12,
-    "cache_hits": 1098,
-    "cache_misses_new": 12,
+    "cache_lookups": 1094,
+    "processed_files": 0,
+    "cache_hits": 1094,
+    "cache_misses_new": 0,
     "cache_misses_changed": 0,
     "cache_misses_missing_snapshot": 0,
-    "snapshots_written": 1110,
-    "duration_seconds": 46.174
+    "snapshots_written": 1094,
+    "duration_seconds": 51.039
   },
   "reports": [
     {
@@ -58,7 +58,7 @@
         "cache_misses_missing_snapshot": 0,
         "processed_files": 0,
         "snapshots_written": 1,
-        "duration_seconds": 0.444
+        "duration_seconds": 0.583
       }
     },
     {
@@ -88,14 +88,14 @@
         "cache_misses_missing_snapshot": 0,
         "processed_files": 0,
         "snapshots_written": 1,
-        "duration_seconds": 0.752
+        "duration_seconds": 0.769
       }
     },
     {
       "slug": "acompanhamento-das-liquidacoes-e-pagamentos-por-data",
       "total_files": 110,
-      "retained_files": 67,
-      "ignored_by_retention": 43,
+      "retained_files": 66,
+      "ignored_by_retention": 44,
       "latest_files": 1,
       "monthly_close_files": 12,
       "retained": [
@@ -273,19 +273,11 @@
           ]
         },
         {
-          "path": "emails/acompanhamento-das-liquidacoes-e-pagamentos-por-data/acompanhamento-das-liquidacoes-e-pagamentos-por-data_28-10-2026.html",
-          "date_iso": "2026-10-28",
-          "closing_date_iso": "2026-10-27",
-          "reasons": [
-            "weekly"
-          ]
-        },
-        {
           "path": "emails/acompanhamento-das-liquidacoes-e-pagamentos-por-data/acompanhamento-das-liquidacoes-e-pagamentos-por-data_29-10-2026.html",
           "date_iso": "2026-10-29",
           "closing_date_iso": "2026-10-28",
           "reasons": [
-            "recent_daily"
+            "weekly"
           ]
         },
         {
@@ -861,24 +853,29 @@
           "path": "emails/acompanhamento-das-liquidacoes-e-pagamentos-por-data/acompanhamento-das-liquidacoes-e-pagamentos-por-data_27-10-2026.html",
           "date_iso": "2026-10-27",
           "closing_date_iso": "2026-10-26"
+        },
+        {
+          "path": "emails/acompanhamento-das-liquidacoes-e-pagamentos-por-data/acompanhamento-das-liquidacoes-e-pagamentos-por-data_28-10-2026.html",
+          "date_iso": "2026-10-28",
+          "closing_date_iso": "2026-10-27"
         }
       ],
       "processing": {
-        "cache_lookups": 67,
+        "cache_lookups": 66,
         "cache_hits": 66,
-        "cache_misses_new": 1,
+        "cache_misses_new": 0,
         "cache_misses_changed": 0,
         "cache_misses_missing_snapshot": 0,
-        "processed_files": 1,
-        "snapshots_written": 67,
-        "duration_seconds": 16.005
+        "processed_files": 0,
+        "snapshots_written": 66,
+        "duration_seconds": 15.11
       }
     },
     {
       "slug": "acompanhamento-das-liquidacoes-e-pagamentos-por-natureza-de-despesa",
       "total_files": 67,
-      "retained_files": 25,
-      "ignored_by_retention": 42,
+      "retained_files": 24,
+      "ignored_by_retention": 43,
       "latest_files": 1,
       "monthly_close_files": 10,
       "retained": [
@@ -1056,19 +1053,11 @@
           ]
         },
         {
-          "path": "emails/acompanhamento-das-liquidacoes-e-pagamentos-por-natureza-de-despesa/acompanhamento-das-liquidacoes-e-pagamentos-por-natureza-de-despesa_28-10-2026.html",
-          "date_iso": "2026-10-28",
-          "closing_date_iso": "2026-10-27",
-          "reasons": [
-            "weekly"
-          ]
-        },
-        {
           "path": "emails/acompanhamento-das-liquidacoes-e-pagamentos-por-natureza-de-despesa/acompanhamento-das-liquidacoes-e-pagamentos-por-natureza-de-despesa_29-10-2026.html",
           "date_iso": "2026-10-29",
           "closing_date_iso": "2026-10-28",
           "reasons": [
-            "recent_daily"
+            "weekly"
           ]
         },
         {
@@ -1299,24 +1288,29 @@
           "path": "emails/acompanhamento-das-liquidacoes-e-pagamentos-por-natureza-de-despesa/acompanhamento-das-liquidacoes-e-pagamentos-por-natureza-de-despesa_27-10-2026.html",
           "date_iso": "2026-10-27",
           "closing_date_iso": "2026-10-26"
+        },
+        {
+          "path": "emails/acompanhamento-das-liquidacoes-e-pagamentos-por-natureza-de-despesa/acompanhamento-das-liquidacoes-e-pagamentos-por-natureza-de-despesa_28-10-2026.html",
+          "date_iso": "2026-10-28",
+          "closing_date_iso": "2026-10-27"
         }
       ],
       "processing": {
-        "cache_lookups": 25,
-        "cache_hits": 25,
+        "cache_lookups": 24,
+        "cache_hits": 24,
         "cache_misses_new": 0,
         "cache_misses_changed": 0,
         "cache_misses_missing_snapshot": 0,
         "processed_files": 0,
-        "snapshots_written": 25,
-        "duration_seconds": 3.506
+        "snapshots_written": 24,
+        "duration_seconds": 4.299
       }
     },
     {
       "slug": "credito-disponivel-mes-lancamento",
       "total_files": 140,
-      "retained_files": 72,
-      "ignored_by_retention": 68,
+      "retained_files": 71,
+      "ignored_by_retention": 69,
       "latest_files": 1,
       "monthly_close_files": 12,
       "retained": [
@@ -1535,19 +1529,11 @@
           ]
         },
         {
-          "path": "emails/credito-disponivel-mes-lancamento/credito-disponivel-mes-lancamento_28-10-2026.html",
-          "date_iso": "2026-10-28",
-          "closing_date_iso": "2026-10-27",
-          "reasons": [
-            "weekly"
-          ]
-        },
-        {
           "path": "emails/credito-disponivel-mes-lancamento/credito-disponivel-mes-lancamento_29-10-2026.html",
           "date_iso": "2026-10-29",
           "closing_date_iso": "2026-10-28",
           "reasons": [
-            "recent_daily"
+            "weekly"
           ]
         },
         {
@@ -2248,17 +2234,22 @@
           "path": "emails/credito-disponivel-mes-lancamento/credito-disponivel-mes-lancamento_27-10-2026.html",
           "date_iso": "2026-10-27",
           "closing_date_iso": "2026-10-26"
+        },
+        {
+          "path": "emails/credito-disponivel-mes-lancamento/credito-disponivel-mes-lancamento_28-10-2026.html",
+          "date_iso": "2026-10-28",
+          "closing_date_iso": "2026-10-27"
         }
       ],
       "processing": {
-        "cache_lookups": 72,
+        "cache_lookups": 71,
         "cache_hits": 71,
-        "cache_misses_new": 1,
+        "cache_misses_new": 0,
         "cache_misses_changed": 0,
         "cache_misses_missing_snapshot": 0,
-        "processed_files": 1,
-        "snapshots_written": 72,
-        "duration_seconds": 0.266
+        "processed_files": 0,
+        "snapshots_written": 71,
+        "duration_seconds": 0.324
       }
     },
     {
@@ -2356,7 +2347,7 @@
         "cache_misses_missing_snapshot": 0,
         "processed_files": 0,
         "snapshots_written": 9,
-        "duration_seconds": 0.396
+        "duration_seconds": 0.511
       }
     },
     {
@@ -2391,8 +2382,7 @@
           "closing_date_iso": "2026-06-30",
           "monthly_close_for": "2026-06",
           "reasons": [
-            "monthly_close",
-            "weekly"
+            "monthly_close"
           ]
         },
         {
@@ -2425,14 +2415,14 @@
         "cache_misses_missing_snapshot": 0,
         "processed_files": 0,
         "snapshots_written": 5,
-        "duration_seconds": 0.239
+        "duration_seconds": 0.309
       }
     },
     {
       "slug": "despesas-empenhadas-liquidadas-e-pagas-mes-lancamento",
       "total_files": 140,
-      "retained_files": 72,
-      "ignored_by_retention": 68,
+      "retained_files": 71,
+      "ignored_by_retention": 69,
       "latest_files": 1,
       "monthly_close_files": 12,
       "retained": [
@@ -2651,19 +2641,11 @@
           ]
         },
         {
-          "path": "emails/despesas-empenhadas-liquidadas-e-pagas-mes-lancamento/despesas-empenhadas-liquidadas-e-pagas-mes-lancamento_28-10-2026.html",
-          "date_iso": "2026-10-28",
-          "closing_date_iso": "2026-10-27",
-          "reasons": [
-            "weekly"
-          ]
-        },
-        {
           "path": "emails/despesas-empenhadas-liquidadas-e-pagas-mes-lancamento/despesas-empenhadas-liquidadas-e-pagas-mes-lancamento_29-10-2026.html",
           "date_iso": "2026-10-29",
           "closing_date_iso": "2026-10-28",
           "reasons": [
-            "recent_daily"
+            "weekly"
           ]
         },
         {
@@ -3364,17 +3346,22 @@
           "path": "emails/despesas-empenhadas-liquidadas-e-pagas-mes-lancamento/despesas-empenhadas-liquidadas-e-pagas-mes-lancamento_27-10-2026.html",
           "date_iso": "2026-10-27",
           "closing_date_iso": "2026-10-26"
+        },
+        {
+          "path": "emails/despesas-empenhadas-liquidadas-e-pagas-mes-lancamento/despesas-empenhadas-liquidadas-e-pagas-mes-lancamento_28-10-2026.html",
+          "date_iso": "2026-10-28",
+          "closing_date_iso": "2026-10-27"
         }
       ],
       "processing": {
-        "cache_lookups": 72,
+        "cache_lookups": 71,
         "cache_hits": 71,
-        "cache_misses_new": 1,
+        "cache_misses_new": 0,
         "cache_misses_changed": 0,
         "cache_misses_missing_snapshot": 0,
-        "processed_files": 1,
-        "snapshots_written": 72,
-        "duration_seconds": 3.302
+        "processed_files": 0,
+        "snapshots_written": 71,
+        "duration_seconds": 4.041
       }
     },
     {
@@ -3471,14 +3458,14 @@
         "cache_misses_missing_snapshot": 0,
         "processed_files": 0,
         "snapshots_written": 9,
-        "duration_seconds": 0.054
+        "duration_seconds": 0.064
       }
     },
     {
       "slug": "evolucao-das-despesas-empenhadas",
       "total_files": 179,
-      "retained_files": 72,
-      "ignored_by_retention": 107,
+      "retained_files": 71,
+      "ignored_by_retention": 108,
       "latest_files": 1,
       "monthly_close_files": 12,
       "retained": [
@@ -3697,19 +3684,11 @@
           ]
         },
         {
-          "path": "emails/evolucao-das-despesas-empenhadas/evolucao-das-despesas-empenhadas_28-10-2026.html",
-          "date_iso": "2026-10-28",
-          "closing_date_iso": "2026-10-27",
-          "reasons": [
-            "weekly"
-          ]
-        },
-        {
           "path": "emails/evolucao-das-despesas-empenhadas/evolucao-das-despesas-empenhadas_29-10-2026.html",
           "date_iso": "2026-10-29",
           "closing_date_iso": "2026-10-28",
           "reasons": [
-            "recent_daily"
+            "weekly"
           ]
         },
         {
@@ -4605,17 +4584,22 @@
           "path": "emails/evolucao-das-despesas-empenhadas/evolucao-das-despesas-empenhadas_27-10-2026.html",
           "date_iso": "2026-10-27",
           "closing_date_iso": "2026-10-26"
+        },
+        {
+          "path": "emails/evolucao-das-despesas-empenhadas/evolucao-das-despesas-empenhadas_28-10-2026.html",
+          "date_iso": "2026-10-28",
+          "closing_date_iso": "2026-10-27"
         }
       ],
       "processing": {
-        "cache_lookups": 72,
+        "cache_lookups": 71,
         "cache_hits": 71,
-        "cache_misses_new": 1,
+        "cache_misses_new": 0,
         "cache_misses_changed": 0,
         "cache_misses_missing_snapshot": 0,
-        "processed_files": 1,
-        "snapshots_written": 72,
-        "duration_seconds": 2.909
+        "processed_files": 0,
+        "snapshots_written": 71,
+        "duration_seconds": 3.146
       }
     },
     {
@@ -4640,8 +4624,7 @@
           "closing_date_iso": "2026-06-30",
           "monthly_close_for": "2026-06",
           "reasons": [
-            "monthly_close",
-            "weekly"
+            "monthly_close"
           ]
         },
         {
@@ -4684,14 +4667,14 @@
         "cache_misses_missing_snapshot": 0,
         "processed_files": 0,
         "snapshots_written": 5,
-        "duration_seconds": 0.205
+        "duration_seconds": 0.226
       }
     },
     {
       "slug": "limite-de-saque-conta-contabil",
       "total_files": 264,
-      "retained_files": 79,
-      "ignored_by_retention": 185,
+      "retained_files": 78,
+      "ignored_by_retention": 186,
       "latest_files": 1,
       "monthly_close_files": 13,
       "retained": [
@@ -4967,19 +4950,11 @@
           ]
         },
         {
-          "path": "emails/limite-de-saque-conta-contabil/limite-de-saque-conta-contabil_28-10-2026.html",
-          "date_iso": "2026-10-28",
-          "closing_date_iso": "2026-10-27",
-          "reasons": [
-            "weekly"
-          ]
-        },
-        {
           "path": "emails/limite-de-saque-conta-contabil/limite-de-saque-conta-contabil_29-10-2026.html",
           "date_iso": "2026-10-29",
           "closing_date_iso": "2026-10-28",
           "reasons": [
-            "recent_daily"
+            "weekly"
           ]
         },
         {
@@ -6265,24 +6240,29 @@
           "path": "emails/limite-de-saque-conta-contabil/limite-de-saque-conta-contabil_27-10-2026.html",
           "date_iso": "2026-10-27",
           "closing_date_iso": "2026-10-26"
+        },
+        {
+          "path": "emails/limite-de-saque-conta-contabil/limite-de-saque-conta-contabil_28-10-2026.html",
+          "date_iso": "2026-10-28",
+          "closing_date_iso": "2026-10-27"
         }
       ],
       "processing": {
-        "cache_lookups": 79,
+        "cache_lookups": 78,
         "cache_hits": 78,
-        "cache_misses_new": 1,
+        "cache_misses_new": 0,
         "cache_misses_changed": 0,
         "cache_misses_missing_snapshot": 0,
-        "processed_files": 1,
-        "snapshots_written": 79,
-        "duration_seconds": 0.172
+        "processed_files": 0,
+        "snapshots_written": 78,
+        "duration_seconds": 0.145
       }
     },
     {
       "slug": "provisionamentos",
       "total_files": 350,
-      "retained_files": 85,
-      "ignored_by_retention": 265,
+      "retained_files": 84,
+      "ignored_by_retention": 266,
       "latest_files": 1,
       "monthly_close_files": 17,
       "retained": [
@@ -6610,19 +6590,11 @@
           ]
         },
         {
-          "path": "emails/provisionamentos/provisionamentos_28-10-2026.html",
-          "date_iso": "2026-10-28",
-          "closing_date_iso": "2026-10-27",
-          "reasons": [
-            "weekly"
-          ]
-        },
-        {
           "path": "emails/provisionamentos/provisionamentos_29-10-2026.html",
           "date_iso": "2026-10-29",
           "closing_date_iso": "2026-10-28",
           "reasons": [
-            "recent_daily"
+            "weekly"
           ]
         },
         {
@@ -7986,21 +7958,21 @@
         }
       ],
       "processing": {
-        "cache_lookups": 85,
+        "cache_lookups": 84,
         "cache_hits": 84,
-        "cache_misses_new": 1,
+        "cache_misses_new": 0,
         "cache_misses_changed": 0,
         "cache_misses_missing_snapshot": 0,
-        "processed_files": 1,
-        "snapshots_written": 85,
-        "duration_seconds": 0.844
+        "processed_files": 0,
+        "snapshots_written": 84,
+        "duration_seconds": 1.031
       }
     },
     {
       "slug": "recolhimento-proprio-gru",
       "total_files": 273,
-      "retained_files": 81,
-      "ignored_by_retention": 192,
+      "retained_files": 80,
+      "ignored_by_retention": 193,
       "latest_files": 1,
       "monthly_close_files": 14,
       "retained": [
@@ -8302,19 +8274,11 @@
           ]
         },
         {
-          "path": "emails/recolhimento-proprio-gru/recolhimento-proprio-gru_28-10-2026.html",
-          "date_iso": "2026-10-28",
-          "closing_date_iso": "2026-10-27",
-          "reasons": [
-            "weekly"
-          ]
-        },
-        {
           "path": "emails/recolhimento-proprio-gru/recolhimento-proprio-gru_29-10-2026.html",
           "date_iso": "2026-10-29",
           "closing_date_iso": "2026-10-28",
           "reasons": [
-            "recent_daily"
+            "weekly"
           ]
         },
         {
@@ -9627,24 +9591,29 @@
           "path": "emails/recolhimento-proprio-gru/recolhimento-proprio-gru_27-10-2026.html",
           "date_iso": "2026-10-27",
           "closing_date_iso": "2026-10-26"
+        },
+        {
+          "path": "emails/recolhimento-proprio-gru/recolhimento-proprio-gru_28-10-2026.html",
+          "date_iso": "2026-10-28",
+          "closing_date_iso": "2026-10-27"
         }
       ],
       "processing": {
-        "cache_lookups": 81,
+        "cache_lookups": 80,
         "cache_hits": 80,
-        "cache_misses_new": 1,
+        "cache_misses_new": 0,
         "cache_misses_changed": 0,
         "cache_misses_missing_snapshot": 0,
-        "processed_files": 1,
-        "snapshots_written": 81,
-        "duration_seconds": 1.734
+        "processed_files": 0,
+        "snapshots_written": 80,
+        "duration_seconds": 2.049
       }
     },
     {
       "slug": "restos-a-pagar-rap",
       "total_files": 348,
-      "retained_files": 83,
-      "ignored_by_retention": 265,
+      "retained_files": 82,
+      "ignored_by_retention": 266,
       "latest_files": 1,
       "monthly_close_files": 17,
       "retained": [
@@ -9955,19 +9924,11 @@
           ]
         },
         {
-          "path": "emails/restos-a-pagar-rap/restos-a-pagar-rap_28-10-2026.html",
-          "date_iso": "2026-10-28",
-          "closing_date_iso": "2026-10-27",
-          "reasons": [
-            "weekly"
-          ]
-        },
-        {
           "path": "emails/restos-a-pagar-rap/restos-a-pagar-rap_29-10-2026.html",
           "date_iso": "2026-10-29",
           "closing_date_iso": "2026-10-28",
           "reasons": [
-            "recent_daily"
+            "weekly"
           ]
         },
         {
@@ -11331,21 +11292,21 @@
         }
       ],
       "processing": {
-        "cache_lookups": 83,
+        "cache_lookups": 82,
         "cache_hits": 82,
-        "cache_misses_new": 1,
+        "cache_misses_new": 0,
         "cache_misses_changed": 0,
         "cache_misses_missing_snapshot": 0,
-        "processed_files": 1,
-        "snapshots_written": 83,
-        "duration_seconds": 3.125
+        "processed_files": 0,
+        "snapshots_written": 82,
+        "duration_seconds": 3.77
       }
     },
     {
       "slug": "saldo-de-empenhos-a-liquidar-mes-a-mes",
       "total_files": 345,
-      "retained_files": 85,
-      "ignored_by_retention": 260,
+      "retained_files": 84,
+      "ignored_by_retention": 261,
       "latest_files": 1,
       "monthly_close_files": 17,
       "retained": [
@@ -11673,19 +11634,11 @@
           ]
         },
         {
-          "path": "emails/saldo-de-empenhos-a-liquidar-mes-a-mes/saldo-de-empenhos-a-liquidar-mes-a-mes_28-10-2026.html",
-          "date_iso": "2026-10-28",
-          "closing_date_iso": "2026-10-27",
-          "reasons": [
-            "weekly"
-          ]
-        },
-        {
           "path": "emails/saldo-de-empenhos-a-liquidar-mes-a-mes/saldo-de-empenhos-a-liquidar-mes-a-mes_29-10-2026.html",
           "date_iso": "2026-10-29",
           "closing_date_iso": "2026-10-28",
           "reasons": [
-            "recent_daily"
+            "weekly"
           ]
         },
         {
@@ -13049,21 +13002,21 @@
         }
       ],
       "processing": {
-        "cache_lookups": 85,
+        "cache_lookups": 84,
         "cache_hits": 84,
-        "cache_misses_new": 1,
+        "cache_misses_new": 0,
         "cache_misses_changed": 0,
         "cache_misses_missing_snapshot": 0,
-        "processed_files": 1,
-        "snapshots_written": 85,
-        "duration_seconds": 5.41
+        "processed_files": 0,
+        "snapshots_written": 84,
+        "duration_seconds": 6.378
       }
     },
     {
       "slug": "saldo-patrimonio-e-almoxarifado-conta-contabil",
       "total_files": 267,
-      "retained_files": 81,
-      "ignored_by_retention": 186,
+      "retained_files": 80,
+      "ignored_by_retention": 187,
       "latest_files": 1,
       "monthly_close_files": 13,
       "retained": [
@@ -13356,19 +13309,11 @@
           ]
         },
         {
-          "path": "emails/saldo-patrimonio-e-almoxarifado-conta-contabil/saldo-patrimonio-e-almoxarifado-conta-contabil_28-10-2026.html",
-          "date_iso": "2026-10-28",
-          "closing_date_iso": "2026-10-27",
-          "reasons": [
-            "weekly"
-          ]
-        },
-        {
           "path": "emails/saldo-patrimonio-e-almoxarifado-conta-contabil/saldo-patrimonio-e-almoxarifado-conta-contabil_29-10-2026.html",
           "date_iso": "2026-10-29",
           "closing_date_iso": "2026-10-28",
           "reasons": [
-            "recent_daily"
+            "weekly"
           ]
         },
         {
@@ -14659,24 +14604,29 @@
           "path": "emails/saldo-patrimonio-e-almoxarifado-conta-contabil/saldo-patrimonio-e-almoxarifado-conta-contabil_27-10-2026.html",
           "date_iso": "2026-10-27",
           "closing_date_iso": "2026-10-26"
+        },
+        {
+          "path": "emails/saldo-patrimonio-e-almoxarifado-conta-contabil/saldo-patrimonio-e-almoxarifado-conta-contabil_28-10-2026.html",
+          "date_iso": "2026-10-28",
+          "closing_date_iso": "2026-10-27"
         }
       ],
       "processing": {
-        "cache_lookups": 81,
+        "cache_lookups": 80,
         "cache_hits": 80,
-        "cache_misses_new": 1,
+        "cache_misses_new": 0,
         "cache_misses_changed": 0,
         "cache_misses_missing_snapshot": 0,
-        "processed_files": 1,
-        "snapshots_written": 81,
-        "duration_seconds": 0.537
+        "processed_files": 0,
+        "snapshots_written": 80,
+        "duration_seconds": 0.637
       }
     },
     {
       "slug": "saldo-por-natureza-de-despesa",
       "total_files": 301,
-      "retained_files": 39,
-      "ignored_by_retention": 262,
+      "retained_files": 38,
+      "ignored_by_retention": 263,
       "latest_files": 1,
       "monthly_close_files": 15,
       "retained": [
@@ -14970,19 +14920,11 @@
           ]
         },
         {
-          "path": "emails/saldo-por-natureza-de-despesa/saldo-por-natureza-de-despesa_28-10-2026.html",
-          "date_iso": "2026-10-28",
-          "closing_date_iso": "2026-10-27",
-          "reasons": [
-            "weekly"
-          ]
-        },
-        {
           "path": "emails/saldo-por-natureza-de-despesa/saldo-por-natureza-de-despesa_29-10-2026.html",
           "date_iso": "2026-10-29",
           "closing_date_iso": "2026-10-28",
           "reasons": [
-            "recent_daily"
+            "weekly"
           ]
         },
         {
@@ -16006,21 +15948,21 @@
         }
       ],
       "processing": {
-        "cache_lookups": 39,
-        "cache_hits": 39,
+        "cache_lookups": 38,
+        "cache_hits": 38,
         "cache_misses_new": 0,
         "cache_misses_changed": 0,
         "cache_misses_missing_snapshot": 0,
         "processed_files": 0,
-        "snapshots_written": 39,
-        "duration_seconds": 0.388
+        "snapshots_written": 38,
+        "duration_seconds": 0.489
       }
     },
     {
       "slug": "saldos-de-contas-de-contratos",
       "total_files": 340,
-      "retained_files": 85,
-      "ignored_by_retention": 255,
+      "retained_files": 84,
+      "ignored_by_retention": 256,
       "latest_files": 1,
       "monthly_close_files": 17,
       "retained": [
@@ -16348,19 +16290,11 @@
           ]
         },
         {
-          "path": "emails/saldos-de-contas-de-contratos/saldos-de-contas-de-contratos_28-10-2026.html",
-          "date_iso": "2026-10-28",
-          "closing_date_iso": "2026-10-27",
-          "reasons": [
-            "weekly"
-          ]
-        },
-        {
           "path": "emails/saldos-de-contas-de-contratos/saldos-de-contas-de-contratos_29-10-2026.html",
           "date_iso": "2026-10-29",
           "closing_date_iso": "2026-10-28",
           "reasons": [
-            "recent_daily"
+            "weekly"
           ]
         },
         {
@@ -17724,21 +17658,21 @@
         }
       ],
       "processing": {
-        "cache_lookups": 85,
+        "cache_lookups": 84,
         "cache_hits": 84,
-        "cache_misses_new": 1,
+        "cache_misses_new": 0,
         "cache_misses_changed": 0,
         "cache_misses_missing_snapshot": 0,
-        "processed_files": 1,
-        "snapshots_written": 85,
-        "duration_seconds": 0.636
+        "processed_files": 0,
+        "snapshots_written": 84,
+        "duration_seconds": 0.726
       }
     },
     {
       "slug": "saldos-de-empenhos-do-exercicio-conta-contabil",
       "total_files": 330,
-      "retained_files": 81,
-      "ignored_by_retention": 249,
+      "retained_files": 80,
+      "ignored_by_retention": 250,
       "latest_files": 1,
       "monthly_close_files": 17,
       "retained": [
@@ -18032,19 +17966,11 @@
           ]
         },
         {
-          "path": "emails/saldos-de-empenhos-do-exercicio-conta-contabil/saldos-de-empenhos-do-exercicio-conta-contabil_28-10-2026.html",
-          "date_iso": "2026-10-28",
-          "closing_date_iso": "2026-10-27",
-          "reasons": [
-            "weekly"
-          ]
-        },
-        {
           "path": "emails/saldos-de-empenhos-do-exercicio-conta-contabil/saldos-de-empenhos-do-exercicio-conta-contabil_29-10-2026.html",
           "date_iso": "2026-10-29",
           "closing_date_iso": "2026-10-28",
           "reasons": [
-            "recent_daily"
+            "weekly"
           ]
         },
         {
@@ -19408,21 +19334,21 @@
         }
       ],
       "processing": {
-        "cache_lookups": 81,
+        "cache_lookups": 80,
         "cache_hits": 80,
-        "cache_misses_new": 1,
+        "cache_misses_new": 0,
         "cache_misses_changed": 0,
         "cache_misses_missing_snapshot": 0,
-        "processed_files": 1,
-        "snapshots_written": 81,
-        "duration_seconds": 3.949
+        "processed_files": 0,
+        "snapshots_written": 80,
+        "duration_seconds": 4.811
       }
     },
     {
       "slug": "suprimento-de-fundos-empenhos",
       "total_files": 311,
-      "retained_files": 43,
-      "ignored_by_retention": 268,
+      "retained_files": 42,
+      "ignored_by_retention": 269,
       "latest_files": 1,
       "monthly_close_files": 15,
       "retained": [
@@ -19750,19 +19676,11 @@
           ]
         },
         {
-          "path": "emails/suprimento-de-fundos-empenhos/suprimento-de-fundos-empenhos_28-10-2026.html",
-          "date_iso": "2026-10-28",
-          "closing_date_iso": "2026-10-27",
-          "reasons": [
-            "weekly"
-          ]
-        },
-        {
           "path": "emails/suprimento-de-fundos-empenhos/suprimento-de-fundos-empenhos_29-10-2026.html",
           "date_iso": "2026-10-29",
           "closing_date_iso": "2026-10-28",
           "reasons": [
-            "recent_daily"
+            "weekly"
           ]
         },
         {
@@ -20786,21 +20704,21 @@
         }
       ],
       "processing": {
-        "cache_lookups": 43,
-        "cache_hits": 43,
+        "cache_lookups": 42,
+        "cache_hits": 42,
         "cache_misses_new": 0,
         "cache_misses_changed": 0,
         "cache_misses_missing_snapshot": 0,
         "processed_files": 0,
-        "snapshots_written": 43,
-        "duration_seconds": 0.644
+        "snapshots_written": 42,
+        "duration_seconds": 0.819
       }
     },
     {
       "slug": "suprimento-de-fundos-liquidacoes-e-pagamentos",
       "total_files": 189,
-      "retained_files": 30,
-      "ignored_by_retention": 159,
+      "retained_files": 29,
+      "ignored_by_retention": 160,
       "latest_files": 1,
       "monthly_close_files": 10,
       "retained": [
@@ -21019,19 +20937,11 @@
           ]
         },
         {
-          "path": "emails/suprimento-de-fundos-liquidacoes-e-pagamentos/suprimento-de-fundos-liquidacoes-e-pagamentos_28-10-2026.html",
-          "date_iso": "2026-10-28",
-          "closing_date_iso": "2026-10-27",
-          "reasons": [
-            "weekly"
-          ]
-        },
-        {
           "path": "emails/suprimento-de-fundos-liquidacoes-e-pagamentos/suprimento-de-fundos-liquidacoes-e-pagamentos_29-10-2026.html",
           "date_iso": "2026-10-29",
           "closing_date_iso": "2026-10-28",
           "reasons": [
-            "recent_daily"
+            "weekly"
           ]
         },
         {
@@ -21847,17 +21757,22 @@
           "path": "emails/suprimento-de-fundos-liquidacoes-e-pagamentos/suprimento-de-fundos-liquidacoes-e-pagamentos_27-10-2026.html",
           "date_iso": "2026-10-27",
           "closing_date_iso": "2026-10-26"
+        },
+        {
+          "path": "emails/suprimento-de-fundos-liquidacoes-e-pagamentos/suprimento-de-fundos-liquidacoes-e-pagamentos_28-10-2026.html",
+          "date_iso": "2026-10-28",
+          "closing_date_iso": "2026-10-27"
         }
       ],
       "processing": {
-        "cache_lookups": 30,
-        "cache_hits": 30,
+        "cache_lookups": 29,
+        "cache_hits": 29,
         "cache_misses_new": 0,
         "cache_misses_changed": 0,
         "cache_misses_missing_snapshot": 0,
         "processed_files": 0,
-        "snapshots_written": 30,
-        "duration_seconds": 0.464
+        "snapshots_written": 29,
+        "duration_seconds": 0.581
       }
     }
   ]
