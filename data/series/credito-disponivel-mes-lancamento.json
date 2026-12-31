@@ -10284,6 +10284,73 @@
           "fallback": false
         }
       }
+    },
+    {
+      "date": "31/12/2026",
+      "date_iso": "2026-12-31",
+      "hash_conteudo": "89eeb3f08d24aba6f4ddfaca7e0577c19664df36b16ca2caed26f24d19571a4d",
+      "totals": [
+        {
+          "label": "OUTRAS DESPESAS CORRENTES",
+          "values": {
+            "Natureza Despesa": 339037.0,
+            "Unidade Orçamentária": 26101.0,
+            "Saldo - R$ (Conta Contábil) / DEZ/2026": 132637.44
+          },
+          "raw": {
+            "Grupo Despesa": "OUTRAS DESPESAS CORRENTES",
+            "Natureza Despesa": "339037",
+            "Natureza Despesa (2)": "LOCACAO DE MAO-DE-OBRA",
+            "Unidade Orçamentária": "26101",
+            "Unidade Orçamentária (2)": "MINISTERIO DA EDUCACAO",
+            "Fonte Recursos Detalhada": "1000A0008U",
+            "Fonte Recursos Detalhada (2)": "TERMO DE EXECUCAO DESCENTRALIZADA - MEC",
+            "PTRES": "Total",
+            "Métrica / PI": "",
+            "Métrica / PI (2)": "",
+            "Saldo - R$ (Conta Contábil) / DEZ/2026": "132.637,44"
+          }
+        },
+        {
+          "label": "Total",
+          "values": {
+            "Saldo - R$ (Conta Contábil) / DEZ/2026": 132637.44
+          },
+          "raw": {
+            "Grupo Despesa": "Total",
+            "Natureza Despesa": "",
+            "Natureza Despesa (2)": "",
+            "Unidade Orçamentária": "",
+            "Unidade Orçamentária (2)": "",
+            "Fonte Recursos Detalhada": "",
+            "Fonte Recursos Detalhada (2)": "",
+            "PTRES": "",
+            "Métrica / PI": "",
+            "Métrica / PI (2)": "",
+            "Saldo - R$ (Conta Contábil) / DEZ/2026": "132.637,44"
+          }
+        }
+      ],
+      "exercicio": 2026,
+      "exercise_reference": {
+        "year": 2026,
+        "status": "indicated",
+        "source": "column_periods",
+        "evidence_years": [
+          2026
+        ],
+        "report_date_year": 2026
+      },
+      "metrics": {
+        "credito_disponivel": 132637.44
+      },
+      "metrics_meta": {
+        "credito_disponivel": {
+          "status": "ok",
+          "source": "totals",
+          "fallback": false
+        }
+      }
     }
   ]
 }
