@@ -1,7 +1,7 @@
 {
   "schema_version": "1.6",
   "summary_version": "1",
-  "generated_at": "2027-01-01T05:20:19.242252-03:00",
+  "generated_at": "2027-01-01T13:49:24.139782-03:00",
   "reports": {
     "2024-acompanhamento-das-liquidacoes-e-pagamentos-por-natureza-de-despesa": {
       "slug": "2024-acompanhamento-das-liquidacoes-e-pagamentos-por-natureza-de-despesa",
@@ -11450,8 +11450,8 @@
     "evolucao-das-despesas-empenhadas": {
       "slug": "evolucao-das-despesas-empenhadas",
       "title": "Evolução das Despesas Empenhadas",
-      "date": "31/12/2026",
-      "date_iso": "2026-12-31",
+      "date": "01/01/2027",
+      "date_iso": "2027-01-01",
       "quality": {
         "ok": true,
         "issues": [],
@@ -13330,13 +13330,13 @@
       ],
       "metadata": {
         "hash_conteudo": "c3d6eb8a13d0db523aae23295ca4f9817287d97f52d87e564f1ec063e62bc69e",
-        "exercicio": 2026,
+        "exercicio": 2027,
         "exercise_reference": {
           "year": null,
           "status": "unconfirmed",
           "source": "report_date_only",
           "evidence_years": [],
-          "report_date_year": 2026
+          "report_date_year": 2027
         }
       },
       "row_types": [
@@ -15247,6 +15247,20 @@
               "source": "report_date_only",
               "evidence_years": [],
               "report_date_year": 2026
+            }
+          },
+          {
+            "date": "01/01/2027",
+            "date_iso": "2027-01-01",
+            "hash_conteudo": "c3d6eb8a13d0db523aae23295ca4f9817287d97f52d87e564f1ec063e62bc69e",
+            "metrics": {},
+            "exercicio": 2027,
+            "exercise_reference": {
+              "year": null,
+              "status": "unconfirmed",
+              "source": "report_date_only",
+              "evidence_years": [],
+              "report_date_year": 2027
             }
           }
         ]
@@ -18837,8 +18851,8 @@
     "recolhimento-proprio-gru": {
       "slug": "recolhimento-proprio-gru",
       "title": "Recolhimento Próprio - GRU",
-      "date": "31/12/2026",
-      "date_iso": "2026-12-31",
+      "date": "01/01/2027",
+      "date_iso": "2027-01-01",
       "quality": {
         "ok": true,
         "issues": [],
@@ -19309,7 +19323,7 @@
           "label": "28812",
           "values": {
             "Cód. Recolhimento GRU": 28812.0,
-            "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": 18099.65
+            "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": 21947.45
           },
           "raw": {
             "Cód. Recolhimento GRU": "28812",
@@ -19318,14 +19332,14 @@
             "Emissão - Dia": "Total",
             "Recolhedor Doc.": "",
             "Conta Contábil / Doc - Valor": "",
-            "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "18.099,65"
+            "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "21.947,45"
           }
         },
         {
           "label": "28812",
           "values": {
             "Cód. Recolhimento GRU": 28812.0,
-            "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": 148964.33
+            "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": 152812.13
           },
           "raw": {
             "Cód. Recolhimento GRU": "28812",
@@ -19334,7 +19348,7 @@
             "Emissão - Dia": "",
             "Recolhedor Doc.": "",
             "Conta Contábil / Doc - Valor": "",
-            "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "148.964,33"
+            "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "152.812,13"
           }
         },
         {
@@ -19980,7 +19994,7 @@
         {
           "label": "Total",
           "values": {
-            "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": 293790.07
+            "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": 297637.87
           },
           "raw": {
             "Cód. Recolhimento GRU": "Total",
@@ -19989,12 +20003,12 @@
             "Emissão - Dia": "",
             "Recolhedor Doc.": "",
             "Conta Contábil / Doc - Valor": "",
-            "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "293.790,07"
+            "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "297.637,87"
           }
         }
       ],
       "metrics": {
-        "gru_arrecadada": 293790.07
+        "gru_arrecadada": 297637.87
       },
       "metrics_meta": {
         "gru_arrecadada": {
@@ -20052,7 +20066,7 @@
           "sampled_rows": 256,
           "nonempty_samples": 256,
           "missing_samples": 0,
-          "distinct_samples": 167,
+          "distinct_samples": 168,
           "valid_ratio": 1.0,
           "aggregation": "none"
         },
@@ -20078,7 +20092,7 @@
           "sampled_rows": 256,
           "nonempty_samples": 256,
           "missing_samples": 0,
-          "distinct_samples": 134,
+          "distinct_samples": 137,
           "valid_ratio": 1.0,
           "aggregation": "none"
         },
@@ -20091,20 +20105,20 @@
           "sampled_rows": 256,
           "nonempty_samples": 256,
           "missing_samples": 0,
-          "distinct_samples": 135,
+          "distinct_samples": 138,
           "valid_ratio": 1.0,
           "aggregation": "none"
         }
       ],
       "metadata": {
-        "hash_conteudo": "6d81ee38ba055e6c32f402c1fdeb2042969ace73113e3997f9b65a831e8430a0",
-        "exercicio": 2026,
+        "hash_conteudo": "4f38aa2e53692fc9d665d21200dd9c723e1428a1fd9031eb4132dfb7595fb1a9",
+        "exercicio": 2027,
         "exercise_reference": {
           "year": null,
           "status": "unconfirmed",
           "source": "report_date_only",
           "evidence_years": [],
-          "report_date_year": 2026
+          "report_date_year": 2027
         }
       },
       "row_types": [
@@ -20453,7 +20467,7 @@
             "Emissão - Dia": "Total",
             "Recolhedor Doc.": "",
             "Conta Contábil / Doc - Valor": "",
-            "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "18.099,65"
+            "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "21.947,45"
           }
         },
         {
@@ -20465,7 +20479,7 @@
             "Emissão - Dia": "",
             "Recolhedor Doc.": "",
             "Conta Contábil / Doc - Valor": "",
-            "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "148.964,33"
+            "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "152.812,13"
           }
         },
         {
@@ -20957,7 +20971,7 @@
             "Emissão - Dia": "",
             "Recolhedor Doc.": "",
             "Conta Contábil / Doc - Valor": "",
-            "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "293.790,07"
+            "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "297.637,87"
           }
         }
       ],
@@ -22663,6 +22677,29 @@
               "source": "report_date_only",
               "evidence_years": [],
               "report_date_year": 2026
+            }
+          },
+          {
+            "date": "01/01/2027",
+            "date_iso": "2027-01-01",
+            "hash_conteudo": "4f38aa2e53692fc9d665d21200dd9c723e1428a1fd9031eb4132dfb7595fb1a9",
+            "metrics": {
+              "gru_arrecadada": 297637.87
+            },
+            "metrics_meta": {
+              "gru_arrecadada": {
+                "status": "ok",
+                "source": "totals",
+                "fallback": false
+              }
+            },
+            "exercicio": 2027,
+            "exercise_reference": {
+              "year": null,
+              "status": "unconfirmed",
+              "source": "report_date_only",
+              "evidence_years": [],
+              "report_date_year": 2027
             }
           }
         ]
@@ -28785,8 +28822,8 @@
     "saldo-de-empenhos-a-liquidar-mes-a-mes": {
       "slug": "saldo-de-empenhos-a-liquidar-mes-a-mes",
       "title": "Saldo de Empenhos a Liquidar Mês a Mês",
-      "date": "31/12/2026",
-      "date_iso": "2026-12-31",
+      "date": "01/01/2027",
+      "date_iso": "2027-01-01",
       "quality": {
         "ok": true,
         "issues": [],
@@ -29907,7 +29944,7 @@
           "evidence_years": [
             2025
           ],
-          "report_date_year": 2026
+          "report_date_year": 2027
         }
       },
       "row_types": [
@@ -31581,6 +31618,22 @@
               ],
               "report_date_year": 2026
             }
+          },
+          {
+            "date": "01/01/2027",
+            "date_iso": "2027-01-01",
+            "hash_conteudo": "0ddd8e35de47327ba473c2491200c965d4b48521b74a8810bc8d69628652b373",
+            "metrics": {},
+            "exercicio": 2025,
+            "exercise_reference": {
+              "year": 2025,
+              "status": "indicated",
+              "source": "column_periods",
+              "evidence_years": [
+                2025
+              ],
+              "report_date_year": 2027
+            }
           }
         ]
       }
@@ -31588,8 +31641,8 @@
     "saldo-patrimonio-e-almoxarifado-conta-contabil": {
       "slug": "saldo-patrimonio-e-almoxarifado-conta-contabil",
       "title": "Saldo de Patrimônio e Almoxarifado por Conta Contábil",
-      "date": "31/12/2026",
-      "date_iso": "2026-12-31",
+      "date": "01/01/2027",
+      "date_iso": "2027-01-01",
       "quality": {
         "ok": true,
         "issues": [],
@@ -31964,7 +32017,7 @@
           "evidence_years": [
             2026
           ],
-          "report_date_year": 2026
+          "report_date_year": 2027
         }
       },
       "row_types": [],
@@ -33168,6 +33221,22 @@
                 2026
               ],
               "report_date_year": 2026
+            }
+          },
+          {
+            "date": "01/01/2027",
+            "date_iso": "2027-01-01",
+            "hash_conteudo": "382e594df81e421cd4981fc2351c8d30db795f971bb8f76713881c71bd957302",
+            "metrics": {},
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": 2026,
+              "status": "indicated",
+              "source": "column_periods",
+              "evidence_years": [
+                2026
+              ],
+              "report_date_year": 2027
             }
           }
         ]
@@ -34915,8 +34984,8 @@
     "saldos-de-contas-de-contratos": {
       "slug": "saldos-de-contas-de-contratos",
       "title": "Saldos de Contas de Contratos",
-      "date": "31/12/2026",
-      "date_iso": "2026-12-31",
+      "date": "01/01/2027",
+      "date_iso": "2027-01-01",
       "quality": {
         "ok": true,
         "issues": [],
@@ -35333,7 +35402,7 @@
           "evidence_years": [
             2026
           ],
-          "report_date_year": 2026
+          "report_date_year": 2027
         }
       },
       "row_types": [
@@ -36561,6 +36630,22 @@
                 2026
               ],
               "report_date_year": 2026
+            }
+          },
+          {
+            "date": "01/01/2027",
+            "date_iso": "2027-01-01",
+            "hash_conteudo": "05607d5700bb9e50e93ffa752f0d724ed6c4934d9c127ec5e39b3d31f830b443",
+            "metrics": {},
+            "exercicio": 2026,
+            "exercise_reference": {
+              "year": 2026,
+              "status": "indicated",
+              "source": "column_periods",
+              "evidence_years": [
+                2026
+              ],
+              "report_date_year": 2027
             }
           }
         ]
