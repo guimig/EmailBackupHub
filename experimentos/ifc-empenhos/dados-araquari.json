@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "gerado_em": "2026-12-11T22:03:11.095455+00:00",
+  "gerado_em": "2027-01-01T13:44:41.650865+00:00",
   "unidade_gestora": "158459",
   "criterio": "Movimentos mensais de Valor Empenhado da UG 158459, arquivos CGU de execucao da despesa",
   "cgu": {
     "fonte": "https://dadosabertos-download.cgu.gov.br/PortalDaTransparencia/saida/despesas-execucao",
-    "anos_ok": 13,
-    "meses_coletados": 155,
+    "anos_ok": 14,
+    "meses_coletados": 156,
     "primeiro_exercicio_coberto": 2014,
     "nota": "2009-2013: sem arquivo mensal de empenhos da UG equivalente, sem zeros inventados",
     "falhas_consulta": []
@@ -801,6 +801,11 @@
       "valor": 349620.2,
       "registros": 26,
       "fonte": "https://dadosabertos-download.cgu.gov.br/PortalDaTransparencia/saida/despesas-execucao/202611_Despesas.zip"
+    },
+    "202612": {
+      "valor": 571816.78,
+      "registros": 28,
+      "fonte": "https://dadosabertos-download.cgu.gov.br/PortalDaTransparencia/saida/despesas-execucao/202612_Despesas.zip"
     }
   },
   "anos": [
@@ -978,13 +983,24 @@
     },
     {
       "year": 2026,
+      "status": "ok",
+      "nominal": 6192718.9,
+      "ipca": null,
+      "inpc": null,
+      "meses": 12,
+      "esperados": 12,
+      "itens": 207,
+      "referencia": "202611"
+    },
+    {
+      "year": 2027,
       "status": "parcial",
-      "nominal": 5620902.12,
-      "ipca": 5705477.33,
-      "inpc": 5712478.57,
-      "meses": 11,
-      "esperados": 11,
-      "itens": 179,
+      "nominal": null,
+      "ipca": null,
+      "inpc": null,
+      "meses": 0,
+      "esperados": 0,
+      "itens": 0,
       "referencia": "202611"
     }
   ]
