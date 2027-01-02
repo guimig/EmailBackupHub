@@ -1,7 +1,7 @@
 {
   "schema_version": "1.6",
   "search_version": "1",
-  "generated_at": "2027-01-02T00:32:59.359878-03:00",
+  "generated_at": "2027-01-02T08:32:32.457883-03:00",
   "api": {
     "reports": "data/reports/<slug>.json",
     "snapshots": "data/snapshots/<slug>/<date>-<hash>.json",
@@ -355,15 +355,15 @@
     {
       "slug": "evolucao-das-despesas-empenhadas",
       "title": "Evolução das Despesas Empenhadas",
-      "date": "01/01/2027",
-      "date_iso": "2027-01-01",
-      "html_path": "emails/evolucao-das-despesas-empenhadas/evolucao-das-despesas-empenhadas_01-01-2027.html",
+      "date": "02/01/2027",
+      "date_iso": "2027-01-02",
+      "html_path": "emails/evolucao-das-despesas-empenhadas/evolucao-das-despesas-empenhadas_02-01-2027.html",
       "json_path": "data/reports/evolucao-das-despesas-empenhadas.json",
       "series_path": "data/series/evolucao-das-despesas-empenhadas.json",
       "viewer_path": "report-viewer.html?report=data/reports/evolucao-das-despesas-empenhadas.json",
       "metadata": {
-        "ultima_atualizacao": "2027-01-01T13:49:24.139782-03:00",
-        "idade_dias": 1,
+        "ultima_atualizacao": "2027-01-02T08:32:32.457883-03:00",
+        "idade_dias": 0,
         "periodicidade": "diaria",
         "exercicio": 2027,
         "fonte_email_uid": null,
@@ -428,29 +428,29 @@
     {
       "slug": "limite-de-saque-conta-contabil",
       "title": "Limite de Saque por Conta Contábil",
-      "date": "31/12/2026",
-      "date_iso": "2026-12-31",
-      "html_path": "emails/limite-de-saque-conta-contabil/limite-de-saque-conta-contabil_31-12-2026.html",
+      "date": "02/01/2027",
+      "date_iso": "2027-01-02",
+      "html_path": "emails/limite-de-saque-conta-contabil/limite-de-saque-conta-contabil_02-01-2027.html",
       "json_path": "data/reports/limite-de-saque-conta-contabil.json",
       "series_path": "data/series/limite-de-saque-conta-contabil.json",
       "viewer_path": "report-viewer.html?report=data/reports/limite-de-saque-conta-contabil.json",
       "metadata": {
-        "ultima_atualizacao": "2026-12-31T08:17:29.840751-03:00",
-        "idade_dias": 2,
+        "ultima_atualizacao": "2027-01-02T08:32:32.457883-03:00",
+        "idade_dias": 0,
         "periodicidade": "diaria",
-        "exercicio": 2026,
+        "exercicio": 2027,
         "fonte_email_uid": null,
-        "hash_conteudo": "22d873ed5b1efe236f922ccb2a17ed9676eb8847d300d12254ab42ff5734062b",
-        "row_count": 9,
-        "column_count": 9,
-        "status": "desatualizado",
+        "hash_conteudo": "7b42ba4647d0dcb8e8f889e1d90f70c0fc5019de4a5b32710674b409faf9f457",
+        "row_count": 2,
+        "column_count": 8,
+        "status": "atualizado",
         "limite_dias": 1,
         "exercise_reference": {
           "year": null,
           "status": "unconfirmed",
           "source": "report_date_only",
           "evidence_years": [],
-          "report_date_year": 2026
+          "report_date_year": 2027
         }
       },
       "quality": {
@@ -501,20 +501,20 @@
     {
       "slug": "recolhimento-proprio-gru",
       "title": "Recolhimento Próprio - GRU",
-      "date": "01/01/2027",
-      "date_iso": "2027-01-01",
-      "html_path": "emails/recolhimento-proprio-gru/recolhimento-proprio-gru_01-01-2027.html",
+      "date": "02/01/2027",
+      "date_iso": "2027-01-02",
+      "html_path": "emails/recolhimento-proprio-gru/recolhimento-proprio-gru_02-01-2027.html",
       "json_path": "data/reports/recolhimento-proprio-gru.json",
       "series_path": "data/series/recolhimento-proprio-gru.json",
       "viewer_path": "report-viewer.html?report=data/reports/recolhimento-proprio-gru.json",
       "metadata": {
-        "ultima_atualizacao": "2027-01-01T13:49:24.139782-03:00",
-        "idade_dias": 1,
+        "ultima_atualizacao": "2027-01-02T08:32:32.457883-03:00",
+        "idade_dias": 0,
         "periodicidade": "diaria",
         "exercicio": 2027,
         "fonte_email_uid": null,
-        "hash_conteudo": "4f38aa2e53692fc9d665d21200dd9c723e1428a1fd9031eb4132dfb7595fb1a9",
-        "row_count": 279,
+        "hash_conteudo": "0f921e3a6e502171ed5ce88d0869dad9c61dba6388fd296f294b7d59a3efdbd9",
+        "row_count": 280,
         "column_count": 7,
         "status": "atualizado",
         "limite_dias": 1,
@@ -538,34 +538,36 @@
     {
       "slug": "restos-a-pagar-rap",
       "title": "Restos a Pagar - RAP",
-      "date": "31/12/2026",
-      "date_iso": "2026-12-31",
-      "html_path": "emails/restos-a-pagar-rap/restos-a-pagar-rap_31-12-2026.html",
+      "date": "02/01/2027",
+      "date_iso": "2027-01-02",
+      "html_path": "emails/restos-a-pagar-rap/restos-a-pagar-rap_02-01-2027.html",
       "json_path": "data/reports/restos-a-pagar-rap.json",
       "series_path": "data/series/restos-a-pagar-rap.json",
       "viewer_path": "report-viewer.html?report=data/reports/restos-a-pagar-rap.json",
       "metadata": {
-        "ultima_atualizacao": "2026-12-31T08:17:29.840751-03:00",
-        "idade_dias": 2,
+        "ultima_atualizacao": "2027-01-02T08:32:32.457883-03:00",
+        "idade_dias": 0,
         "periodicidade": "diaria",
-        "exercicio": 2026,
+        "exercicio": 2027,
         "fonte_email_uid": null,
-        "hash_conteudo": "de66e432c1e33d070a132be21493d69b0a25deff4decc3907a3c3fdff9abf631",
-        "row_count": 185,
-        "column_count": 12,
-        "status": "desatualizado",
+        "hash_conteudo": "87e45b21e04f7b0b3520c26b6902cafe31b0ed697e5e7010c46b756460e2fff7",
+        "row_count": 55,
+        "column_count": 10,
+        "status": "atualizado",
         "limite_dias": 1,
         "exercise_reference": {
           "year": null,
           "status": "unconfirmed",
           "source": "report_date_only",
           "evidence_years": [],
-          "report_date_year": 2026
+          "report_date_year": 2027
         }
       },
       "quality": {
-        "ok": true,
-        "issues": [],
+        "ok": false,
+        "issues": [
+          "rap_metric_unavailable"
+        ],
         "warnings": [
           "date_from_filename",
           "totals_separated"
@@ -575,15 +577,15 @@
     {
       "slug": "saldo-de-empenhos-a-liquidar-mes-a-mes",
       "title": "Saldo de Empenhos a Liquidar Mês a Mês",
-      "date": "01/01/2027",
-      "date_iso": "2027-01-01",
-      "html_path": "emails/saldo-de-empenhos-a-liquidar-mes-a-mes/saldo-de-empenhos-a-liquidar-mes-a-mes_01-01-2027.html",
+      "date": "02/01/2027",
+      "date_iso": "2027-01-02",
+      "html_path": "emails/saldo-de-empenhos-a-liquidar-mes-a-mes/saldo-de-empenhos-a-liquidar-mes-a-mes_02-01-2027.html",
       "json_path": "data/reports/saldo-de-empenhos-a-liquidar-mes-a-mes.json",
       "series_path": "data/series/saldo-de-empenhos-a-liquidar-mes-a-mes.json",
       "viewer_path": "report-viewer.html?report=data/reports/saldo-de-empenhos-a-liquidar-mes-a-mes.json",
       "metadata": {
-        "ultima_atualizacao": "2027-01-01T13:49:24.139782-03:00",
-        "idade_dias": 1,
+        "ultima_atualizacao": "2027-01-02T08:32:32.457883-03:00",
+        "idade_dias": 0,
         "periodicidade": "diaria",
         "exercicio": 2025,
         "fonte_email_uid": null,
@@ -614,15 +616,15 @@
     {
       "slug": "saldo-patrimonio-e-almoxarifado-conta-contabil",
       "title": "Saldo de Patrimônio e Almoxarifado por Conta Contábil",
-      "date": "01/01/2027",
-      "date_iso": "2027-01-01",
-      "html_path": "emails/saldo-patrimonio-e-almoxarifado-conta-contabil/saldo-patrimonio-e-almoxarifado-conta-contabil_01-01-2027.html",
+      "date": "02/01/2027",
+      "date_iso": "2027-01-02",
+      "html_path": "emails/saldo-patrimonio-e-almoxarifado-conta-contabil/saldo-patrimonio-e-almoxarifado-conta-contabil_02-01-2027.html",
       "json_path": "data/reports/saldo-patrimonio-e-almoxarifado-conta-contabil.json",
       "series_path": "data/series/saldo-patrimonio-e-almoxarifado-conta-contabil.json",
       "viewer_path": "report-viewer.html?report=data/reports/saldo-patrimonio-e-almoxarifado-conta-contabil.json",
       "metadata": {
-        "ultima_atualizacao": "2027-01-01T13:49:24.139782-03:00",
-        "idade_dias": 1,
+        "ultima_atualizacao": "2027-01-02T08:32:32.457883-03:00",
+        "idade_dias": 0,
         "periodicidade": "diaria",
         "exercicio": 2026,
         "fonte_email_uid": null,
@@ -689,15 +691,15 @@
     {
       "slug": "saldos-de-contas-de-contratos",
       "title": "Saldos de Contas de Contratos",
-      "date": "01/01/2027",
-      "date_iso": "2027-01-01",
-      "html_path": "emails/saldos-de-contas-de-contratos/saldos-de-contas-de-contratos_01-01-2027.html",
+      "date": "02/01/2027",
+      "date_iso": "2027-01-02",
+      "html_path": "emails/saldos-de-contas-de-contratos/saldos-de-contas-de-contratos_02-01-2027.html",
       "json_path": "data/reports/saldos-de-contas-de-contratos.json",
       "series_path": "data/series/saldos-de-contas-de-contratos.json",
       "viewer_path": "report-viewer.html?report=data/reports/saldos-de-contas-de-contratos.json",
       "metadata": {
-        "ultima_atualizacao": "2027-01-01T13:49:24.139782-03:00",
-        "idade_dias": 1,
+        "ultima_atualizacao": "2027-01-02T08:32:32.457883-03:00",
+        "idade_dias": 0,
         "periodicidade": "diaria",
         "exercicio": 2026,
         "fonte_email_uid": null,
@@ -837,5 +839,5 @@
       }
     }
   ],
-  "history_count": 1087
+  "history_count": 1094
 }

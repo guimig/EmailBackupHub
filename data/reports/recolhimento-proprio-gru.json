@@ -3,9 +3,9 @@
   "parser_version": "2026-11-23.1",
   "slug": "recolhimento-proprio-gru",
   "title": "Recolhimento Próprio - GRU",
-  "date": "01/01/2027",
-  "date_iso": "2027-01-01",
-  "html_path": "emails/recolhimento-proprio-gru/recolhimento-proprio-gru_01-01-2027.html",
+  "date": "02/01/2027",
+  "date_iso": "2027-01-02",
+  "html_path": "emails/recolhimento-proprio-gru/recolhimento-proprio-gru_02-01-2027.html",
   "category": "Recolhimento Próprio - GRU",
   "columns": [
     "Cód. Recolhimento GRU",
@@ -745,6 +745,15 @@
       "Recolhedor Doc.": "-8",
       "Conta Contábil / Doc - Valor": "3847,8",
       "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "3.847,80"
+    },
+    {
+      "Cód. Recolhimento GRU": "28812",
+      "Cód. Recolhimento GRU (2)": "RECEITA DA PRODUCAO ANIMAL E DERIVADOS",
+      "Emissão - Mês": "DEZ/2026",
+      "Emissão - Dia": "31/12/2026",
+      "Recolhedor Doc.": "-8",
+      "Conta Contábil / Doc - Valor": "612,18",
+      "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "612,18"
     },
     {
       "Cód. Recolhimento GRU": "28830",
@@ -2982,7 +2991,7 @@
       "label": "28812",
       "values": {
         "Cód. Recolhimento GRU": 28812.0,
-        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": 21947.45
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": 22559.63
       },
       "raw": {
         "Cód. Recolhimento GRU": "28812",
@@ -2991,14 +3000,14 @@
         "Emissão - Dia": "Total",
         "Recolhedor Doc.": "",
         "Conta Contábil / Doc - Valor": "",
-        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "21.947,45"
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "22.559,63"
       }
     },
     {
       "label": "28812",
       "values": {
         "Cód. Recolhimento GRU": 28812.0,
-        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": 152812.13
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": 153424.31
       },
       "raw": {
         "Cód. Recolhimento GRU": "28812",
@@ -3007,7 +3016,7 @@
         "Emissão - Dia": "",
         "Recolhedor Doc.": "",
         "Conta Contábil / Doc - Valor": "",
-        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "152.812,13"
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "153.424,31"
       }
     },
     {
@@ -3653,7 +3662,7 @@
     {
       "label": "Total",
       "values": {
-        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": 297637.87
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": 298250.05
       },
       "raw": {
         "Cód. Recolhimento GRU": "Total",
@@ -3662,7 +3671,7 @@
         "Emissão - Dia": "",
         "Recolhedor Doc.": "",
         "Conta Contábil / Doc - Valor": "",
-        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "297.637,87"
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "298.250,05"
       }
     }
   ],
@@ -4976,6 +4985,18 @@
       }
     },
     {
+      "type": "data",
+      "raw": {
+        "Cód. Recolhimento GRU": "28812",
+        "Cód. Recolhimento GRU (2)": "RECEITA DA PRODUCAO ANIMAL E DERIVADOS",
+        "Emissão - Mês": "DEZ/2026",
+        "Emissão - Dia": "31/12/2026",
+        "Recolhedor Doc.": "-8",
+        "Conta Contábil / Doc - Valor": "612,18",
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "612,18"
+      }
+    },
+    {
       "type": "total",
       "raw": {
         "Cód. Recolhimento GRU": "28812",
@@ -4984,7 +5005,7 @@
         "Emissão - Dia": "Total",
         "Recolhedor Doc.": "",
         "Conta Contábil / Doc - Valor": "",
-        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "21.947,45"
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "22.559,63"
       }
     },
     {
@@ -4996,7 +5017,7 @@
         "Emissão - Dia": "",
         "Recolhedor Doc.": "",
         "Conta Contábil / Doc - Valor": "",
-        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "152.812,13"
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "153.424,31"
       }
     },
     {
@@ -7864,18 +7885,18 @@
         "Emissão - Dia": "",
         "Recolhedor Doc.": "",
         "Conta Contábil / Doc - Valor": "",
-        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "297.637,87"
+        "724210100 / = ARRECADACAO LIQUIDA POR COD DE RECOLHIMENTO / Movim. Líquido - R$ (Item Informação)": "298.250,05"
       }
     }
   ],
   "metadata": {
-    "ultima_atualizacao": "2027-01-01T13:49:24.139782-03:00",
-    "idade_dias": 1,
+    "ultima_atualizacao": "2027-01-02T08:32:32.457883-03:00",
+    "idade_dias": 0,
     "periodicidade": "diaria",
     "exercicio": 2027,
     "fonte_email_uid": null,
-    "hash_conteudo": "4f38aa2e53692fc9d665d21200dd9c723e1428a1fd9031eb4132dfb7595fb1a9",
-    "row_count": 279,
+    "hash_conteudo": "0f921e3a6e502171ed5ce88d0869dad9c61dba6388fd296f294b7d59a3efdbd9",
+    "row_count": 280,
     "column_count": 7,
     "status": "atualizado",
     "limite_dias": 1,
@@ -7896,7 +7917,7 @@
     ]
   },
   "metrics": {
-    "gru_arrecadada": 297637.87
+    "gru_arrecadada": 298250.05
   },
   "metrics_meta": {
     "gru_arrecadada": {
@@ -7955,7 +7976,7 @@
       "sampled_rows": 256,
       "nonempty_samples": 256,
       "missing_samples": 0,
-      "distinct_samples": 168,
+      "distinct_samples": 166,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },
@@ -7981,7 +8002,7 @@
       "sampled_rows": 256,
       "nonempty_samples": 256,
       "missing_samples": 0,
-      "distinct_samples": 137,
+      "distinct_samples": 138,
       "valid_ratio": 1.0,
       "aggregation": "none"
     },

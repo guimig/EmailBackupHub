@@ -1,0 +1,206 @@
+{
+  "schema_version": "1.6",
+  "parser_version": "2026-11-23.1",
+  "slug": "limite-de-saque-conta-contabil",
+  "title": "Limite de Saque por Conta Contábil",
+  "date": "02/01/2027",
+  "date_iso": "2027-01-02",
+  "html_path": "emails/limite-de-saque-conta-contabil/limite-de-saque-conta-contabil_02-01-2027.html",
+  "category": "Limite de Saque por Conta Contábil",
+  "columns": [
+    "UG Executora Nome",
+    "UG Executora Código",
+    "Fonte Recursos Detalhada Código",
+    "Fonte Recursos Detalhada Nome",
+    "Vinculação Pagamento Código",
+    "Vinculação Pagamento Nome",
+    "Métrica / Conta Contábil Número / Conta Contábil Nome",
+    "Saldo - Moeda Origem (Conta Contábil) / 111122001 / = LIMITE DE SAQUE COM VINCULACAO DE PGTO - OFSS"
+  ],
+  "rows": [
+    {
+      "UG Executora Nome": "IF CATARINENSE - CAMPUS ARAQUARI",
+      "UG Executora Código": "158459",
+      "Fonte Recursos Detalhada Código": "1050000191",
+      "Fonte Recursos Detalhada Nome": "REC.PROP.LIV.UO-IF CATARINENSE",
+      "Vinculação Pagamento Código": "400",
+      "Vinculação Pagamento Nome": "CUSTEIO/INVESTIMENTO - RESUL.PRIM = 2",
+      "Métrica / Conta Contábil Número / Conta Contábil Nome": "CUSTEIO/INVESTIMENTO - RESUL.PRIM = 2",
+      "Saldo - Moeda Origem (Conta Contábil) / 111122001 / = LIMITE DE SAQUE COM VINCULACAO DE PGTO - OFSS": "102.999,30"
+    },
+    {
+      "UG Executora Nome": "IF CATARINENSE - CAMPUS ARAQUARI",
+      "UG Executora Código": "158459",
+      "Fonte Recursos Detalhada Código": "3050000191",
+      "Fonte Recursos Detalhada Nome": "REC.PROP.LIV.UO-IF CATARINENSE",
+      "Vinculação Pagamento Código": "400",
+      "Vinculação Pagamento Nome": "CUSTEIO/INVESTIMENTO - RESUL.PRIM = 2",
+      "Métrica / Conta Contábil Número / Conta Contábil Nome": "CUSTEIO/INVESTIMENTO - RESUL.PRIM = 2",
+      "Saldo - Moeda Origem (Conta Contábil) / 111122001 / = LIMITE DE SAQUE COM VINCULACAO DE PGTO - OFSS": "14.679,77"
+    }
+  ],
+  "totals": [],
+  "row_types": [
+    {
+      "type": "data",
+      "raw": {
+        "UG Executora Nome": "IF CATARINENSE - CAMPUS ARAQUARI",
+        "UG Executora Código": "158459",
+        "Fonte Recursos Detalhada Código": "1050000191",
+        "Fonte Recursos Detalhada Nome": "REC.PROP.LIV.UO-IF CATARINENSE",
+        "Vinculação Pagamento Código": "400",
+        "Vinculação Pagamento Nome": "CUSTEIO/INVESTIMENTO - RESUL.PRIM = 2",
+        "Métrica / Conta Contábil Número / Conta Contábil Nome": "CUSTEIO/INVESTIMENTO - RESUL.PRIM = 2",
+        "Saldo - Moeda Origem (Conta Contábil) / 111122001 / = LIMITE DE SAQUE COM VINCULACAO DE PGTO - OFSS": "102.999,30"
+      }
+    },
+    {
+      "type": "data",
+      "raw": {
+        "UG Executora Nome": "IF CATARINENSE - CAMPUS ARAQUARI",
+        "UG Executora Código": "158459",
+        "Fonte Recursos Detalhada Código": "3050000191",
+        "Fonte Recursos Detalhada Nome": "REC.PROP.LIV.UO-IF CATARINENSE",
+        "Vinculação Pagamento Código": "400",
+        "Vinculação Pagamento Nome": "CUSTEIO/INVESTIMENTO - RESUL.PRIM = 2",
+        "Métrica / Conta Contábil Número / Conta Contábil Nome": "CUSTEIO/INVESTIMENTO - RESUL.PRIM = 2",
+        "Saldo - Moeda Origem (Conta Contábil) / 111122001 / = LIMITE DE SAQUE COM VINCULACAO DE PGTO - OFSS": "14.679,77"
+      }
+    }
+  ],
+  "metadata": {
+    "ultima_atualizacao": "2027-01-02T08:32:32.457883-03:00",
+    "idade_dias": 0,
+    "periodicidade": "diaria",
+    "exercicio": 2027,
+    "fonte_email_uid": null,
+    "hash_conteudo": "7b42ba4647d0dcb8e8f889e1d90f70c0fc5019de4a5b32710674b409faf9f457",
+    "row_count": 2,
+    "column_count": 8,
+    "status": "atualizado",
+    "limite_dias": 1,
+    "exercise_reference": {
+      "year": null,
+      "status": "unconfirmed",
+      "source": "report_date_only",
+      "evidence_years": [],
+      "report_date_year": 2027
+    }
+  },
+  "quality": {
+    "ok": true,
+    "issues": [],
+    "warnings": [
+      "date_from_filename"
+    ]
+  },
+  "metrics": {},
+  "metrics_meta": {},
+  "column_schema_version": "1",
+  "column_schema": [
+    {
+      "name": "UG Executora Nome",
+      "type": "text",
+      "filter_kind": "text",
+      "confidence": "low",
+      "inferred_from": "conservative_fallback",
+      "sampled_rows": 2,
+      "nonempty_samples": 2,
+      "missing_samples": 0,
+      "distinct_samples": 1,
+      "valid_ratio": 1.0,
+      "aggregation": "none"
+    },
+    {
+      "name": "UG Executora Código",
+      "type": "identifier",
+      "filter_kind": "text",
+      "confidence": "high",
+      "inferred_from": "header_and_values",
+      "sampled_rows": 2,
+      "nonempty_samples": 2,
+      "missing_samples": 0,
+      "distinct_samples": 1,
+      "valid_ratio": 1.0,
+      "aggregation": "none"
+    },
+    {
+      "name": "Fonte Recursos Detalhada Código",
+      "type": "identifier",
+      "filter_kind": "text",
+      "confidence": "high",
+      "inferred_from": "header_and_values",
+      "sampled_rows": 2,
+      "nonempty_samples": 2,
+      "missing_samples": 0,
+      "distinct_samples": 2,
+      "valid_ratio": 1.0,
+      "aggregation": "none"
+    },
+    {
+      "name": "Fonte Recursos Detalhada Nome",
+      "type": "text",
+      "filter_kind": "text",
+      "confidence": "low",
+      "inferred_from": "conservative_fallback",
+      "sampled_rows": 2,
+      "nonempty_samples": 2,
+      "missing_samples": 0,
+      "distinct_samples": 1,
+      "valid_ratio": 1.0,
+      "aggregation": "none"
+    },
+    {
+      "name": "Vinculação Pagamento Código",
+      "type": "money",
+      "filter_kind": "numeric_range",
+      "confidence": "high",
+      "inferred_from": "header_and_values",
+      "sampled_rows": 2,
+      "nonempty_samples": 2,
+      "missing_samples": 0,
+      "distinct_samples": 1,
+      "valid_ratio": 1.0,
+      "aggregation": "none"
+    },
+    {
+      "name": "Vinculação Pagamento Nome",
+      "type": "text",
+      "filter_kind": "text",
+      "confidence": "low",
+      "inferred_from": "conservative_fallback",
+      "sampled_rows": 2,
+      "nonempty_samples": 2,
+      "missing_samples": 0,
+      "distinct_samples": 1,
+      "valid_ratio": 1.0,
+      "aggregation": "none"
+    },
+    {
+      "name": "Métrica / Conta Contábil Número / Conta Contábil Nome",
+      "type": "identifier",
+      "filter_kind": "text",
+      "confidence": "medium",
+      "inferred_from": "header_and_values",
+      "sampled_rows": 2,
+      "nonempty_samples": 2,
+      "missing_samples": 0,
+      "distinct_samples": 1,
+      "valid_ratio": 1.0,
+      "aggregation": "none"
+    },
+    {
+      "name": "Saldo - Moeda Origem (Conta Contábil) / 111122001 / = LIMITE DE SAQUE COM VINCULACAO DE PGTO - OFSS",
+      "type": "money",
+      "filter_kind": "numeric_range",
+      "confidence": "high",
+      "inferred_from": "header_and_values",
+      "sampled_rows": 2,
+      "nonempty_samples": 2,
+      "missing_samples": 0,
+      "distinct_samples": 2,
+      "valid_ratio": 1.0,
+      "aggregation": "none"
+    }
+  ]
+}
